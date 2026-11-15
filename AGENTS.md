@@ -31,4 +31,3 @@ Run it before you say a task is done, and report the exact output.
 ## Code conventions
 - Type hints on every function parameter and return value.
 - Domain errors are exception classes in the domain module. The API turns them into the HTTP status codes and JSON bodies given in the design doc.
-- No network calls, LLM calls, or databases in Milestone 1. Use the in-memory store.
