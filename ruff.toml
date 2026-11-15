@@ -1,0 +1,18 @@
+# Lint rules for the repository (CI job `lint`; run locally with `ruff check .`).
+line-length = 120
+target-version = "py312"
+# Report-building scripts are not application code.
+extend-exclude = ["report"]
+
+[lint]
+# pycodestyle, pyflakes, import order, common bugs, modern syntax.
+select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    "UP042",  # `class X(str, Enum)` is deliberate: values serialize as plain strings.
+    "UP046",  # `Generic[T]` base classes are kept for Pydantic generic models.
+]
+
+[lint.per-file-ignores]
+# Milestone 1 acceptance test: imports inside the test body are deliberate (a missing
+# module fails the test, not collection), so the import-order rule is not applied.
+"tests/test_s3_ranking.py" = ["I001"]
