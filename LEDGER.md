@@ -637,3 +637,31 @@ risk:      D4 and D5 are design decisions made in this session (recorded in arch
            a `_given` setup helper that is not designed yet. Not built: the real-worker
            integration test (D1) and the §7 rule that a posting-change run waits for an
            unfinished document run.
+
+## Entry 33
+artifact:  Plan v2 Phase 0, step 4: adapters for outside services. New:
+           src/jobsboard/adapters/storage.py (Storage interface, LocalDiskStorage with a
+           2 GiB total cap and StorageFull; areas uploads/, quarantine/, clean/),
+           adapters/clamav.py (Scanner per AG-2 §4, ClamdScanner, FakeScanner,
+           ScannerUnavailable), adapters/llm.py (LLMClient, ScriptedLLM, LLMUnavailable; no
+           real provider), adapters/context.py (build_context, fake_context);
+           tests/test_adapters.py. Changed: agents/base.py (typed AgentContext: storage,
+           scanner, llm), worker.py (real services), settings.py (JOBSBOARD_STORAGE_DIR,
+           JOBSBOARD_STORAGE_MAX_BYTES, CLAMD_HOST, CLAMD_PORT, CLAMD_TIMEOUT_SECONDS),
+           .gitignore (var/), .env.example, README.md, docs/plans/implementation_plan_v2.md
+           (local disk only, 2 GiB cap, no cloud), tests/test_s18_workflow.py (AC-31 skip
+           reason). Branch phase0/adapters.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start step 4"; "for testing purposes use local disk storage not to
+           exceed more than 1gb instead of Cloud storage"; "increase the local storage limit
+           to 2gb"; "yes, go ahead"; "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    python -m pytest -q → 47 passed, 7 skipped, 1 warning (the live ClamAV test is
+           skipped: no clamd on this machine). ruff check --isolated on new code → clean.
+           python -m jobsboard.worker --once → exit 0.
+evidence:  docs/design/AG-2.md §4 (Scanner); AG-1, AG-3, AG-5, AG-9 §4 and §6;
+           docs/design/architecture.md §4.1, R8; docs/plans/implementation_plan_v2.md §3.5
+risk:      No cloud storage is a scope decision by Aditya (2026-11-15). The 2 GiB cap can be
+           overshot by one file when two processes save at once. What Porter (AG-1) does on
+           StorageFull is not designed yet. ClamdScanner is untested against a real clamd
+           here. No real LLM client until Q-13; OCR waits for S-14.

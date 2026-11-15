@@ -53,6 +53,44 @@ def get_value(name: str) -> str | None:
 
 
 @dataclass(frozen=True)
+class StorageSettings:
+    """Local disk storage for uploaded files (no cloud storage; decided 2026-11-15).
+
+    `max_bytes` caps all stored files together; the default is 2 GiB."""
+
+    directory: Path
+    max_bytes: int
+
+
+DEFAULT_STORAGE_MAX_BYTES = 2 * 1024**3
+
+
+def storage_settings() -> StorageSettings:
+    directory = get_value("JOBSBOARD_STORAGE_DIR")
+    max_bytes = get_value("JOBSBOARD_STORAGE_MAX_BYTES")
+    return StorageSettings(
+        directory=Path(directory) if directory else REPO_ROOT / "var" / "storage",
+        max_bytes=int(max_bytes) if max_bytes else DEFAULT_STORAGE_MAX_BYTES,
+    )
+
+
+@dataclass(frozen=True)
+class ClamdSettings:
+    host: str
+    port: int
+    timeout_seconds: float
+
+
+def clamd_settings() -> ClamdSettings:
+    """ClamAV daemon address; the defaults are clamd's standard local TCP address."""
+    return ClamdSettings(
+        host=get_value("CLAMD_HOST") or "127.0.0.1",
+        port=int(get_value("CLAMD_PORT") or 3310),
+        timeout_seconds=float(get_value("CLAMD_TIMEOUT_SECONDS") or 30),
+    )
+
+
+@dataclass(frozen=True)
 class Settings:
     database_url: str
 

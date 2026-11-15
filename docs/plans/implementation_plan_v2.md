@@ -98,7 +98,7 @@ The **status pipeline (S-1)** is not an agent. A recruiter's move is a direct, s
           scan        (+OCR)      (PII/GDPR)   extraction            (stretch)
      │        │ ClamAV     │ Tesseract  │ LLM opt.  │ LLM / rules                                 │
      ▼        ▼            ▼            ▼           ▼                                             ▼
-  Object storage: quarantine/ → clean/            LLM API (only behind the 2–3 LLM agents)    DB + storage
+  Local disk storage: quarantine/ → clean/            LLM API (only behind the 2–3 LLM agents)    DB + storage
 ```
 
 ### 3.4 Orchestrator design
@@ -123,7 +123,7 @@ Kept small on purpose. There is no Celery, Temporal, Airflow or message broker. 
 | Database | PostgreSQL via SQLAlchemy 2.0 + Alembic | Named in the proposal. It also serves as the job queue. |
 | Workflow | Own small orchestrator (§3.4) | A few hundred lines that the team can test fully. A framework would be more to learn than to write. |
 | Agent contracts | Pydantic models | Typed handoffs, and the LLM output is checked against a schema (proposal §5). |
-| File storage | `Storage` interface: local disk (dev/tests), Azure Blob or S3 (prod); `quarantine/` and `clean/` areas | Files are not readable by later stages until scanned. |
+| File storage | `Storage` interface over **local disk only** (tests, development and deployment; no cloud storage, decided 2026-11-15), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`); `uploads/`, `quarantine/` and `clean/` areas | Files are not readable by later stages until scanned. The cap keeps the disk from filling; the 100-file upload measure (about 1 GB) fits within it. |
 | Malware scan | ClamAV (`clamd` Docker sidecar) via `clamd`/`pyclamd`, plus structural checks | Free, local, no file leaves the system. |
 | PDF / DOCX text | `pypdf`, `python-docx` | Pure Python. |
 | OCR (stretch) | Tesseract via `pytesseract` | Named in the proposal. |
@@ -148,7 +148,8 @@ src/jobsboard/
     base.py        Agent protocol, AgentResult(status, output, reason), contracts
     intake.py  security_scan.py  extraction.py  compliance.py
     skill_extraction.py  scoring.py  explanation.py  notification.py  erasure.py
-  adapters/        storage.py, clamav.py, ocr.py, llm.py (all swappable, all faked in tests)
+  adapters/        storage.py (local disk, 2 GiB cap), clamav.py, llm.py, context.py (all swappable,
+                   faked in tests); ocr.py with S-14 (stretch)
   db/              SQLAlchemy models, repositories, Alembic migrations
   compliance/      profiles.py (UK, EU, OTHER), jurisdiction.py (country → jurisdiction, stricter-of rule)
   settings.py      ERASURE_MAX_MINUTES, RETENTION_DAYS_UK/_EU/_OTHER, DATA_REGION, APPLICANT_STAGE_LABELS,
@@ -314,7 +315,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 
 14. Agent 8 Notification; S-2 (AC-5, after Q-1), S-5 (AC-10). *(Aditya)*
 15. Agent 9 Erasure, the retention job, and the audit log; AC-15 plus the "nothing left" test, including workflow tables and the LLM cache. *(Abraham)*
-16. Deploy the app, worker, clamd, hosted PostgreSQL, and Blob/S3. *(Abraham)*
+16. Deploy the app, worker, clamd and hosted PostgreSQL, with files on the host's local disk (2 GiB cap). *(Abraham)*
 
 **Exit:** all above-the-line ACs pass in CI and on the deployed app.
 
