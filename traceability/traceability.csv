@@ -7,11 +7,11 @@ E-1;E-2;E-3,S-2,AC-5,Not yet written
 E-11;E-12;E-13;E-14,S-3,AC-6,tests/test_s3_ranking.py::test_ac6_flagged_never_above_qualified
 E-11;E-12;E-13;E-14,S-3,AC-7,tests/test_s3_ranking.py::test_ac7_qualified_ordered_by_fit_score
 E-11;E-12;E-13;E-14,S-3,AC-8,tests/test_s3_ranking.py::test_ac8_flagged_applicant_kept_and_stage_unchanged
-E-11;E-13,S-4,AC-9,Not yet written
+E-11;E-13,S-4,AC-9,tests/test_s4_fit_score.py::test_ac9_application_shows_matched_missing_and_fit_score
 E-8;E-9;E-10,S-5,AC-10,Not yet written
-E-10;E-16,S-6,AC-11,Not yet written
-E-10;E-16,S-6,AC-12,Not yet written
-E-16;E-17,S-7,AC-13,Not yet written
+E-10;E-16,S-6,AC-11,tests/test_s6_postings.py::test_ac11_recruiter_posts_job_board_lists_level_and_location
+E-10;E-16,S-6,AC-12,tests/test_s6_postings.py::test_ac12_posting_survives_server_restart
+E-16;E-17,S-7,AC-13,tests/test_s7_apply.py::test_ac13_employee_applies_with_own_account_and_sees_it_listed
 E-18;E-19,S-8,AC-14,Not yet written
 E-20,S-9,AC-15,Not yet written
 E-6,S-10,AC-16,Not yet written
@@ -29,7 +29,7 @@ E-20;A-8;A-9,S-16,AC-27,Not yet written
 A-8 (Assumption),S-17,AC-28,Not yet written
 A-8 (Assumption),S-17,AC-29,Not yet written
 A-8 (Assumption),S-17,AC-30,Not yet written
-Team design need,S-18,AC-31,Not yet written
-Team design need,S-18,AC-32,Not yet written
-Team design need,S-18,AC-33,Not yet written
+Team design need,S-18,AC-31,tests/test_s18_workflow.py::test_ac31_scan_unavailable_fails_after_three_attempts
+Team design need,S-18,AC-32,tests/test_s18_workflow.py::test_ac32_review_approved_continues_to_ranking
+Team design need,S-18,AC-33,tests/test_s18_workflow.py::test_ac33_erasure_cancels_running_workflow
 E-20,S-9,AC-34,Not yet written
