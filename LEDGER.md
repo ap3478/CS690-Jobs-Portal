@@ -464,3 +464,29 @@ evidence:  Turn-in instructions (GitHub repository URL); Deliverable 6e
 risk:      The commit that adds this entry is not named here. The repository is public:
            the redacted interview notes are visible to anyone, and INT-03's consent
            ("used only for our report") has not been re-confirmed for public use.
+
+## Entry 25
+artifact:  Project moved to https://github.com/ap3478/CS690-Jobs-Portal with full history
+           (31 commits, tip bb755b7, same as ap3478/CS690-Project). On branch
+           docs/agent-redesign: docs/plans/implementation_plan_v2.md (copied from the team's
+           plan), docs/proposal_followup.md (new-scope table), evidence/evidence_log.md
+           (A-8 to A-11, Q-10 to Q-15), backlog/backlog.md (S-15 to S-18, AC-21 to AC-34,
+           settings, INVEST rows, revised §4e ranking), docs/design/architecture.md,
+           docs/design/AG-1.md to AG-9.md, docs/design/S-8.md, docs/design/S-9.md,
+           traceability/traceability.csv (rows for AC-21 to AC-34), README.md.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "yes but I want to create a separate repo"; "separate repo for the
+           entire project"; the offer to draft the proposal follow-up, backlog stories with ACs,
+           and design updates from implementation_plan_v2.md.
+review:    Not yet reviewed by a team member. The changes go in as a pull request; under
+           AGENTS.md the team owns docs/design/, backlog/ and evidence/, so each member should
+           check the parts they own (Abraham: AG-1, AG-2, AG-3, AG-9, S-8, S-9; Aditya: AG-4,
+           AG-8, S-16, S-17; Ketan: architecture.md, AG-5, AG-6, AG-7, S-18).
+checks:    Documentation only; no code or tests changed. git log in a fresh clone of the new
+           repository shows 31 commits ending at bb755b7.
+evidence:  docs/plans/implementation_plan_v2.md; A-8 (company setup decided 2026-11-15)
+risk:      The new scope (S-15 to S-18) rests on assumptions A-8 to A-10, not interviews. The
+           GDPR rules had no legal review (A-9). The README, report/build_report.py REPO_URL and
+           the M1 report PDF still name the old repository where they describe Milestone 1;
+           the report should be rebuilt with the new URL before the final submission. The
+           commit that adds this entry is not named here.

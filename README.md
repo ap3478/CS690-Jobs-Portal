@@ -4,6 +4,8 @@ An internal jobs board for mid-size companies. HR recruiters post roles, employe
 
 Team: Ketan Verma, Aditya Pothuri, Abraham Eapen.
 
+This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the final phase on. It continues `ap3478/CS690-Project` with its full history; Milestone 1 ends at commit `bb755b7`.
+
 **Milestone 1 builds one story, S-1 (status pipeline).** Story S-3 (ranked applicants) is designed and tested, but its tests are skipped because it is not built yet.
 
 ## Requirements
@@ -42,8 +44,9 @@ Then open `http://127.0.0.1:8000/docs`.
 | `docs/proposal_followup.md` | Approval items and scope changes since the proposal | 1 |
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
-| `backlog/backlog.md` | Stories S-1 to S-14, evidence trace, INVEST, AC-1 to AC-20, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md` and `S-3.md`, gap-check replies and adjudication | 5 |
+| `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-8.md`, `S-9.md`; gap-check replies and adjudication; `architecture.md` (stage-agent workflow) and agent docs `AG-1.md` to `AG-9.md` | 5 |
+| `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code | 6d |
 | `tests/` | Acceptance tests (AC ID in each test name) | 6b |

@@ -8,6 +8,11 @@ Named settings stand for values the interviews did not settle. No criterion pick
 | `APPLICANT_STAGE_LABELS` | Map from each internal stage to the label an applicant sees | Q-1 |
 | `ERASURE_MAX_MINUTES` | Longest time between an erasure request and full removal | Our proposal says 5; no interviewee or Legal contact has confirmed it |
 | `EXPLANATION_MAX_WORDS` | Maximum length of a fit explanation | A-7; no evidence |
+| `MAX_UPLOAD_MB` | Largest file an applicant may upload | Our proposal says 10; no interviewee confirmed it |
+| `RETENTION_DAYS_UK`, `RETENTION_DAYS_EU`, `RETENTION_DAYS_OTHER` | Days an application is kept after its posting closes, per jurisdiction | Q-10 |
+| `DATA_REGION` | Region where the database and file storage run | Plan default is one EU region; Q-11 |
+| `LLM_PROVIDERS` (with a `uk_eu_approved` flag each) | Which LLM providers may receive redacted text for UK and EU candidates | Q-13 |
+| `W_REQ`, `W_PREF` | Weights of required and preferred skills in the fit score | A-11 |
 
 ## 4a, 4b. Stories and evidence trace
 
@@ -27,6 +32,10 @@ Named settings stand for values the interviews did not settle. No criterion pick
 | S-12 | As an **HR recruiter**, I want a short written explanation of each applicant's fit, so that I can pass the reasoning to the hiring manager. | **Assumption**, rests on A-7. Clarifying question: *"The last time you wrote up why a candidate fit a role, what did you include, who read it, and how long did it take?"* |
 | S-13 | As an **internal applicant**, I want a rejection notice that tells me the stage I reached and whom to ask for feedback, so that I can learn why without relying on knowing the hiring manager. | E-3, E-4 |
 | S-14 | As an **HR recruiter**, I want text extracted from resumes uploaded as scanned images (JPEG or PNG), so that I don't have to send applicants or HR back for a file in a proper format. | E-19. Rests also on A-6 (English documents). |
+| S-15 | As an **HR recruiter**, I want every uploaded file checked for malware and active content before I or the system open it, so that reading an applicant's resume cannot infect my machine or the system. | **Assumption**, rests on A-10 (team review of the upload path; new scope, see `docs/proposal_followup.md`). |
+| S-16 | As an **internal applicant in the UK or the EU**, I want my identifying and sensitive details removed before any automated processing, and my data kept and handled under my jurisdiction's rules, so that applying internally does not expose my personal data. | E-20 (applicants worry their data stays on file). Rests also on A-8 and A-9; new scope, see `docs/proposal_followup.md`. |
+| S-17 | As an **HR recruiter**, I want every employee and every posting to belong to an office (US headquarters, UK or EU), so that the right privacy notice and data rules apply to each application without anyone choosing them by hand. | **Assumption**, rests on A-8. |
+| S-18 | As an **HR recruiter**, I want to see each processing step of an application (scan, extraction, compliance, scoring) with its status, and to approve or refuse anything held for review, so that no application is silently stuck or dropped. | **Assumption**, a design need of the agent workflow (`docs/design/architecture.md`). Supports E-12 indirectly: a stuck or failed step would otherwise leave an applicant out of the ranked list. |
 
 ## 4c. INVEST check
 
@@ -48,6 +57,10 @@ P = pass. Each fail names the specific problem.
 | S-12 | **Fail:** depends on S-4. | P | **Fail:** value rests only on A-7; no interview supports it. | P | P | **Fail:** "a good explanation" has no objective check beyond length and named skills. |
 | S-13 | **Fail:** depends on S-1 (needs the Rejected move). | P | P | P | P | P |
 | S-14 | **Fail:** depends on S-8's upload path. | P | P | **Fail:** OCR accuracy on phone photos is unknown until we test it on sample scans. | P | P |
+| S-15 | **Fail:** depends on S-8's upload path and S-18's workflow. | P | **Fail:** no interview supports it; rests on A-10. | P | P | P |
+| S-16 | **Fail:** depends on S-17 for the jurisdiction and on S-8 for the text. | **Fail:** retention values and review rules wait on Q-10 and Q-15. | P | **Fail:** the size of the special-category rules is unknown until fixture resumes are written. | **Fail:** covers notice, redaction, flags, retention and the LLM flag; split the special-category flags out if time runs short (§4e). | P |
+| S-17 | P | P | **Fail:** rests on A-8, not on interview evidence. | P | P | P |
+| S-18 | P | P | **Fail:** no interview supports a step view; its value is that no application is lost. | P | P | P |
 
 ## 4d. Acceptance criteria
 
@@ -73,10 +86,26 @@ P = pass. Each fail names the specific problem.
 | AC-18 | S-12 | an application has a fit score with at least one matched and one missing required skill | the recruiter opens it | a written explanation of at most `EXPLANATION_MAX_WORDS` words names at least one matched and one missing required skill |
 | AC-19 | S-13 | an application is at Interview | the recruiter moves it to Rejected | the applicant's view shows the label `APPLICANT_STAGE_LABELS["Interview"]` as the last stage reached and a named contact for feedback |
 | AC-20 | S-14 | an applicant uploads a PNG scan of a resume whose text includes "PostgreSQL" | the recruiter opens the application | the application's extracted text includes "PostgreSQL" |
+| AC-21 | S-15 | an applicant uploads the EICAR test file renamed `resume.pdf` | the upload has been processed | the application shows "file refused: failed security scan", the recruiter cannot download the file, and no text was extracted from it |
+| AC-22 | S-15 | an applicant uploads a DOCX that contains a macro (`word/vbaProject.bin`) | the upload has been processed | the file is refused with the reason "active content", and the recruiter cannot download it |
+| AC-23 | S-15 | an applicant uploads a clean DOCX resume | the upload has been processed | the scan step is recorded as clean with the scanner's version, and the recruiter can download the file with the same SHA-256 hash as the original |
+| AC-24 | S-16 | a UK-office employee applies to a UK posting with a resume containing their email, phone number, date of birth, and a health condition | the compliance step runs | the text used for skill extraction contains none of the four, the findings list `date_of_birth` and `health` by kind only (no values), and the application is held for review |
+| AC-25 | S-16 | a US-office employee applies to a US posting with the same resume | the compliance step runs | the text used for skill extraction contains no email, phone number or date of birth, a `health` finding is recorded, and the application is not held for review |
+| AC-26 | S-16 | an employee has not acknowledged the privacy notice | they try to submit an application | the application is not submitted and the applicant is shown the notice to acknowledge |
+| AC-27 | S-16 | a UK applicant's application and no LLM provider marked `uk_eu_approved` | skill extraction runs | the LLM client is not called and the application's skills are recorded with source "rules" |
+| AC-28 | S-17 | a US-office employee applies to a posting owned by the London office | the application is created | the application's jurisdiction is UK, and the privacy notice shown names the London office's legal entity |
+| AC-29 | S-17 | a UK-office employee has an application with jurisdiction UK | HR moves the employee to the US office | the existing application's jurisdiction is still UK |
+| AC-30 | S-17 | an employee whose office has no country set | they apply to a US posting | the application's jurisdiction is EU |
+| AC-31 | S-18 | the virus scanner is unavailable | an application's document workflow reaches the security scan step | after 3 attempts the recruiter's workflow page shows the run as failed at "security scan" with 3 attempts and the error |
+| AC-32 | S-18 | an application is held for review at the compliance step | the recruiter approves it | the run continues through scoring, and the application appears in the posting's ranked list |
+| AC-33 | S-18 | an application's document workflow has not finished | the applicant requests erasure | the run is cancelled and no later step writes any data for that application |
+| AC-34 | S-9 | an applicant's application has finished its document workflow | they request erasure and it completes | no database table holds a row for that application (including workflow steps and skills), no stored object remains under `quarantine/` or `clean/`, and the audit log holds one erasure record with no personal data |
 
-Q entries are not quietly settled. AC-2 and AC-4 apply A-2 and A-3, which are explicit, logged assumptions. AC-16 records Withdrawn separately from Rejected, which E-6 supports; it leaves open who sets it and whether it can be reopened (Q-4). No criterion moves an application out of Offer (Q-3), orders tied scores (Q-6), overrides a flag (Q-5), matches synonyms (Q-9), or picks a stage at which a manager is told (Q-7). AC-10 covers only submission, which INT-04:P12 supports.
+Q entries are not quietly settled. AC-21 to AC-34 pick no retention value (Q-10), transfer basis (Q-11), cross-border file access rule (Q-12), approved LLM provider (Q-13; AC-27 uses the default of none), refused-file audience (Q-14), or review list beyond the two kinds in AC-24 (Q-15). AC-2 and AC-4 apply A-2 and A-3, which are explicit, logged assumptions. AC-16 records Withdrawn separately from Rejected, which E-6 supports; it leaves open who sets it and whether it can be reopened (Q-4). No criterion moves an application out of Offer (Q-3), orders tied scores (Q-6), overrides a flag (Q-5), matches synonyms (Q-9), or picks a stage at which a manager is told (Q-7). AC-10 covers only submission, which INT-04:P12 supports.
 
 ## 4e. Ranking and cut line
+
+Revised 2026-11-15 for the agent workflow redesign (`docs/plans/implementation_plan_v2.md` §5.3). S-15 to S-18 are new scope recorded in `docs/proposal_followup.md`.
 
 | Rank | Story | Why it is above the line |
 | --- | --- | --- |
@@ -85,13 +114,19 @@ Q entries are not quietly settled. AC-2 and AC-4 apply A-2 and A-3, which are ex
 | 3 | S-1 | Accurate stages fix the hand cleaning in E-5 and E-6, and S-2, S-5, S-10, and S-13 build on them. |
 | 4 | S-2 | Applicant silence was the strongest pain we heard (E-1, E-2). |
 | 5 | S-5 | Fear of the current manager finding out stopped or worried a real applicant (E-8, E-10). It is small once S-1 exists. |
-| 6 | S-8 | A rejected .docx was a real barrier (E-18), and our proposal's upload-reliability measure depends on it. |
-| 7 | S-4 | Hiring managers lose evenings mapping resumes to requirements (E-11, E-13), and S-3 needs its scores. |
-| 8 | S-3 | It directly addresses bad keyword shortlists (E-12) and carries our proposal's ranking invariant and accuracy measure. |
-| 9 | S-9 | Applicants wonder whether their data stays on file (E-20), and right to erasure is a committed proposal scope item. |
+| 6 | S-18 | Every document after S-8 runs through the workflow, so a recruiter must be able to see and unblock a stuck or held step. Built first, in Phase 0, as the orchestrator. |
+| 7 | S-8 | A rejected .docx was a real barrier (E-18), and our proposal's upload-reliability measure depends on it. |
+| 8 | S-15 | No file reaches a recruiter or a later stage unscanned (A-10). Small once S-8 exists. |
+| 9 | S-17 | S-16 needs each application's jurisdiction, which comes from offices (A-8). Small: one table and seed data. |
+| 10 | S-16 | UK and EU candidates' data must be handled under UK or EU GDPR (A-8, A-9), and redaction keeps identifiers away from the LLM before S-4 runs. Rules only; the LLM classifier is below the line. |
+| 11 | S-4 | Hiring managers lose evenings mapping resumes to requirements (E-11, E-13), and S-3 needs its scores. |
+| 12 | S-3 | It directly addresses bad keyword shortlists (E-12) and carries our proposal's ranking invariant and accuracy measure. |
+| 13 | S-9 | Applicants wonder whether their data stays on file (E-20), and right to erasure is a committed proposal scope item. |
 | **— cut line —** | | |
-| 10 | S-10 | Below the line: blocked by Q-4. |
-| 11 | S-14 | Below the line: only one interviewee mentioned unusual formats (E-19), and that company sends them back to HR instead of reading them. Split out of the proposal's "Apply with documents" scope item. |
-| 12 | S-13 | Below the line: needs a feedback process the interviews did not describe. |
-| 13 | S-11 | Below the line: useful (E-15), but S-3's ranked list covers most of the need. |
-| 14 | S-12 | Below the line: rests only on A-7, so it moved below the line ahead of the proposal's Milestone 2 accuracy check (see Deliverable 1). |
+| 14 | S-10 | Below the line: blocked by Q-4. |
+| 15 | S-14 | Below the line: only one interviewee mentioned unusual formats (E-19), and that company sends them back to HR instead of reading them. Split out of the proposal's "Apply with documents" scope item. |
+| 16 | S-13 | Below the line: needs a feedback process the interviews did not describe. |
+| 17 | S-11 | Below the line: useful (E-15), but S-3's ranked list covers most of the need. |
+| 18 | S-12 | Below the line: rests only on A-7, so it moved below the line ahead of the proposal's Milestone 2 accuracy check (see Deliverable 1). |
+
+Also below the line, inside above-the-line stories: the LLM PII classifier and Presidio in S-16, OCR in the extraction agent (S-14), and the explanation agent (S-12). If time runs short, cut first the special-category flags in S-16 (keep the notice and redaction), then the ClamAV call in S-15 (keep the structural checks).
