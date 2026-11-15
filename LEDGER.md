@@ -866,3 +866,31 @@ checks:    test_ac12_posting_survives_server_restart passes with no code change 
 evidence:  docs/design/S-6.md R5, §9; backlog AC-12
 risk:      AC-12 needs the Docker database running (and the CI test service). S-6 is complete;
            S-7 builds on it and changes the S-1 tests' setup (S-7 D4).
+
+## Entry 42
+artifact:  S-7 build (AC-13). New: src/jobsboard/applications.py (apply in R7 order, savepoint and
+           unique constraint for R6, applications_of, AlreadyApplied, PostingNotOpen), migration
+           0005 (applied_at; foreign keys to postings and users; unique (posting_id,
+           applicant_id); deletes pre-S-7 rows with made-up ids and their workflow runs),
+           tests/test_s7_rules.py (17 tests). Changed: src/jobsboard/api.py (apply is
+           applicant-only, takes the applicant from the session, ignores any JSON object body
+           with or without Content-Type; GET /me/applications), db/models.py, db/stores.py,
+           conftest.py (new_application helper). Test setup only, approved by Aditya:
+           tests/test_s1_pipeline.py (S-7 D4), test_s3_ranking.py (AC-8), test_conductor.py,
+           test_db_store.py, test_auth.py; AC-13 skip marker removed; imports those changes left
+           unused removed. docs/design/S-7.md status built; plan updated. Branch build/s7-apply.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start building S-7"; "yes, go ahead" (code, test-setup changes, AC-13 skip);
+           "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request after CI (personal clone).
+checks:    AC-13 passes; AC-1 to AC-4, AC-11, AC-12 pass with expected values unchanged (only two
+           setup assertions added). python -m pytest -q → 120 passed, 7 skipped, 1 warning;
+           test_s7_rules.py passed twice in a row, including a real race (B waits on the unique
+           constraint, then gets already_applied naming A). Migration 0005 up, down, up; Docker
+           stack at 0005; curl: apply 201, again 409 already_applied, my list, recruiter 403.
+           ruff → clean. A test found FastAPI refused a body without Content-Type (S-7 §4 allows
+           it); the endpoint now parses the body itself.
+evidence:  docs/design/S-7.md; backlog AC-13; E-16, E-17; A-13
+risk:      Migration 0005's downgrade does not restore the deleted pre-S-7 rows (test leftovers
+           only). Only the applicant role may apply until Q-16. Consent (S-16) and jurisdiction
+           (S-17) are not yet part of applying.

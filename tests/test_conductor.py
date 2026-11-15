@@ -18,7 +18,7 @@ from jobsboard import settings
 from jobsboard.agents.base import AgentContext, AgentResult, AgentStatus
 from jobsboard.db.engine import transaction
 from jobsboard.db.models import ApplicationRow
-from jobsboard.db.stores import SqlApplicationStore, application_exists
+from jobsboard.db.stores import application_exists
 from jobsboard.orchestrator import runner
 from jobsboard.orchestrator.models import JobRow, WorkflowRunRow, WorkflowStepRow
 from jobsboard.orchestrator.workflows import Step, Workflow, register
@@ -87,9 +87,8 @@ class FakeClock:
 
 
 @pytest.fixture
-def application_id() -> str:
-    with transaction() as s:
-        return SqlApplicationStore(s).create(f"posting-{uuid.uuid4().hex}", "applicant-1").application_id
+def application_id(new_application) -> str:
+    return new_application()[1]  # a real posting and applicant since S-7
 
 
 def _run(run_id: str) -> WorkflowRunRow:

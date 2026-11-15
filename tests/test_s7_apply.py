@@ -6,8 +6,6 @@ skip only when S-7 is built.
 """
 from __future__ import annotations
 
-import pytest
-
 RECRUITER = "recruiter.uk@example.com"
 EMPLOYEE = "applicant.uk@example.com"
 
@@ -15,7 +13,6 @@ EMPLOYEE = "applicant.uk@example.com"
 # AC-13: Given an employee is signed in to the board, When they apply to a posting, Then the
 # application appears in their applications list, and they were not asked to create a separate
 # candidate account.
-@pytest.mark.skip(reason="AC-13: S-7 not built yet")
 def test_ac13_employee_applies_with_own_account_and_sees_it_listed(sign_in):
     from fastapi.testclient import TestClient
 

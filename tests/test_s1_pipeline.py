@@ -18,13 +18,25 @@ def client(sign_in) -> TestClient:
 
 
 @pytest.fixture
-def posting_id() -> str:
-    # A unique posting per test keeps tests isolated (S-1.md §9, D11).
-    return f"posting-{uuid.uuid4().hex}"
+def posting_id(client: TestClient) -> str:
+    # A unique posting per test keeps tests isolated (S-1.md §9, D11). Since S-7 it must be a
+    # real posting (S-7 D4): the signed-in recruiter creates it.
+    resp = client.post("/postings", json={
+        "title": f"S-1 test {uuid.uuid4().hex[:8]}", "description": "Pipeline test posting.",
+        "level": "Mid", "location": "New York", "office_id": "us-nyc",
+    })
+    assert resp.status_code == 201
+    return resp.json()["posting_id"]
 
 
 def _apply(client: TestClient, posting_id: str) -> str:
-    resp = client.post(f"/postings/{posting_id}/applications", json={"applicant_id": "applicant-1"})
+    # Since S-7 an applicant applies as themselves (S-7 D4); the recruiter `client` then moves stages.
+    from conftest import TEST_PASSWORD
+
+    applicant = TestClient(client.app)
+    login = applicant.post("/auth/login", json={"email": "applicant.us@example.com", "password": TEST_PASSWORD})
+    assert login.status_code == 200
+    resp = applicant.post(f"/postings/{posting_id}/applications")
     assert resp.status_code == 201
     assert resp.json()["stage"] == "Applied"
     return resp.json()["application_id"]

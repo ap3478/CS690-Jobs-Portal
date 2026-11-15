@@ -112,11 +112,8 @@ def test_a_made_up_cookie_is_refused(client):
         ("get", "/applications/{app_id}/workflow", None),
     ],
 )
-def test_recruiter_only_endpoints(client, method, path, body):
-    posting_id = f"posting-{uuid.uuid4().hex}"
-    app_id = client.post(f"/postings/{posting_id}/applications", json={"applicant_id": "a1"}).json()[
-        "application_id"
-    ]  # creating an application stays open until S-7
+def test_recruiter_only_endpoints(client, method, path, body, new_application):
+    posting_id, app_id = new_application()  # a real posting and applicant since S-7
     url = path.format(app_id=app_id, posting_id=posting_id)
 
     def call():
@@ -136,11 +133,8 @@ def test_recruiter_only_endpoints(client, method, path, body):
     assert call().status_code == 200
 
 
-def test_a_refused_stage_move_changes_nothing(client):
-    posting_id = f"posting-{uuid.uuid4().hex}"
-    app_id = client.post(f"/postings/{posting_id}/applications", json={"applicant_id": "a1"}).json()[
-        "application_id"
-    ]
+def test_a_refused_stage_move_changes_nothing(client, new_application):
+    posting_id, app_id = new_application()  # a real posting and applicant since S-7
     _login(client, APPLICANT)
     client.post(f"/applications/{app_id}/stage", json={"to_stage": "Screened"})
 
