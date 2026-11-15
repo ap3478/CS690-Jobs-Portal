@@ -714,3 +714,34 @@ risk:      The Docker database is published on 5433 because the Mac's PostgreSQL
            pinned to the newest release at least 14 days old. COMPOSE_DB_PASSWORD is a
            development password kept in .env. The S-1 endpoints and workflow page are still
            open until step 5 (login).
+
+## Entry 36
+artifact:  Plan v2 Phase 0, step 5: accounts, roles and sign-in. New: src/jobsboard/auth/
+           (models.py: offices, users, sessions, Role; passwords.py: argon2, 12-character
+           minimum; service.py: authenticate, sessions stored as SHA-256 hashes, 8-hour expiry;
+           web.py: POST /auth/login, POST /auth/logout, GET /auth/me, CurrentUser,
+           require_role; admin.py: HR account functions); src/jobsboard/seed.py (Example Group:
+           New York HQ US, London GB, Dublin IE; 6 demo staff); src/jobsboard/users.py (HR
+           admin command); migration 0003; tests/test_auth.py. Changed: api.py (stage move,
+           pipeline view and workflow page recruiter-only; 401/403 bodies), settings.py,
+           migrations/env.py, root conftest.py (seeds the test database; sign_in fixture);
+           sign-in lines only in tests/test_s1_pipeline.py, test_s3_ranking.py (AC-8),
+           test_conductor.py, test_s18_workflow.py; .env.example; docs/design/S-1.md (new D5),
+           docs/design/architecture.md (§4.4, §5), evidence/evidence_log.md (A-8 names Aditya),
+           docs/plans/implementation_plan_v2.md, README.md. Branch phase0/auth.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start step 5"; answered three questions (login now and tests sign in;
+           HR-created accounts only; Dublin as the EU office); "start step 5" (go-ahead);
+           "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    alembic 0003 upgrade, downgrade, upgrade on the Docker database → all ran.
+           python -m pytest -q → 69 passed, 6 skipped, 1 warning. A test found that an
+           expired session was not deleted (the refusal rolled back the delete); fixed.
+           curl against the app container: signed-out move 401, wrong password 401,
+           applicant move 403, recruiter move 200, logout 204, old cookie 401. Seed run twice:
+           3 offices and 6 users, then no changes. ruff check --isolated → clean.
+evidence:  A-4, A-8; docs/design/architecture.md §4.4, §5; backlog AC-10, AC-29, AC-30
+risk:      S-1 AC tests now include a sign-in step (expected values unchanged), approved by
+           Aditya. The 12-character password minimum, 8-hour sessions and cookie settings are
+           engineering choices. No login rate limiting, password reset or HTML sign-in page
+           yet. Creating an application stays open until S-7. The demo password lives in .env.

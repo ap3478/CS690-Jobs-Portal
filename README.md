@@ -148,6 +148,25 @@ docker compose up -d db migrate    # starts PostgreSQL and creates the tables
 
 On the first start the volume is created with two databases: `jobsboard` (development; the `migrate` service runs `alembic upgrade head` on it) and `jobsboard_test` (tests; created by `docker/db-init/`). `JOBSBOARD_DATABASE_URL` in `.env` is what the app and `alembic` use; tests use `JOBSBOARD_TEST_DATABASE_URL` and migrate that database themselves (`conftest.py`), so they never touch development data. Either value can also be set as an environment variable, which wins over `.env`.
 
+## Accounts and sign-in
+
+There is no public sign-up: HR creates accounts. Load the demo company and staff into the development database once (run again any time; it changes nothing the second time):
+
+```bash
+PYTHONPATH=src python -m jobsboard.seed      # needs JOBSBOARD_SEED_PASSWORD in .env
+```
+
+| Email | Role | Office |
+| --- | --- | --- |
+| `recruiter.us@example.com` | recruiter | New York (HQ), US |
+| `recruiter.uk@example.com` | recruiter | London, GB |
+| `manager.us@example.com` | hiring manager | New York (HQ), US |
+| `applicant.us@example.com` | applicant (manager: `manager.us`) | New York (HQ), US |
+| `applicant.uk@example.com` | applicant | London, GB |
+| `applicant.ie@example.com` | applicant | Dublin, IE |
+
+All use the password in `JOBSBOARD_SEED_PASSWORD`. Sign in with `POST /auth/login` (`{"email", "password"}`); the API sets an HttpOnly session cookie that lasts 8 hours. Moving a stage, the pipeline view and the workflow page are recruiter-only. HR admin: `PYTHONPATH=src python -m jobsboard.users add|set-password|move-office ...` (passwords are typed at a prompt).
+
 ## Run with Docker (the whole system)
 
 ```bash

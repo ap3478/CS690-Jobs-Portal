@@ -52,6 +52,22 @@ def get_value(name: str) -> str | None:
     return read_env_file().get(name) or None
 
 
+# Sign-in sessions (Phase 0 step 5). Engineering choices, not business values.
+SESSION_COOKIE_NAME = "jobsboard_session"
+SESSION_HOURS = 8
+
+
+def session_cookie_secure() -> bool:
+    """Send the session cookie over HTTPS only. Off by default for local http; turn on
+    (SESSION_COOKIE_SECURE=true) wherever the app is served over HTTPS."""
+    return (get_value("SESSION_COOKIE_SECURE") or "false").strip().lower() in {"1", "true", "yes"}
+
+
+def seed_password() -> str | None:
+    """Shared password for the seeded demo accounts (`python -m jobsboard.seed`)."""
+    return get_value("JOBSBOARD_SEED_PASSWORD")
+
+
 @dataclass(frozen=True)
 class StorageSettings:
     """Local disk storage for uploaded files (no cloud storage; decided 2026-11-15).

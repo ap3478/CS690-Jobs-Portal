@@ -294,7 +294,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 2. SQLAlchemy, Alembic, Docker Compose (app, worker, postgres, clamd), `settings.py`; move `ApplicationStore` to PostgreSQL with M1 tests unchanged. *(Ketan)* **Done:** PostgreSQL and ClamAV run in Docker Compose (`compose.yaml`); the database is not installed on the host.
 3. **Orchestrator skeleton**: run/step/job tables, inline runner for tests, worker process, retry/backoff, two dummy agents, and tests for retry, reject, needs-review, idempotency and cancel-on-erasure. *(Ketan)*
 4. Agent base contract (`AgentResult`, Pydantic I/O) and fake adapters (storage, clamd, LLM). *(Ketan)*
-5. Auth, roles, seed data. *(Aditya)*
+5. Auth, roles, seed data. *(Aditya)* **Done:** email and password sign-in with session cookies; roles recruiter, applicant, hiring manager; HR-created accounts only (seed and `python -m jobsboard.users`); Example Group offices New York (US HQ), London and Dublin; stage moves, the pipeline view and the workflow page are recruiter-only.
 6. Design docs plus gap checks for S-6, S-7 and S-4 (S-2 and S-5 by Phase 2), and gap checks for the existing S-8, S-9 and agent 1–6, 8 and 9 docs. *(owners)*
 
 **Exit:** CI green; `docker compose up` gives login plus a worker running a dummy workflow end to end.

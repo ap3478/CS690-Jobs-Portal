@@ -64,6 +64,7 @@ STAGE_CHANGED_WORKFLOW = [notification]
 - `cancel_runs_for_subject(subject_id)`: marks a subject's unfinished runs `cancelled`; Sweeper (AG-9) calls it before deleting, because a run paused at review has no queued job for R6 to catch.
 
 ### 4.4 Portal
+- Sign-in (Phase 0 step 5): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; email and password (argon2), an HttpOnly session cookie, sessions stored as a hash and expiring after 8 hours. Roles: recruiter, applicant, hiring manager. No public sign-up: HR creates accounts (`python -m jobsboard.seed`, `python -m jobsboard.users`). Signed out → 401 `not_signed_in`; wrong role → 403 `forbidden`.
 - `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18).
 - Applicant and recruiter views show a rejection reason ("file refused: failed security scan") and a "needs review" badge.
 
@@ -83,8 +84,9 @@ Everything runs in Docker Compose (`compose.yaml`); PostgreSQL is hosted in Dock
 ## 5. Data
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `offices` | id, name, country, legal_entity, jurisdiction, transfer_basis | US HQ, one UK and one EU office in seed data (A-8, S-17). |
-| `users` | id, email, password_hash, display_name, role, manager_id, office_id | Role is Recruiter, Applicant or HiringManager. |
+| `offices` | id, name, country, legal_entity, transfer_basis | Seed data: New York (US HQ), London (GB), Dublin (IE) (A-8, S-17). `country` may be empty (AC-30). The jurisdiction is worked out from the country when an application is made (AG-4 R1), not stored; `transfer_basis` waits on Q-11. |
+| `users` | id, email, password_hash, display_name, role, manager_id, office_id | Role is `recruiter`, `applicant` or `hiring_manager`. Email stored lower-case; argon2 hash. |
+| `sessions` | token_hash, user_id, created_at, expires_at | Only the SHA-256 of the cookie token; deleted on sign-out or when found expired. |
 | `postings`, `posting_skills` | office_id, title, description, level, location, status; skill, normalized, kind | S-6. |
 | `applications` | posting_id, applicant_id, stage, jurisdiction, compliance_profile_version, notice_ack_at, lawful_basis, llm_allowed, retention_until | Jurisdiction frozen at apply time (S-17). |
 | `documents` | application_id, filename, content_type, size, sha256, storage_key, scan_status, scan_engine_version, extracted_text, redacted_text, extraction_method | LLM agents read `redacted_text` only. |
