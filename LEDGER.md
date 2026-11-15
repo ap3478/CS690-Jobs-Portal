@@ -799,3 +799,30 @@ risk:      The record job pushes to main with the workflow token (contents: writ
            only); if branch protection is turned on, it needs an exception. The repository is
            private, so Trivy results are not in GitHub's Security tab. Branch protection is not
            turned on yet.
+
+## Entry 39
+artifact:  Design docs S-6 (post a job), S-7 (apply) and S-4 (fit score), each gap-checked:
+           docs/design/S-6.md, S-7.md, S-4.md; S-6/S-7/S-4-gap-check-reply.md (verbatim);
+           S-6/S-7/S-4-gap-adjudication.md. Acceptance tests written before code and skipped:
+           tests/test_s6_postings.py (AC-11, AC-12 restart test), tests/test_s7_apply.py
+           (AC-13), tests/test_s4_fit_score.py (AC-9). evidence/evidence_log.md: A-13 (one
+           application per employee per posting), Q-16 (may recruiters and hiring managers
+           apply). docs/design/S-1.md: OQ-4 answered by A-13. traceability.csv: rows for AC-9,
+           AC-11 to AC-13 and AC-31 to AC-33 filled in. ruff.toml: jobsboard is first-party.
+           README.md and docs/plans/implementation_plan_v2.md updated. Branch design/s6-s7-s4.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by three
+           fresh Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "move on to the S-6, S-7 and S-4 design docs"; answered three questions
+           (JSON API now, pages later; block duplicate applications; use subagents for the gap
+           check); "yes, go ahead"; "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before writing. The adjudications are marked "for review by
+           Aditya Pothuri" (not yet reviewed). Merged at Aditya's request after CI (personal clone).
+checks:    Gap checks: S-6 46 questions, S-7 38, S-4 35; 117 real gaps decided in the docs,
+           2 answered, no new open question beyond Q-16. S-4 R6 examples and scores (65, 0, 30,
+           70) checked with a throwaway implementation. python -m pytest -q → 69 passed,
+           10 skipped (4 new AC tests). ruff check . → clean.
+evidence:  E-10, E-11, E-13, E-16, E-17; A-4, A-5, A-11, A-13; backlog AC-9, AC-11 to AC-13
+risk:      Two subagents were given the copy of AGENTS.md loaded at session start (with the
+           removed Milestone 1 line); noted in the adjudications. When S-7 is built, the S-1
+           tests' setup changes (S-7 D4, approved). AC-12 needs the Docker database running.
+           S-4 builds on S-6 and S-7, which must be built first.

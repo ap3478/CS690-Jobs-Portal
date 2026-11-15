@@ -16,3 +16,7 @@ ignore = [
 # Milestone 1 acceptance test: imports inside the test body are deliberate (a missing
 # module fails the test, not collection), so the import-order rule is not applied.
 "tests/test_s3_ranking.py" = ["I001"]
+
+[lint.isort]
+# Our own package, even for modules that are designed but not written yet.
+known-first-party = ["jobsboard"]

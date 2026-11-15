@@ -54,6 +54,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-10 | We assume uploaded files can carry malware or active content (DOCX macros, PDF JavaScript), so no person or later stage may read a file until it has been scanned. No interviewee raised this; it comes from the team's review of the upload path. | Team | Assumption | AE |
 | A-11 | We assume the fit score weights required skills 0.7 and preferred skills 0.3, tuned only on a separate 2 to 3 posting set and never on the accuracy test set. | Team | Assumption | KV |
 | A-12 | We assume each uploaded file may be at most 10 MB (`MAX_UPLOAD_MB` = 10, counted as 10 MiB = 10,485,760 bytes), the limit in our proposal. A larger file is refused before it is stored. No interviewee gave a limit; decided by Aditya Pothuri on 2026-11-15. | Team (proposal) | Assumption | AP |
+| A-13 | We assume an employee may apply to a posting only once: a second application to the same posting is refused, whatever the first one's stage, including Rejected. No interviewee covered applying twice (S-1 OQ-4); decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 
 ## Q entries
 
@@ -74,3 +75,4 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | Q-13 | Which LLM provider, if any, counts as `uk_eu_approved` (has a data processing agreement and an accepted region or transfer basis)? The default is none, so UK and EU candidates use the rules extractor. | Team (A-8, A-9) | Open | KV |
 | Q-14 | When the security scan refuses a file, who is told: only the applicant, or the recruiter too? | Team (A-10) | Open | AE |
 | Q-15 | Which compliance findings must a person review, and which are redacted automatically without review? | Team (A-9) | Open | AP |
+| Q-16 | May recruiters and hiring managers apply to postings themselves, as employees, and if so who handles their application? (S-7 OQ-1; until answered, only the applicant role may apply.) | Team | Open | AP |
