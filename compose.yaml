@@ -49,6 +49,8 @@ services:
     image: jobsboard:dev
     command: ["alembic", "upgrade", "head"]
     environment: *app-env
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
@@ -77,6 +79,8 @@ services:
     image: jobsboard:dev
     command: ["python", "-m", "jobsboard.worker"]
     environment: *app-env
+    healthcheck:
+      disable: true  # the image's HTTP check is for the app only
     volumes:
       - storage:/data/storage
     depends_on:

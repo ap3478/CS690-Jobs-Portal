@@ -745,3 +745,32 @@ risk:      S-1 AC tests now include a sign-in step (expected values unchanged), 
            Aditya. The 12-character password minimum, 8-hour sessions and cookie settings are
            engineering choices. No login rate limiting, password reset or HTML sign-in page
            yet. Creating an application stays open until S-7. The demo password lives in .env.
+
+## Entry 37
+artifact:  Security fixes found by Trivy, and accepted risks. requirements.txt: fastapi
+           0.115.6 → 0.162.0, starlette 1.10.0 pinned directly, pytest 8.3.4 → 9.2.0.
+           Dockerfile: installs Debian security updates during the build; removes pip after
+           installing (pip and its bundled urllib3, msgpack and pkg_resources had fixable
+           vulnerabilities); HEALTHCHECK for the app. compose.yaml: image health check
+           disabled for migrate and worker. New acceptedrisk.md: the 206 findings (92 CVEs)
+           with no fix, why each is accepted, review by 2026-12-15, and the approval.
+           Branch deps/security-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start with CI but I would also like to include Trivy for all PRs ...";
+           "go with option A" (fix in a separate PR first); "before comitting if any
+           vulenrabilities do not have a fix, create an acceptedrisk.md file and make a note
+           why risk is accepted and who approved the risk includig date and time";
+           "I approve the risks".
+review:    Risks approved by Aditya Pothuri, 2026-11-15 21:32 UTC (recorded in
+           acceptedrisk.md); merged at Aditya's request (personal clone).
+checks:    Local Trivy 0.76.1, same scans as the coming CI: repository clean (was 1 MEDIUM
+           pytest, 1 LOW no HEALTHCHECK); image blocking findings 7 → 0, findings with a fix
+           → 0, 206 without a fix remain, no secrets. gitleaks v8.30.1 over the full history
+           (40 commits): no leaks. python -m pytest -q → 69 passed, 6 skipped, 1 warning
+           (Starlette suggests httpx2). Docker stack rebuilt: app healthy, migrate exited 0,
+           recruiter sign-in 200; FastAPI 0.162.0 and Starlette 1.10.0 in the container.
+evidence:  acceptedrisk.md; Trivy JSON reports (local, not committed)
+risk:      FastAPI 0.115 → 0.162 is a large jump; covered by the full test suite only. The
+           image no longer contains pip, so nothing can be pip-installed in a running
+           container. 206 Debian findings stay until Debian ships fixes; CI (next PR) will
+           fail once any HIGH/CRITICAL gets a fix.
