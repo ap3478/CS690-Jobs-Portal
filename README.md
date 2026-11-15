@@ -152,6 +152,10 @@ alembic upgrade head               # creates the tables in the development datab
 
 `JOBSBOARD_DATABASE_URL` is what the app and `alembic` use. Tests use `JOBSBOARD_TEST_DATABASE_URL` and migrate that database themselves (`conftest.py`), so they never touch development data. Either value can also be set as an environment variable, which wins over `.env`.
 
+## File storage and virus scanning
+
+Uploaded files are stored on local disk only, under `var/storage/` by default (`JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`); tests use a fake scanner, and the one live ClamAV test is skipped when no daemon is running. See `.env.example` for all settings.
+
 ## Run all the tests (one command)
 
 ```bash

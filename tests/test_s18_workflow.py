@@ -27,8 +27,8 @@ def _pdf_upload() -> dict:
 # AC-31: Given the virus scanner is unavailable, When an application's document workflow
 # reaches the security scan step, Then after 3 attempts the recruiter's workflow page shows
 # the run as failed at "security scan" with 3 attempts and the error.
-@pytest.mark.skip(reason="AC-31: needs AG-1 Porter, AG-2 Sentinel, the fake scanner adapter "
-                         "(step 4) and the S-8 upload endpoint")
+@pytest.mark.skip(reason="AC-31: needs AG-1 Porter, AG-2 Sentinel "
+                         "and the S-8 upload endpoint")
 def test_ac31_scan_unavailable_fails_after_three_attempts():
     from fastapi.testclient import TestClient
 

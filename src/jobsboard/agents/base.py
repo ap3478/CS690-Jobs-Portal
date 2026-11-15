@@ -6,12 +6,15 @@ each step) and never touch another agent's tables.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Generic, Protocol, TypeVar
 
 from pydantic import BaseModel
+
+from jobsboard.adapters.clamav import Scanner
+from jobsboard.adapters.llm import LLMClient
+from jobsboard.adapters.storage import Storage
 
 
 class AgentStatus(str, Enum):
@@ -33,10 +36,17 @@ class AgentResult(BaseModel, Generic[OutT]):
 
 @dataclass(frozen=True)
 class AgentContext:
-    """What an agent may use besides its input. Adapters (storage, scanner, OCR, LLM) are
-    added in Phase 0 step 4; an agent never gets a session for another agent's tables."""
+    """What an agent may use besides its input: the outside services. Each is optional; an
+    agent that needs one it was not given should return `retry` with a clear reason. An
+    agent never gets a database session for another agent's tables.
 
-    adapters: Mapping[str, Any] = field(default_factory=dict)
+    `llm` stays None until a provider is approved (Q-13); OCR arrives with S-14 (stretch).
+    The worker builds this with `jobsboard.adapters.context.build_context()`, tests with
+    `fake_context()`."""
+
+    storage: Storage | None = None
+    scanner: Scanner | None = None
+    llm: LLMClient | None = None
 
 
 class Agent(Protocol[InT_contra]):

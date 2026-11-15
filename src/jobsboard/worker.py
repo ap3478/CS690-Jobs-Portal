@@ -10,6 +10,8 @@ import os
 import socket
 import time
 
+from jobsboard.adapters.context import build_context
+from jobsboard.agents.base import AgentContext
 from jobsboard.orchestrator.runner import claim_job, execute_job
 from jobsboard.orchestrator.workflows import registered_names
 
@@ -18,7 +20,7 @@ def worker_id() -> str:
     return f"{socket.gethostname()}:{os.getpid()}"
 
 
-def run_once(wid: str) -> bool:
+def run_once(wid: str, ctx: AgentContext) -> bool:
     """Run one due job of a workflow this process knows. Returns False when there was none."""
     names = registered_names()
     if not names:
@@ -26,7 +28,7 @@ def run_once(wid: str) -> bool:
     claimed = claim_job(wid, workflows=names)
     if claimed is None:
         return False
-    execute_job(claimed)
+    execute_job(claimed, ctx=ctx)
     return True
 
 
@@ -41,11 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     # Workflows register themselves when their module is imported. None are defined yet;
     # each is added here as its agents are built (Phase 1).
     wid = worker_id()
+    ctx = build_context()
     if args.once:
-        run_once(wid)
+        run_once(wid, ctx)
         return 0
     while True:
-        if not run_once(wid):
+        if not run_once(wid, ctx):
             time.sleep(args.idle_seconds)
 
 
