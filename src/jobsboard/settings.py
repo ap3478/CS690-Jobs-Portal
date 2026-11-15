@@ -56,13 +56,20 @@ def get_value(name: str) -> str | None:
 class StorageSettings:
     """Local disk storage for uploaded files (no cloud storage; decided 2026-11-15).
 
-    `max_bytes` caps all stored files together; the default is 2 GiB."""
+    `max_bytes` caps all stored files together; the default is 2 GiB.
+    `max_file_bytes` caps any single file: `MAX_UPLOAD_MB` MiB, 10 by default (A-12)."""
 
     directory: Path
     max_bytes: int
+    max_file_bytes: int
 
 
 DEFAULT_STORAGE_MAX_BYTES = 2 * 1024**3
+DEFAULT_MAX_UPLOAD_MB = 10  # A-12 (proposal; decided 2026-11-15)
+
+
+def max_upload_bytes() -> int:
+    return int(get_value("MAX_UPLOAD_MB") or DEFAULT_MAX_UPLOAD_MB) * 1024**2
 
 
 def storage_settings() -> StorageSettings:
@@ -71,6 +78,7 @@ def storage_settings() -> StorageSettings:
     return StorageSettings(
         directory=Path(directory) if directory else REPO_ROOT / "var" / "storage",
         max_bytes=int(max_bytes) if max_bytes else DEFAULT_STORAGE_MAX_BYTES,
+        max_file_bytes=max_upload_bytes(),
     )
 
 

@@ -53,6 +53,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-9 | We assume internal recruitment processing for UK and EU candidates rests on legitimate interests, with a privacy notice the applicant must acknowledge, and not on consent (employee consent is rarely freely given). No legal review was done. The rules cite official texts only (EU GDPR on EUR-Lex, UK GDPR and DPA 2018 on legislation.gov.uk, ICO, EDPB and European Commission pages), listed in `docs/design/compliance-sources.md` as read on 2026-11-15; re-check them before the final report. | Team | Assumption | AP |
 | A-10 | We assume uploaded files can carry malware or active content (DOCX macros, PDF JavaScript), so no person or later stage may read a file until it has been scanned. No interviewee raised this; it comes from the team's review of the upload path. | Team | Assumption | AE |
 | A-11 | We assume the fit score weights required skills 0.7 and preferred skills 0.3, tuned only on a separate 2 to 3 posting set and never on the accuracy test set. | Team | Assumption | KV |
+| A-12 | We assume each uploaded file may be at most 10 MB (`MAX_UPLOAD_MB` = 10, counted as 10 MiB = 10,485,760 bytes), the limit in our proposal. A larger file is refused before it is stored. No interviewee gave a limit; decided by Aditya Pothuri on 2026-11-15. | Team (proposal) | Assumption | AP |
 
 ## Q entries
 
