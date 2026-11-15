@@ -530,3 +530,16 @@ checks:    Documentation only. Diagrams are Mermaid, which GitHub renders.
 evidence:  docs/design/architecture.md; AG-1.md to AG-9.md
 risk:      The README describes the planned final-phase design; it states that it is not
            built yet. The commit that adds this entry is not named here.
+
+## Entry 28
+artifact:  AGENTS.md: removed the Code conventions line "No network calls, LLM calls, or
+           databases in Milestone 1. Use the in-memory store." PR #2, merge commit 3414ae2.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
+prompts:   Aditya: "since we are building for the final phase, remove the 'No LLMs,
+           Database, for milestone 1' line from code conventions in Agents.md file."
+review:    Merged at Aditya's request without a second member's review; review pending.
+checks:    python -m pytest -q → 4 passed, 3 skipped.
+evidence:  docs/plans/implementation_plan_v2.md §3.5; docs/design/architecture.md
+risk:      AGENTS.md no longer says tests must fake the LLM and other outside services, or
+           which agents may call an LLM. Those rules are only in docs/design/AG-4, AG-5,
+           AG-7 and architecture.md until a convention line is added.
