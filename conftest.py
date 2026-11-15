@@ -66,3 +66,28 @@ def sign_in() -> Callable[..., object]:
         return client
 
     return _sign_in
+
+
+@pytest.fixture
+def new_application() -> Callable[..., tuple[str, str]]:
+    """`new_application(applicant_email="applicant.us@example.com")` creates a real posting and one
+    application to it, straight through the stores (fast; no HTTP). Returns
+    `(posting_id, application_id)`. Since S-7 an application needs a real posting and applicant."""
+    from datetime import UTC, datetime
+
+    from jobsboard.auth.admin import get_user_by_email
+    from jobsboard.db.engine import transaction
+    from jobsboard.db.postings import create_posting
+    from jobsboard.db.stores import SqlApplicationStore
+    from jobsboard.postings import make_draft
+
+    def _new(applicant_email: str = "applicant.us@example.com") -> tuple[str, str]:
+        with transaction() as s:
+            recruiter = get_user_by_email(s, RECRUITER)
+            applicant = get_user_by_email(s, applicant_email)
+            draft = make_draft("Test posting", "For tests.", "Mid", "New York", "us-nyc", ["Java"], [])
+            posting = create_posting(s, draft, recruiter.id, now=lambda: datetime.now(UTC))
+            application = SqlApplicationStore(s).create(posting["posting_id"], applicant.id)
+            return posting["posting_id"], application.application_id
+
+    return _new

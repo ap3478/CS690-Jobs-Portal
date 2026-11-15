@@ -4,7 +4,6 @@ Written from AC-6 to AC-8 in backlog/backlog.md before any code existed. S-3 is 
 in Milestone 1, so each test is skipped with a reason naming its AC ID. Do not delete or
 weaken these tests; remove the skip only when S-3 is built.
 """
-import uuid
 
 import pytest
 
@@ -55,16 +54,14 @@ def test_ac7_qualified_ordered_by_fit_score():
 # When the recruiter opens the ranked list for P, Then B still appears in the list, flagged
 # "Does not meet minimum", and B's stage is still Applied.
 @pytest.mark.skip(reason="AC-8: S-3 not built in Milestone 1")
-def test_ac8_flagged_applicant_kept_and_stage_unchanged(sign_in):
+def test_ac8_flagged_applicant_kept_and_stage_unchanged(sign_in, new_application):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.ranking import Candidate, rank_applicants
 
     client = sign_in(TestClient(app))  # the pipeline view is recruiter-only (Phase 0 step 5)
-    posting_id = f"posting-{uuid.uuid4().hex}"
-    created = client.post(f"/postings/{posting_id}/applications", json={"applicant_id": "applicant-B"})
-    app_id = created.json()["application_id"]
+    posting_id, app_id = new_application()  # a real posting and applicant since S-7
 
     ranked = rank_applicants(
         frozenset({"Java", "kdb+"}),

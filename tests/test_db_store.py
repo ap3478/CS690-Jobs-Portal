@@ -4,25 +4,25 @@ Infrastructure test, not an AC test: an application and its stage survive a fres
 connection to the database, which stands in for a server restart. The full restart test
 with a separate server process is AC-12 (S-6).
 """
-import uuid
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from jobsboard.auth.admin import get_user_by_email
 from jobsboard.db.stores import SqlApplicationStore
 from jobsboard.pipeline import Stage, move_stage
 from jobsboard.settings import get_settings
 
 
-def test_application_and_stage_survive_a_fresh_connection():
+def test_application_and_stage_survive_a_fresh_connection(new_application):
     url = get_settings().database_url
-    posting_id = f"posting-{uuid.uuid4().hex}"
+    posting_id, a_id = new_application("applicant.us@example.com")  # real ids since S-7
 
     first = create_engine(url)
     with Session(first) as session, session.begin():
         store = SqlApplicationStore(session)
-        a = store.create(posting_id, "applicant-1")
-        b = store.create(posting_id, "applicant-2")
+        a = store.get(a_id)
+        b = store.create(posting_id, get_user_by_email(session, "applicant.uk@example.com").id)
         move_stage(store, a.application_id, Stage.SCREENED)
     first.dispose()  # drop every pooled connection, as a restart would
 

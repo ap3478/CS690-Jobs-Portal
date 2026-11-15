@@ -1,28 +1,41 @@
 """HTTP API: S-1 pipeline (docs/design/S-1.md §4), sign-in, and the S-18 workflow page.
 
 Applications are stored in PostgreSQL. Moving a stage, the pipeline view and the workflow
-page are recruiter-only (Phase 0 step 5); creating an application stays open until S-7.
+page are recruiter-only (Phase 0 step 5). S-7: an applicant applies as themselves and lists
+their own applications.
 S-6 postings: create and close (recruiter), the board and posting detail (any signed-in user)."""
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterator
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, StrictStr, field_validator
+from pydantic import BaseModel, StrictStr
 
+from jobsboard.applications import (
+    AlreadyApplied,
+    PostingNotOpen,
+    applications_of,
+    applied_at_of,
+)
+from jobsboard.applications import apply as apply_to_posting
+from jobsboard.auth.models import Role
 from jobsboard.auth.web import (
     CurrentUser,
     Forbidden,
     InvalidCredentials,
     NotSignedIn,
     Recruiter,
+    SignedInUser,
     forbidden_response,
     invalid_credentials_response,
     not_signed_in_response,
+    require_role,
 )
 from jobsboard.auth.web import router as auth_router
 from jobsboard.db import postings as posting_store
@@ -68,17 +81,6 @@ def get_store() -> Iterator[ApplicationRepository]:
 Store = Annotated[ApplicationRepository, Depends(get_store)]
 
 
-class CreateApplicationBody(BaseModel):
-    applicant_id: StrictStr
-
-    @field_validator("applicant_id")
-    @classmethod
-    def not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("applicant_id must not be empty")  # S-1.md §4, §5
-        return v
-
-
 class MoveStageBody(BaseModel):
     to_stage: Stage
 
@@ -109,11 +111,6 @@ def _to_json(a: Application) -> dict:
     d = asdict(a)
     d["stage"] = a.stage.value
     return d
-
-
-@app.post("/postings/{posting_id}/applications", status_code=201)
-def create_application(posting_id: str, body: CreateApplicationBody, store: Store) -> dict:
-    return _to_json(store.create(posting_id, body.applicant_id))
 
 
 @app.post("/applications/{application_id}/stage")
@@ -210,3 +207,64 @@ def posting_detail(posting_id: str, _user: CurrentUser) -> dict:
 def close_posting(posting_id: str, _user: Recruiter, now: Clock) -> dict:
     with transaction() as session:
         return posting_store.close_posting(session, posting_id, now=now)
+
+
+# --- S-7 apply (docs/design/S-7.md) ----------------------------------------------------------
+
+Applicant = Annotated[SignedInUser, Depends(require_role(Role.APPLICANT))]
+
+
+async def ignored_json_body(request: Request) -> None:
+    """S-7 §4: the body may be absent or any JSON object, with or without a Content-Type; its
+    content is ignored. Anything else is FastAPI's usual 422."""
+    raw = await request.body()
+    if not raw.strip():
+        return
+    try:
+        value = json.loads(raw)
+    except ValueError:
+        raise RequestValidationError(
+            [{"type": "json_invalid", "loc": ("body",), "msg": "JSON decode error", "input": {}}]
+        ) from None
+    if not isinstance(value, dict):
+        raise RequestValidationError(
+            [{"type": "dict_type", "loc": ("body",), "msg": "Input should be a JSON object", "input": value}]
+        )
+
+
+@app.exception_handler(AlreadyApplied)
+def _already_applied(_: Request, exc: AlreadyApplied) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {
+        "error": "already_applied", "posting_id": exc.posting_id, "application_id": exc.application_id,
+    }})
+
+
+@app.exception_handler(PostingNotOpen)
+def _posting_closed(_: Request, exc: PostingNotOpen) -> JSONResponse:
+    return JSONResponse(
+        status_code=409, content={"detail": {"error": "posting_closed", "posting_id": exc.posting_id}}
+    )
+
+
+@app.post("/postings/{posting_id}/applications", status_code=201)
+def apply(
+    posting_id: str,
+    user: Applicant,
+    now: Clock,
+    _body: Annotated[None, Depends(ignored_json_body)],  # after sign-in and role (R7)
+) -> dict:
+    with transaction() as session:
+        application = apply_to_posting(session, posting_id, user.id, now=now)
+        return {**_to_json(application),
+                "applied_at": applied_at_of(session, application.application_id).astimezone(UTC).isoformat()}
+
+
+@app.get("/me/applications")
+def my_applications(user: CurrentUser) -> dict:
+    with transaction() as session:
+        mine = applications_of(session, user.id)
+    return {"applications": [
+        {"application_id": a.application_id, "posting_id": a.posting_id, "posting_title": a.posting_title,
+         "applied_at": a.applied_at.astimezone(UTC).isoformat()}
+        for a in mine
+    ]}

@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import jobsboard.auth.models  # noqa: F401  (the users table that applications point at)
+import jobsboard.db.postings  # noqa: F401  (the postings table that applications point at)
 from jobsboard.db.models import ApplicationRow
 from jobsboard.pipeline import Application, ApplicationNotFound, Stage
 
@@ -30,12 +33,17 @@ class SqlApplicationStore:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def create(self, posting_id: str, applicant_id: str) -> Application:
+    def create(
+        self, posting_id: str, applicant_id: str, *, applied_at: datetime | None = None
+    ) -> Application:
+        """Insert an application at Applied. `posting_id` and `applicant_id` must exist; S-7's
+        checks (`jobsboard.applications.apply`) run before this."""
         row = ApplicationRow(
             application_id=uuid.uuid4().hex,
             posting_id=posting_id,
             applicant_id=applicant_id,
             stage=Stage.APPLIED.value,
+            applied_at=applied_at or datetime.now(UTC),
         )
         self._session.add(row)
         self._session.flush()

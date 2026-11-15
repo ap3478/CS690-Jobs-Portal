@@ -7,9 +7,10 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Identity,
     String,
-    Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -24,10 +25,9 @@ class Base(DeclarativeBase):
 
 
 class ApplicationRow(Base):
-    """One S-1 application. `seq` keeps creation order for the pipeline view (S-1.md D10).
-
-    `posting_id` is not a foreign key yet; the postings table arrives with S-6.
-    """
+    """One application. `seq` keeps creation order for the pipeline view (S-1.md D10).
+    Since S-7 (migration 0005) it points at a real posting and a real user, and an employee
+    has at most one application per posting (A-13)."""
 
     __tablename__ = "applications"
     __table_args__ = (
@@ -35,13 +35,19 @@ class ApplicationRow(Base):
             "stage IN (" + ", ".join(f"'{v}'" for v in STAGE_VALUES) + ")",
             name="ck_applications_stage",
         ),
+        UniqueConstraint("posting_id", "applicant_id", name="uq_applications_posting_applicant"),
     )
 
     application_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     seq: Mapped[int] = mapped_column(BigInteger, Identity(always=True), unique=True, nullable=False)
-    posting_id: Mapped[str] = mapped_column(Text, index=True, nullable=False)
-    applicant_id: Mapped[str] = mapped_column(Text, nullable=False)
+    posting_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("postings.id", name="fk_applications_posting"), index=True, nullable=False
+    )
+    applicant_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("users.id", name="fk_applications_applicant"), index=True, nullable=False
+    )
     stage: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
