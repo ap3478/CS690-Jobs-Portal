@@ -1,4 +1,4 @@
-# Agent design doc AG-4: Compliance
+# Agent design doc AG-4: Warden (compliance)
 
 **Stories:** S-16 (and S-17 for the jurisdiction). **Owner:** Aditya. **LLM:** rules only above the line; LLM classifier is a stretch.
 **Status:** designed only; new scope (`docs/proposal_followup.md`). Source: `docs/plans/implementation_plan_v2.md` §4.2, corrected against official texts on 2026-11-15. No legal review was done (A-9). Every rule cites `docs/design/compliance-sources.md` (L-n = legislation, G-n = official guidance).

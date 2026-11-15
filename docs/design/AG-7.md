@@ -1,4 +1,4 @@
-# Agent design doc AG-7: Explanation (stretch)
+# Agent design doc AG-7: Narrator (explanation, stretch)
 
 **Story:** S-12 (below the cut line). **Owner:** Ketan. **LLM:** yes.
 **Status:** designed only; built only if everything above the line is green.

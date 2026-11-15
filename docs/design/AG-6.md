@@ -1,4 +1,4 @@
-# Agent design doc AG-6: Scoring
+# Agent design doc AG-6: Gauge (scoring)
 
 **Stories:** S-4, feeds S-3. **Owner:** Ketan. **LLM:** no.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1. Ranking itself follows `docs/design/S-3.md`.

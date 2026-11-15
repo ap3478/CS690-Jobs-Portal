@@ -6,7 +6,7 @@
 Milestone 1 handles an application in one request with an in-memory store. The final scope adds file upload, a security scan, a compliance check, skill extraction and scoring, and erasure. Done in one request, a slow or failing step (virus scanner down, LLM timeout) would lose the application or block the recruiter, and nobody could see where it stopped.
 
 ## 2. Scope
-- A small **orchestrator** that runs **stage agents** in a fixed order, records every step, retries temporary failures, stops on a rejection, and pauses for a person's review.
+- A small **orchestrator**, named the **Conductor**, that runs **stage agents** in a fixed order, records every step, retries temporary failures, stops on a rejection, and pauses for a person's review.
 - Three workflows: the document workflow, the posting-change workflow and the erasure workflow (§4).
 - The portal (FastAPI, Jinja2 + HTMX) that starts workflows and reads their results, and a recruiter-only workflow page (S-18).
 
@@ -46,15 +46,15 @@ STAGE_CHANGED_WORKFLOW = [notification]
 
 | Agent | Doc | LLM? | Owner |
 | --- | --- | --- | --- |
-| 1 Intake | `AG-1.md` | No | Abraham |
-| 2 Security scan | `AG-2.md` | No | Abraham |
-| 3 Extraction | `AG-3.md` | No (OCR stretch) | Abraham |
-| 4 Compliance | `AG-4.md` | Rules; LLM classifier stretch | Aditya |
-| 5 Skill extraction | `AG-5.md` | Yes, or rules | Ketan |
-| 6 Scoring | `AG-6.md` | No | Ketan |
-| 7 Explanation | `AG-7.md` | Yes (stretch, S-12) | Ketan |
-| 8 Notification | `AG-8.md` | No | Aditya |
-| 9 Erasure | `AG-9.md` | No | Abraham |
+| 1 Porter (intake) | `AG-1.md` | No | Abraham |
+| 2 Sentinel (security scan) | `AG-2.md` | No | Abraham |
+| 3 Scribe (extraction) | `AG-3.md` | No (OCR stretch) | Abraham |
+| 4 Warden (compliance) | `AG-4.md` | Rules; LLM classifier stretch | Aditya |
+| 5 Scout (skill extraction) | `AG-5.md` | Yes, or rules | Ketan |
+| 6 Gauge (scoring) | `AG-6.md` | No | Ketan |
+| 7 Narrator (explanation) | `AG-7.md` | Yes (stretch, S-12) | Ketan |
+| 8 Herald (notification) | `AG-8.md` | No | Aditya |
+| 9 Sweeper (erasure) | `AG-9.md` | No | Abraham |
 
 ### 4.3 Orchestrator (`jobsboard.orchestrator`)
 - `start(kind: WorkflowKind, subject_id: str) -> RunId`.

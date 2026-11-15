@@ -1,4 +1,4 @@
-# Agent design doc AG-9: Erasure
+# Agent design doc AG-9: Sweeper (erasure)
 
 **Story:** S-9. **Owner:** Abraham. **LLM:** no.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1. See also `docs/design/S-9.md`.

@@ -1,4 +1,4 @@
-# Agent design doc AG-2: Security scan
+# Agent design doc AG-2: Sentinel (security scan)
 
 **Story:** S-15. **Owner:** Abraham. **LLM:** no.
 **Status:** designed only; new scope (`docs/proposal_followup.md`). Contract: `docs/design/architecture.md` §4.1.

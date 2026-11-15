@@ -1,4 +1,4 @@
-# Agent design doc AG-8: Notification
+# Agent design doc AG-8: Herald (notification)
 
 **Stories:** S-2, S-5. **Owner:** Aditya. **LLM:** no.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1.

@@ -1,4 +1,4 @@
-# Agent design doc AG-3: Extraction
+# Agent design doc AG-3: Scribe (extraction)
 
 **Stories:** S-8 (and S-14, stretch). **Owner:** Abraham. **LLM:** no.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1.

@@ -513,3 +513,20 @@ risk:      Some texts were not re-read in full (EU Art 9(1), 12(3), 44–46 and 
            UK Art 12A; ICO recruitment sub-pages); they are listed in compliance-sources.md §3.
            ICO recruitment and erasure guidance is under review after the DUAA. Recital 71's
            wording needs a re-check. Not legal advice.
+
+## Entry 27
+artifact:  README.md: new status table, end-to-end architecture diagram, document workflow
+           diagram, other workflows, agent table with names, offices and data protection
+           section. Agent names added to docs/design/AG-1.md to AG-9.md titles and the agent
+           table in docs/design/architecture.md: Conductor (orchestrator), Porter (AG-1),
+           Sentinel (AG-2), Scribe (AG-3), Warden (AG-4), Scout (AG-5), Gauge (AG-6),
+           Narrator (AG-7), Herald (AG-8), Sweeper (AG-9). Branch docs/agent-redesign, PR #1.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "update the readme.md, include the end-end architecture,
+           workflow and also include what each Agent does and give each agent a name."
+review:    Not yet reviewed by a team member. Names were chosen by Claude; the team may
+           rename them.
+checks:    Documentation only. Diagrams are Mermaid, which GitHub renders.
+evidence:  docs/design/architecture.md; AG-1.md to AG-9.md
+risk:      The README describes the planned final-phase design; it states that it is not
+           built yet. The commit that adds this entry is not named here.

@@ -1,4 +1,4 @@
-# Agent design doc AG-5: Skill extraction
+# Agent design doc AG-5: Scout (skill extraction)
 
 **Story:** S-4. **Owner:** Ketan. **LLM:** yes, with a rules fallback.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1.

@@ -1,4 +1,4 @@
-# Agent design doc AG-1: Intake
+# Agent design doc AG-1: Porter (intake)
 
 **Stories:** S-8 (upload), S-15 (no unscanned file reaches anyone). **Owner:** Abraham. **LLM:** no.
 **Status:** designed only. Contract: `docs/design/architecture.md` §4.1.
