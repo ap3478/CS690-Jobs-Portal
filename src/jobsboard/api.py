@@ -3,7 +3,8 @@
 Applications are stored in PostgreSQL. Moving a stage, the pipeline view and the workflow
 page are recruiter-only (Phase 0 step 5). S-7: an applicant applies as themselves and lists
 their own applications.
-S-6 postings: create and close (recruiter), the board and posting detail (any signed-in user)."""
+S-6 postings: create and close (recruiter), the board and posting detail (any signed-in user).
+S-4: a recruiter reads an application's fit score and skill lists."""
 from __future__ import annotations
 
 import json
@@ -40,6 +41,8 @@ from jobsboard.auth.web import (
 from jobsboard.auth.web import router as auth_router
 from jobsboard.db import postings as posting_store
 from jobsboard.db.engine import transaction
+from jobsboard.db.models import ApplicationRow
+from jobsboard.db.scores import score_view
 from jobsboard.db.stores import SqlApplicationStore, application_exists
 from jobsboard.orchestrator.views import runs_for_subject
 from jobsboard.pipeline import (
@@ -268,3 +271,22 @@ def my_applications(user: CurrentUser) -> dict:
          "applied_at": a.applied_at.astimezone(UTC).isoformat()}
         for a in mine
     ]}
+
+
+# --- S-4 fit score (docs/design/S-4.md) ------------------------------------------------------
+
+
+@app.get("/applications/{application_id}")
+def application_detail(application_id: str, _user: Recruiter) -> dict:
+    """S-4 §4: an application with its fit score and skill lists; recruiter only (R7)."""
+    with transaction() as session:
+        row = session.get(ApplicationRow, application_id)
+        if row is None:
+            raise ApplicationNotFound(application_id)
+        return {
+            "application_id": row.application_id,
+            "posting_id": row.posting_id,
+            "applicant_id": row.applicant_id,
+            "stage": row.stage,
+            **score_view(session, application_id),
+        }

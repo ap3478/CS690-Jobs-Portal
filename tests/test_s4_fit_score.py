@@ -12,8 +12,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-import pytest
-
 RECRUITER = "recruiter.us@example.com"
 APPLICANT = "applicant.us@example.com"
 RESUME = "Backend developer. Seven years of Java services; ran our Kubernetes clusters."
@@ -22,7 +20,6 @@ RESUME = "Backend developer. Seven years of Java services; ran our Kubernetes cl
 # AC-9: Given posting P requires {Java, PostgreSQL} and prefers {Kubernetes}; a resume lists Java
 # and Kubernetes, When the recruiter opens that application, Then it shows matched required:
 # Java; missing required: PostgreSQL; matched preferred: Kubernetes; and a fit score from 0 to 100.
-@pytest.mark.skip(reason="AC-9: S-4 not built yet")
 def test_ac9_application_shows_matched_missing_and_fit_score(sign_in):
     from fastapi.testclient import TestClient
 
