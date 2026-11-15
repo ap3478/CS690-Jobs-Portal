@@ -13,8 +13,6 @@ import sys
 import time
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RECRUITER = "recruiter.us@example.com"
 APPLICANT = "applicant.uk@example.com"
@@ -82,7 +80,6 @@ def _stop_server(proc: subprocess.Popen) -> None:
 
 # AC-12: Given a posting is listed on the board, When the server restarts, Then the board still
 # lists the posting with the same fields.
-@pytest.mark.skip(reason="AC-12: S-6 not built yet")
 def test_ac12_posting_survives_server_restart():
     import httpx
 
