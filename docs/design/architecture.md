@@ -67,6 +67,19 @@ STAGE_CHANGED_WORKFLOW = [notification]
 - `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18).
 - Applicant and recruiter views show a rejection reason ("file refused: failed security scan") and a "needs review" badge.
 
+### 4.5 Deployment (Docker Compose)
+Everything runs in Docker Compose (`compose.yaml`); PostgreSQL is hosted in Docker, not installed on the host.
+
+| Service | Image | Role | Data |
+| --- | --- | --- | --- |
+| `db` | `postgres:18.4` | The database and the job queue (D1); databases `jobsboard` and `jobsboard_test` | volume `pgdata` |
+| `clamd` | `clamav/clamav-debian:1.5.3` | ClamAV for Sentinel (AG-2) | volume `clamav-db` (signatures) |
+| `migrate` | built from `Dockerfile` | Runs `alembic upgrade head`, then exits | — |
+| `app` | built from `Dockerfile` | The portal and JSON API | volume `storage` (uploaded files) |
+| `worker` | built from `Dockerfile` | The Conductor's worker | volume `storage` |
+
+`app` and `worker` start after `db` is healthy and `migrate` has finished; `worker` also waits for `clamd`. Inside Compose they reach the database at `db:5432` and ClamAV at `clamd:3310`. For local development and tests the database is published on `127.0.0.1:5433` and ClamAV on `127.0.0.1:3310`. Uploaded files stay on local disk in the `storage` volume (2 GiB total, 10 MB per file, A-12); there is no cloud storage.
+
 ## 5. Data
 | Table | Key columns | Notes |
 | --- | --- | --- |

@@ -120,17 +120,17 @@ Kept small on purpose. There is no Celery, Temporal, Airflow or message broker. 
 | --- | --- | --- |
 | Web framework | FastAPI (already in use) | Keeps M1 code and tests. |
 | UI | Jinja2 templates + HTMX | One language, no frontend build. |
-| Database | PostgreSQL via SQLAlchemy 2.0 + Alembic | Named in the proposal. It also serves as the job queue. |
+| Database | PostgreSQL 18 via SQLAlchemy 2.0 + Alembic, **hosted in Docker** (Compose service `db`, never installed on the host) | Named in the proposal. It also serves as the job queue. |
 | Workflow | Own small orchestrator (§3.4) | A few hundred lines that the team can test fully. A framework would be more to learn than to write. |
 | Agent contracts | Pydantic models | Typed handoffs, and the LLM output is checked against a schema (proposal §5). |
 | File storage | `Storage` interface over **local disk only** (tests, development and deployment; no cloud storage, decided 2026-11-15), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`); `uploads/`, `quarantine/` and `clean/` areas | Files are not readable by later stages until scanned. The cap keeps the disk from filling; the 100-file upload measure (about 1 GB) fits within it. |
-| Malware scan | ClamAV (`clamd` Docker sidecar) via `clamd`/`pyclamd`, plus structural checks | Free, local, no file leaves the system. |
+| Malware scan | ClamAV (`clamd` Docker container, `clamav/clamav-debian` for arm64 and amd64) via the `clamd` package, plus structural checks | Free, local, no file leaves the system. |
 | PDF / DOCX text | `pypdf`, `python-docx` | Pure Python. |
 | OCR (stretch) | Tesseract via `pytesseract` | Named in the proposal. |
 | PII detection | Regex and keyword rules first; optional Microsoft Presidio or an LLM classifier later | The rules are testable. Heavier tools only if needed. |
 | LLM | Claude or OpenAI, behind an `LLMClient` interface; mocked in CI | Named in the proposal. |
 | Auth | Email + password (argon2), session cookie; roles Recruiter, Applicant, HiringManager | Proposal non-goal: no SSO. |
-| Deploy | Docker Compose locally (app, worker, postgres, clamd); same images on Azure App Service or Render | One setup in dev and prod. |
+| Deploy | Docker Compose (`compose.yaml`: db, clamd, migrate, app, worker); the database runs in Docker in development, tests and deployment | One setup everywhere. |
 | CI | GitHub Actions: `ruff`, `pytest` with PostgreSQL and ClamAV services | "CI runs on each pull request" (proposal). |
 
 New dependencies need a team OK under `AGENTS.md`. Pin exact versions.
@@ -266,7 +266,7 @@ UK and EU rules are the same in this project today but stay as **separate profil
 - **Erasure (agent 9)** works the same for everyone. The audit row records the jurisdiction and the time taken, so the report can show UK/EU erasures met the limit.
 - **Retention job** reads `retention_until` per application, so different jurisdictions expire at different times without special code.
 
-Out of scope, stated in the report: a real data processing agreement and transfer assessment for the LLM vendor, where the hosted database physically sits, database backups, a full DPIA, and legal review. A real deployment needs all of these. The course project builds the hooks (profiles, flags, settings) and names the limits.
+Out of scope, stated in the report: a real data processing agreement and transfer assessment for the LLM vendor, where the database host physically sits, database backups, a full DPIA, and legal review. A real deployment needs all of these. The course project builds the hooks (profiles, flags, settings) and names the limits.
 
 ### 4.3 Portal pieces (not agents)
 
@@ -291,7 +291,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 ### Phase 0: Foundation (week 1)
 
 1. CI (GitHub Actions with PostgreSQL + ClamAV services), branch protection. *(Abraham)*
-2. SQLAlchemy, Alembic, Docker Compose (app, worker, postgres, clamd), `settings.py`; move `ApplicationStore` to PostgreSQL with M1 tests unchanged. *(Ketan)*
+2. SQLAlchemy, Alembic, Docker Compose (app, worker, postgres, clamd), `settings.py`; move `ApplicationStore` to PostgreSQL with M1 tests unchanged. *(Ketan)* **Done:** PostgreSQL and ClamAV run in Docker Compose (`compose.yaml`); the database is not installed on the host.
 3. **Orchestrator skeleton**: run/step/job tables, inline runner for tests, worker process, retry/backoff, two dummy agents, and tests for retry, reject, needs-review, idempotency and cancel-on-erasure. *(Ketan)*
 4. Agent base contract (`AgentResult`, Pydantic I/O) and fake adapters (storage, clamd, LLM). *(Ketan)*
 5. Auth, roles, seed data. *(Aditya)*
@@ -315,7 +315,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 
 14. Agent 8 Notification; S-2 (AC-5, after Q-1), S-5 (AC-10). *(Aditya)*
 15. Agent 9 Erasure, the retention job, and the audit log; AC-15 plus the "nothing left" test, including workflow tables and the LLM cache. *(Abraham)*
-16. Deploy the app, worker, clamd and hosted PostgreSQL, with files on the host's local disk (2 GiB cap). *(Abraham)*
+16. Deploy with Docker Compose: app, worker, clamd and PostgreSQL in Docker, with files in a local-disk volume (2 GiB cap). *(Abraham)*
 
 **Exit:** all above-the-line ACs pass in CI and on the deployed app.
 
