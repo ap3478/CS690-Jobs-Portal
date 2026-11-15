@@ -10,3 +10,47 @@ vulnerability or misconfiguration that has a fix. Vulnerabilities with no fix av
 reported but do not block; they are listed, with reasons and approval, in `acceptedrisk.md`.
 A fixable finding the team decides to accept goes in `.trivyignore` with its reason. Secret
 values are never written here, only the rule, file and line.
+
+## 2026-11-15 21:39 UTC · `d8cad0e` · PASSED
+
+Run: https://github.com/ap3478/CS690-Jobs-Portal/actions/runs/43764742726 · Event: push on `main`
+
+| Check | Result |
+| --- | --- |
+| lint | success |
+| test | success |
+| security | success |
+
+| Scan | Critical | High | Medium | Low | Unknown | Secrets | Misconfigs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Repository (code, dependencies, Dockerfile) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Docker image | 0 | 47 | 89 | 65 | 5 | 0 | 0 |
+
+**Blocking findings:** none.
+
+HIGH/CRITICAL with no fix available yet (not blocking, 47):
+
+| Severity | ID | Package | Installed | Fixed in | Target |
+| --- | --- | --- | --- | --- | --- |
+| HIGH | CVE-2026-76642 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78408 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78409 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78410 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-54369 | libacl1 | 2.3.2-2+b1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-76642 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78408 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78409 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78410 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-76642 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78408 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78409 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78410 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-76642 | libmount1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78408 | libmount1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78409 | libmount1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78410 | libmount1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2025-69720 | libncursesw6 | 6.5+20250216-2 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-76642 | libsmartcols1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+| HIGH | CVE-2026-78408 | libsmartcols1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.7) |
+... and 27 more (see the run's scan-reports artifact).
+
