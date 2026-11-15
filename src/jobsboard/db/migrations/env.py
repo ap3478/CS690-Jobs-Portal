@@ -7,6 +7,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import jobsboard.orchestrator.models  # noqa: F401  (registers the Conductor tables)
 from jobsboard.db.models import Base
 from jobsboard.settings import get_settings
 

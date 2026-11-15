@@ -1,0 +1,117 @@
+"""Acceptance tests for S-18, workflow visibility (docs/design/architecture.md §9).
+
+Written from AC-31 to AC-33 in backlog/backlog.md before the agents they exercise exist.
+Each test is skipped with a reason naming what it waits for. The When and Then parts use
+interfaces already designed: the S-8 upload, the S-9 erasure request, the S-3 ranked list,
+the Conductor's approve(), and the workflow page GET /applications/{id}/workflow.
+The Given parts need test setup that is not designed yet (faked adapters arrive in
+Phase 0 step 4; postings, offices and accounts with S-6, S-7 and S-17); that setup is
+marked in `_given` below. Do not delete or weaken these tests; remove a skip only when
+everything it names is built.
+"""
+from __future__ import annotations
+
+import pytest
+
+
+def _given(description: str) -> dict:
+    """Setup for a Given clause, not designed yet. Returns ids the test needs:
+    application_id, posting_id, run_id."""
+    raise NotImplementedError(description)
+
+
+def _pdf_upload() -> dict:
+    return {"file": ("resume.pdf", b"%PDF-1.7\n% minimal test resume\n", "application/pdf")}
+
+
+# AC-31: Given the virus scanner is unavailable, When an application's document workflow
+# reaches the security scan step, Then after 3 attempts the recruiter's workflow page shows
+# the run as failed at "security scan" with 3 attempts and the error.
+@pytest.mark.skip(reason="AC-31: needs AG-1 Porter, AG-2 Sentinel, the fake scanner adapter "
+                         "(step 4) and the S-8 upload endpoint")
+def test_ac31_scan_unavailable_fails_after_three_attempts():
+    from fastapi.testclient import TestClient
+
+    from jobsboard.api import app
+    from jobsboard.orchestrator.runner import run_inline
+
+    ids = _given("a fake scanner that is unreachable; an application at Applied")
+    client = TestClient(app)
+
+    resp = client.post(f"/applications/{ids['application_id']}/documents", files=_pdf_upload())
+    assert resp.status_code == 202
+    page = client.get(f"/applications/{ids['application_id']}/workflow").json()
+    run_inline(page["runs"][-1]["run_id"])
+
+    run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
+    assert run["status"] == "failed"
+    assert run["current_step"] == "security_scan"
+    scan_attempts = [s for s in run["steps"] if s["step"] == "security_scan"]
+    assert [s["attempt"] for s in scan_attempts] == [1, 2, 3]
+    assert all(s["status"] == "retry" and s["error"] for s in scan_attempts)
+
+
+# AC-32: Given an application is held for review at the compliance step, When the recruiter
+# approves it, Then the run continues through scoring, and the application appears in the
+# posting's ranked list.
+@pytest.mark.skip(reason="AC-32: needs AG-1 to AG-6 (Warden flagging special-category data), "
+                         "S-17 offices and the S-3 ranked-list endpoint")
+def test_ac32_review_approved_continues_to_ranking():
+    from fastapi.testclient import TestClient
+
+    from jobsboard.api import app
+    from jobsboard.orchestrator.runner import approve, run_inline
+
+    ids = _given("a UK application whose resume mentions a health condition, so Warden "
+                 "returns needs_review; its document workflow has run to the pause")
+    client = TestClient(app)
+
+    run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
+    assert run["status"] == "paused"
+    assert run["current_step"] == "compliance"
+
+    approve(run["run_id"], reviewer="recruiter-1")
+    run_inline(run["run_id"])
+
+    run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
+    assert run["status"] == "done"
+    assert any(s["step"] == "scoring" and s["status"] == "ok" for s in run["steps"])
+    ranked = client.get(f"/postings/{ids['posting_id']}/ranked").json()
+    assert ids["application_id"] in [e["application_id"] for e in ranked]
+
+
+# AC-33: Given an application's document workflow has not finished, When the applicant
+# requests erasure, Then the run is cancelled and no later step writes any data for that
+# application.
+@pytest.mark.skip(reason="AC-33: needs AG-1 to AG-6, AG-9 Sweeper and the S-9 erasure endpoint")
+def test_ac33_erasure_cancels_running_workflow():
+    from fastapi.testclient import TestClient
+
+    from jobsboard.api import app
+    from jobsboard.orchestrator.runner import run_inline
+
+    ids = _given("an application whose document workflow has finished extraction but not "
+                 "compliance (the next job is queued)")
+    client = TestClient(app)
+
+    resp = client.post(f"/applications/{ids['application_id']}/erasure")
+    assert resp.status_code == 202
+    run_inline(ids["run_id"])
+
+    # The run's history goes with the application (AG-9), so the cancellation is checked
+    # through what is left: no step of the document run wrote anything after the request.
+    from sqlalchemy import select
+
+    from jobsboard.db.engine import transaction
+    from jobsboard.orchestrator.models import WorkflowRunRow, WorkflowStepRow
+
+    with transaction() as s:
+        run = s.get(WorkflowRunRow, ids["run_id"])
+        assert run is None or run.status == "cancelled"
+        later = s.execute(
+            select(WorkflowStepRow).where(
+                WorkflowStepRow.run_id == ids["run_id"],
+                WorkflowStepRow.step.in_(["compliance", "skill_extraction", "scoring"]),
+            )
+        ).scalars().all()
+        assert later == []

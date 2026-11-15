@@ -61,6 +61,7 @@ STAGE_CHANGED_WORKFLOW = [notification]
 - `run_inline(run_id)`: runs every step synchronously; used by tests so they need no worker.
 - Worker: `python -m jobsboard.worker` loops, claims a due job with `SELECT … FOR UPDATE SKIP LOCKED`, runs the agent, saves the step, queues the next step.
 - `approve(run_id, reviewer)` / `refuse(run_id, reviewer)` for runs paused at `needs_review`.
+- `cancel_runs_for_subject(subject_id)`: marks a subject's unfinished runs `cancelled`; Sweeper (AG-9) calls it before deleting, because a run paused at review has no queued job for R6 to catch.
 
 ### 4.4 Portal
 - `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18).
@@ -76,16 +77,16 @@ STAGE_CHANGED_WORKFLOW = [notification]
 | `documents` | application_id, filename, content_type, size, sha256, storage_key, scan_status, scan_engine_version, extracted_text, redacted_text, extraction_method | LLM agents read `redacted_text` only. |
 | `compliance_findings` | document_id, kind, action, reviewed_by | Kind only, never the value. |
 | `application_skills`, `scores`, `notifications` | see agent docs | Agent outputs. |
-| `workflow_runs` | id, kind, subject_id, status, started_at, finished_at | `status`: running, paused, done, failed, cancelled. |
+| `workflow_runs` | id, workflow, subject_id, status, current_step, reason, started_at, finished_at | `status`: running, paused, done, failed, rejected, cancelled (D5). `subject_id` has no foreign key (D5). |
 | `workflow_steps` | run_id, step, attempt, status, input_hash, output JSON, error, started_at, finished_at | Unique on (run_id, step, attempt). |
 | `jobs` | run_id, step, run_after, attempts, locked_by, locked_until | The queue. |
 | `erasure_requests`, `audit_log` | subject_hash, timestamps, status; actor, action, details | Survive erasure; salted hash only. |
 
-Applicant data uses `ON DELETE CASCADE`, including `workflow_runs` and `workflow_steps` for that application.
+Applicant data uses `ON DELETE CASCADE`. Workflow runs are the exception (D5): `workflow_runs.subject_id` has no foreign key, and Sweeper deletes an erased application's runs explicitly; `workflow_steps` and `jobs` cascade from their run.
 
 ## 6. Rules
 - **R1 (order).** A run executes its workflow's steps in list order; a step starts only after the previous one returned `ok`.
-- **R2 (retry).** `retry` re-queues the same step with backoff 10 s, 60 s, 5 min. After the third failed attempt the run is `failed` (dead letter) and shows on the workflow page (AC-31).
+- **R2 (retry).** `retry` re-queues the same step after a wait: 10 s after the first failed attempt, 60 s after the second. A step gets 3 attempts in total; after the third failed attempt the run is `failed` (dead letter) and shows on the workflow page (AC-31). An agent that raises an exception counts as a `retry`.
 - **R3 (reject).** `reject` ends the run; the reason is shown to the applicant and the recruiter.
 - **R4 (review).** `needs_review` pauses the run. Approve continues with the next step (AC-32); refuse ends it.
 - **R5 (idempotency).** A step whose (run_id, step) already has an `ok` output is skipped.
@@ -103,8 +104,10 @@ Applicant data uses `ON DELETE CASCADE`, including `workflow_runs` and `workflow
 - D1. PostgreSQL is the queue; no broker. Tests use the inline runner; one integration test uses a real worker.
 - D2. The agent contract (`AgentResult`, Pydantic I/O) and the orchestrator API are frozen at the end of Phase 0 so the three members can build agents in parallel against fakes.
 - D3. Backoff and attempt counts are constants in `settings.py`, not per agent.
+- D4 (2026-11-15). The Conductor builds each step's input: every step in a workflow definition has an input builder that receives the run's subject id and the stored outputs of the earlier steps (`ok` or approved). No agent reads another agent's tables to find its input.
+- D5 (2026-11-15). Runs store a plain `subject_id` (an application or a posting) with no foreign key, so a run can be marked `cancelled` after its subject is erased (R6); Sweeper deletes the runs afterwards. R2 means 3 attempts in total with waits of 10 s and 60 s; the earlier "5 min" could never be reached under AC-31's 3-attempt limit. A run status `rejected` covers an agent's `reject` and a reviewer's refusal.
 - OQ-1 (Q-14). Who is told when a file is refused? Do not build anything that depends on this. Stop and ask.
 - OQ-2 (Q-12). Who may open the original file across jurisdictions before Interview? Do not build anything that depends on this. Stop and ask.
 
 ## 9. Acceptance tests
-`tests/test_s18_workflow.py` (not yet written): AC-31 `test_ac31_scan_unavailable_fails_after_three_attempts`, AC-32 `test_ac32_review_approved_continues_to_ranking`, AC-33 `test_ac33_erasure_cancels_running_workflow`. Each agent also has contract tests (see its AG doc).
+`tests/test_s18_workflow.py` (written, skipped until the agents exist): AC-31 `test_ac31_scan_unavailable_fails_after_three_attempts`, AC-32 `test_ac32_review_approved_continues_to_ranking`, AC-33 `test_ac33_erasure_cancels_running_workflow`. Each agent also has contract tests (see its AG doc). The Conductor's own rules R1–R6 are tested with dummy agents in `tests/test_conductor.py`.
