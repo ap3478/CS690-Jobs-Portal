@@ -11,30 +11,34 @@ This plan keeps the repo's working method: a design doc per story, acceptance te
 
 ## 1. Where things stand
 
-| Area | State at `bb755b7` |
-| --- | --- |
-| Requirements | 14 stories (S-1 to S-14), 20 acceptance criteria (AC-1 to AC-20), ranked with a cut line after S-9. Evidence log has 24 E, 7 A and 9 Q entries. |
-| Design docs | S-1 (status pipeline) and S-3 (ranked list) written and gap-checked. |
-| Code | `src/jobsboard/pipeline.py` and `api.py`: S-1 with three endpoints and an in-memory store. No auth, database, files, UI, or workflow. |
-| Tests | 4 passing (AC-1 to AC-4), 3 skipped (AC-6 to AC-8). 13 ACs have no test yet. |
-| Process | `AGENTS.md`, `LEDGER.md` (24 entries), `prompts/`, `traceability/traceability.csv`. No CI yet. |
+| Area | State at `bb755b7` (end of Milestone 1) | Now (after the v2 redesign docs) |
+| --- | --- | --- |
+| Requirements | 14 stories (S-1 to S-14), 20 acceptance criteria (AC-1 to AC-20), ranked with a cut line after S-9. Evidence log has 24 E, 7 A and 9 Q entries. | 18 stories (S-15 to S-18 added), 34 ACs (AC-21 to AC-34 added), cut line after S-9 at rank 13. Evidence log has 24 E, 11 A and 15 Q entries. |
+| Design docs | S-1 (status pipeline) and S-3 (ranked list) written and gap-checked. | Also S-8, S-9, `architecture.md`, AG-1 to AG-9 and `compliance-sources.md`. Still missing: S-2, S-4, S-5, S-6, S-7. |
+| Code | `src/jobsboard/pipeline.py` and `api.py`: S-1 with three endpoints and an in-memory store. No auth, database, files, UI, or workflow. | Unchanged. |
+| Tests | 4 passing (AC-1 to AC-4), 3 skipped (AC-6 to AC-8). 13 ACs have no test yet. | Unchanged; 27 ACs have no test yet. |
+| Process | `AGENTS.md`, `LEDGER.md` (24 entries), `prompts/`, `traceability/traceability.csv`. No CI yet. | `LEDGER.md` has 28 entries; `AGENTS.md` no longer forbids databases and LLM calls. No CI yet. |
 
-Scope changes already recorded in `docs/proposal_followup.md` stay: OCR (S-14) and the LLM explanation (S-12) are below the cut line, the erasure limit is the setting `ERASURE_MAX_MINUTES`, and the status pipeline comes before the fit score. v2 adds two new stages (security scan and compliance check), which must be recorded there too (see §5.3).
+Scope changes already recorded in `docs/proposal_followup.md` stay: OCR (S-14) and the LLM explanation (S-12) are below the cut line, the erasure limit is the setting `ERASURE_MAX_MINUTES`, and the status pipeline comes before the fit score. The two new stages (security scan and compliance check), the offices model and the workflow are recorded there too (the "final submission" table).
 
 ## 2. Goals for the final submission
 
 | Proposal scope item | Stories | Agents involved | Done when |
 | --- | --- | --- | --- |
 | 1. Post a job (survives restart) | S-6 | (portal, no agent) | AC-11, AC-12 pass against PostgreSQL, with a real restart test |
-| 2. Apply with documents | S-7, S-8 (S-14 stretch) | Intake, Security scan, Extraction | AC-13, AC-14 pass; 100-file upload measure passes; infected test file is refused |
+| 2. Apply with documents | S-7, S-8 (S-14 stretch) | Intake, Security scan, Extraction | AC-13, AC-14 pass; 100-file upload measure passes |
 | 3. Fit score | S-4 (S-12 stretch) | Skill extraction, Scoring (Explanation) | AC-9 passes; scoring unit tests pass with the LLM mocked |
 | 4. Ranked list and status pipeline | S-3, S-1, S-2 | Scoring, Notification | AC-1 to AC-8 pass; end-to-end walkthrough recorded |
-| 5. Right to erasure | S-9 | Erasure, Compliance | AC-15 passes, plus the "no rows, no objects left" test |
+| 5. Right to erasure | S-9 | Erasure, Compliance | AC-15 and AC-34 pass, plus the "no rows, no objects left" test |
 | (interviews) Manager not told on apply | S-5 | Notification | AC-10 passes |
+| (new scope) Security scan | S-15 | Security scan | AC-21 to AC-23 pass; the scan check in §7 passes |
+| (new scope) UK/EU compliance | S-16 | Compliance | AC-24 to AC-27 pass; the compliance check in §7 passes |
+| (new scope) Offices and jurisdiction | S-17 | Compliance | AC-28 to AC-30 pass; the jurisdiction tests in §7 pass |
+| (new scope) Workflow visibility | S-18 | Orchestrator | AC-31 to AC-33 pass |
 
 Both **success measures** from proposal §4 are run by a script and reported:
 
-- **Upload reliability:** 100 of 100 files (PDF, DOCX, JPEG, up to 10 MB) are byte-identical by SHA-256 after a server restart.
+- **Upload reliability:** 100 of 100 files (PDF and DOCX, up to `MAX_UPLOAD_MB`) are byte-identical by SHA-256 after a server restart. The proposal also named JPEG, but AG-1 refuses images until S-14 (OCR) is built, which is below the cut line; JPEG files join the measure only if S-14 ships. This narrowing is recorded in `docs/proposal_followup.md`.
 - **Scoring accuracy:** on 10 postings × 10 resumes, the system's top 5 contains at least 4 of the recruiter's top 5 for at least 8 of 10 postings.
 
 The proposal's non-goals still apply: no SSO, no automatic rejection by any agent, no HRIS sync, and English documents only.
@@ -186,7 +190,7 @@ Each agent gets a short design doc (`docs/design/AG-n.md`, same nine sections) a
 | 2 | **Security scan** | No | `StoredFile` → `ScanResult{clean, engine_version}`; moves file to `clean/` | `reject`: ClamAV hit, DOCX with macros (`vbaProject.bin`), PDF with JavaScript/launch actions, zip-bomb ratio; `retry`: clamd unavailable | Abraham |
 | 3 | **Extraction** | No | clean file → `ExtractedText{text, method, pages}` | `needs_review`: no text found (and OCR off); `retry`: OCR timeout | Abraham |
 | 4 | **Compliance** | Rules; LLM classifier optional (stretch) | text + application (with frozen jurisdiction) → `ComplianceResult{jurisdiction, redacted_text, findings[], retention_until, llm_allowed}` | `reject`: no notice acknowledgement; `needs_review`: special-category data found, per the UK/EU/baseline profile (§4.2) | Aditya |
-| 5 | **Skill extraction** | **Yes** (or rules) | redacted text + posting skills → `Skills{skills[], source}` | `retry`: LLM timeout or bad JSON (twice); then it falls back to rules, so it is never stuck on the LLM | Ketan |
+| 5 | **Skill extraction** | **Yes** (or rules) | redacted text + posting skills → `Skills{skills[], source}` | `retry`: LLM timeout or bad JSON (once, AG-5 R3); then it falls back to rules, so it is never stuck on the LLM | Ketan |
 | 6 | **Scoring** | No | skills + posting → `Score{fit_score, matched/missing, meets_minimum}`; refreshes the ranked list | none expected; a bug fails the run | Ketan |
 | 7 | **Explanation** (stretch, S-12) | **Yes** | score lists → `Explanation{text ≤ EXPLANATION_MAX_WORDS}` | output naming a skill not in the lists is dropped; it never blocks the run | Ketan |
 | 8 | **Notification** | No | event (stage changed, file refused, erasure done) → `notifications` rows | enforces S-5: never notifies `manager_id` on apply | Aditya |
@@ -194,7 +198,7 @@ Each agent gets a short design doc (`docs/design/AG-n.md`, same nine sections) a
 
 ### 4.1 Rules that keep the AI parts safe
 
-- **No agent decides an outcome.** Agents rank, flag, redact or refuse a file. Only a recruiter moves an applicant's stage (proposal non-goal, and GDPR Art. 22 on solely automated decisions).
+- **No agent decides an outcome.** Agents rank, flag, redact or refuse a file. Only a recruiter moves an applicant's stage (proposal non-goal; EU GDPR Art 22(1) and UK GDPR Arts 22A–22C on solely automated decisions, see AG-4 R9).
 - **LLM agents get redacted text only** (output of agent 4), with names, emails, phones, addresses and dates of birth removed. This is data minimization, and it means less personal data is sent to the LLM vendor.
 - **LLM output is checked.** It must match a schema, and every extracted skill must appear in the resume text (or be a known synonym once Q-9 allows it). Ungrounded skills are dropped.
 - **Deterministic fallbacks.** Skill extraction falls back to rules, and explanation is optional, so an LLM outage never stops a recruiter.
@@ -213,7 +217,7 @@ The compliance agent applies **UK GDPR** (with the Data Protection Act 2018) or 
 - **Take the stricter of two:** the candidate's office country and the country of the office that owns the posting. A US employee applying for a London role is handled under `UK`. (Order of strictness: `EU` = `UK` > `OTHER`. If one side is UK and the other EU, the posting's jurisdiction wins.)
 - **Unknown or missing country → treat as `EU`.** It fails safe.
 - **Frozen at apply time.** `applications.jurisdiction` and `compliance_profile_version` are saved when the application is made. If the employee later moves country, protection is never lowered for data already collected. It can only be raised.
-- **Company setup (decided by X, 2026-11-15; log as an A entry):** a global company with headquarters in the US and offices in the UK and the EU. This is why the rules depend on jurisdiction rather than applying the strict profile to everyone. UK and EU GDPR cover processing done in the context of the UK or EU offices: their employees, and roles posted by those offices. A US employee applying to a US role is handled by the US headquarters and is not covered, so they get `OTHER`. The UK and EU offices are each a separate legal entity, so the candidate's local entity is the controller for UK/EU candidates (the plan treats HQ as a processor or joint controller, see below).
+- **Company setup (decided 2026-11-15; logged as A-8):** a global company with headquarters in the US and offices in the UK and the EU. This is why the rules depend on jurisdiction rather than applying the strict profile to everyone. UK and EU GDPR cover processing done in the context of the UK or EU offices: their employees, and roles posted by those offices. A US employee applying to a US role is handled by the US headquarters and is not covered, so they get `OTHER`. The UK and EU offices are each a separate legal entity, so the candidate's local entity is the controller for UK/EU candidates (the plan treats HQ as a processor or joint controller, see below).
 
 #### The three profiles
 
@@ -227,7 +231,7 @@ The compliance agent applies **UK GDPR** (with the Data Protection Act 2018) or 
 | Retention after the posting closes | `RETENTION_DAYS_UK` (value open) | `RETENTION_DAYS_EU` (value open) | `RETENTION_DAYS_OTHER` (company policy, value open) |
 | Erasure on request | Within `ERASURE_MAX_MINUTES` | Within `ERASURE_MAX_MINUTES` | Within `ERASURE_MAX_MINUTES` (the proposal promises erasure to every applicant, so this is not cut back) |
 | LLM processing | Only redacted text, and only to an LLM provider marked `uk_eu_approved` in settings (one with a data processing agreement and a transfer mechanism). If none is set, skill extraction uses the **rules** extractor. | Same, with EU transfer rules | Any configured provider, still redacted |
-| Notice about automated processing (Art. 22, transparency) | Shown: "skills are extracted automatically; a recruiter makes every decision" | Shown | Shown (same text) |
+| Notice about automated processing (transparency; EU Art 22, UK Arts 22A–22D, see AG-4 R3 and R9) | Shown: "skills are extracted automatically; a recruiter makes every decision" | Shown | Shown (same text) |
 | Right of access (export my data) | **Stretch:** "Download my data" as JSON | Stretch, same | Not offered |
 | Audit record labels | `jurisdiction=UK` | `jurisdiction=EU` | `jurisdiction=OTHER` |
 
@@ -250,7 +254,7 @@ UK and EU rules are the same in this project today but stay as **separate profil
 - **Transfers to the US headquarters.** The app is run by US HQ, so a UK or EU candidate's data is transferred to the US when it is stored in the US, viewed by a US recruiter or hiring manager, or sent to a US LLM provider. The plan handles this in three ways:
   1. **Where data is stored.** The setting `DATA_REGION` picks the database and blob region. The plan's default is a single **EU region** for every applicant (one database, simple to run). US staff then reach it remotely, which still counts as a transfer, so step 2 is still needed. Splitting storage by region is out of scope.
   2. **Transfer basis, recorded, not built.** The company needs a legal basis for EU→US and UK→US transfers. That could be the EU-US Data Privacy Framework and its UK Extension if HQ is certified, or else an intra-group agreement using EU SCCs and the UK IDTA or Addendum. The app records which basis applies per office in `offices.transfer_basis` and shows it in the privacy notice. The plan does not judge which basis is valid; that is for the report to note and for real Legal to decide. The team should check the current status of these mechanisms before the report.
-  3. **Who can see what.** A recruiter or hiring manager outside the candidate's jurisdiction sees the ranked list and the redacted resume text by default. The original file is shown to them only after the candidate reaches Interview, so less personal data crosses the border during screening. (This is a team decision to log; it also helps S-5.)
+  3. **Who can see what.** A recruiter or hiring manager outside the candidate's jurisdiction sees the ranked list and the redacted resume text by default. Whether they may also open the original file before the candidate reaches Interview is open (Q-12). The proposed default is no, so less personal data crosses the border during screening (it also helps S-5), but nothing that depends on it is built or tested until Q-12 is answered.
 - **LLM provider.** For UK/EU candidates, `uk_eu_approved` providers must have a data processing agreement and process in a region or under a transfer basis the company accepts. With none configured, UK/EU candidates are scored by the rules extractor (as above).
 - **Works councils (EU offices).** In some EU countries (for example Germany), an employee works council has a say in introducing HR tools that monitor or assess employees. The plan only names this as a rollout risk; it changes no code.
 - **Erasure across entities.** An erasure request from a UK/EU candidate removes the data everywhere, including any copy HQ users opened (the app keeps no separate copies, so one erasure covers all). The audit record names the office's legal entity.
@@ -290,7 +294,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 3. **Orchestrator skeleton**: run/step/job tables, inline runner for tests, worker process, retry/backoff, two dummy agents, and tests for retry, reject, needs-review, idempotency and cancel-on-erasure. *(Ketan)*
 4. Agent base contract (`AgentResult`, Pydantic I/O) and fake adapters (storage, clamd, LLM). *(Ketan)*
 5. Auth, roles, seed data. *(Aditya)*
-6. Design docs plus gap checks for S-6, S-7, S-8, S-4, S-9 and for agents 1–6, 8 and 9. *(owners)*
+6. Design docs plus gap checks for S-6, S-7 and S-4 (S-2 and S-5 by Phase 2), and gap checks for the existing S-8, S-9 and agent 1–6, 8 and 9 docs. *(owners)*
 
 **Exit:** CI green; `docker compose up` gives login plus a worker running a dummy workflow end to end.
 
@@ -329,7 +333,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 | --- | --- |
 | Orchestrator, agents 1, 2, 3, 4 (rules only), 5, 6, 8, 9 | Agent 7 (explanation), OCR in agent 3, LLM classifier in agent 4, Presidio |
 
-The security scan and compliance agent are **new scope beyond the proposal**. Record them in `docs/proposal_followup.md` with their reason (the team's own review of ingestion and GDPR handling), and add a story and ACs to the backlog for each. If time runs short, the first cut is agent 4's special-category flags (keep consent and redaction), then the ClamAV call (keep the structural checks).
+The security scan and compliance agent are **new scope beyond the proposal**. They are recorded in `docs/proposal_followup.md` (the "final submission" table) and in the backlog as S-15 to S-18 with AC-21 to AC-33 (cut line in `backlog/backlog.md` §4e). If time runs short, the first cut is agent 4's special-category flags (keep consent and redaction), then the ClamAV call (keep the structural checks).
 
 ## 6. Open questions that block work
 
@@ -342,27 +346,28 @@ These are "stop and ask" until a recruiter or the team answers them. If no one a
 | OQ-4 (S-3) Rejected/unscored in ranked list | S-3 endpoint | Phase 1 step 10 | Ask a recruiter |
 | OQ-4 (S-1) Apply twice | S-7 | Phase 1 step 7 | Ask a recruiter; fallback: block duplicates, logged |
 | Q-9 Synonyms | Skill extraction quality | Phase 1 step 10 | Ask INT-03; directly affects the accuracy measure |
-| **New:** `RETENTION_DAYS_UK`, `_EU`, `_OTHER` | Retention job | Phase 2 | Ask a recruiter or Legal/DPO contact; no value invented |
-| ~~Is the company established in the UK or EU?~~ **Answered 2026-11-15:** US headquarters with UK and EU offices; rules stay per jurisdiction (§4.2) | — | — | Log as an A entry |
-| **New:** which transfer basis each UK/EU office uses (DPF, SCCs, IDTA) | Privacy notice text, `offices.transfer_basis` | Phase 2 | Team decision for the fictional company, logged; the report says Legal would decide |
-| **New:** may out-of-jurisdiction recruiters see original files before Interview? | Access rules in §4.2 | Phase 1 step 9 | Team decision, logged; plan default is no |
-| **New:** which LLM provider counts as `uk_eu_approved` | Whether UK/EU candidates get LLM or rules extraction | Phase 1 step 10 | Team decision; default is none, so UK/EU use rules |
-| **New:** what happens to a file refused by the scan (tell the applicant only, or the recruiter too?) | Agent 2, notifications | Phase 1 step 8 | Team decision, logged |
-| **New:** which document findings need review vs automatic redaction | Agent 4 | Phase 1 step 9 | Ask a recruiter or DPO contact |
-| `ERASURE_MAX_MINUTES` value | Agent 9 | Phase 2 | 5 (proposal) unless Legal says otherwise |
+| Q-10 `RETENTION_DAYS_UK`, `_EU`, `_OTHER` | Retention job | Phase 2 | Ask a recruiter or Legal/DPO contact; no value invented |
+| ~~Is the company established in the UK or EU?~~ **Answered 2026-11-15:** US headquarters with UK and EU offices; rules stay per jurisdiction (§4.2) | — | — | Logged as A-8 |
+| Q-11 Transfer basis each UK/EU office uses (DPF, SCCs, IDTA) | Privacy notice text, `offices.transfer_basis` | Phase 2 | Team decision for the fictional company, logged; the report says Legal would decide |
+| Q-12 May out-of-jurisdiction recruiters see original files before Interview? | Access rules in §4.2, cross-border tests in §7 | Phase 1 step 9 | Team decision, logged; proposed default is no |
+| Q-13 Which LLM provider counts as `uk_eu_approved` | Whether UK/EU candidates get LLM or rules extraction | Phase 1 step 10 | Team decision; default is none, so UK/EU use rules |
+| Q-14 Who is told about a file refused by the scan (applicant only, or the recruiter too?) | Agent 2, notifications | Phase 1 step 8 | Team decision, logged |
+| Q-15 Which document findings need review vs automatic redaction | Agent 4 | Phase 1 step 9 | Ask a recruiter or DPO contact |
+| `ERASURE_MAX_MINUTES` value (backlog setting, not yet agreed) | Agent 9 | Phase 2 | Proposed 5 (proposal); log as an A entry before building, unless Legal says otherwise |
+| `MAX_UPLOAD_MB` value (backlog setting, not yet agreed) | Agent 1 | Phase 1 step 8 | Proposed 10 (proposal, AG-1 D1); log as an A entry before building |
 | Q-3, Q-4, Q-5, Q-7 | nothing above the line | — | Leave open |
 
 A 15-minute follow-up with two of the original recruiters could close most of these.
 
 ## 7. Evaluation plan
 
-- **Upload reliability (proposal §4):** `eval/upload_reliability.py` sends 100 files (about 40 PDF, 40 DOCX and 20 JPEG, up to 10 MB) through the full workflow, restarts the app and the worker, downloads each file, and compares SHA-256. Pass = 100/100.
+- **Upload reliability (proposal §4):** `eval/upload_reliability.py` sends 100 files (about 50 PDF and 50 DOCX, up to `MAX_UPLOAD_MB`; JPEG only if S-14 ships, see §2) through the full workflow, restarts the app and the worker, downloads each file, and compares SHA-256. Pass = 100/100.
 - **Scoring accuracy (proposal §4):** 10 postings × 10 resumes (team-written, synthetic or licensed, never real private data in the public repo). A recruiter labels the top 5 blind. `eval/scoring_accuracy.py` runs the workflow and reports overlap per posting. Pass = at least 4 of 5 on at least 8 of 10 postings. Run it with both extractors. Tune weights only on a separate 2–3 posting set.
 - **Extraction accuracy (supporting):** precision and recall of skills on 20 hand-labeled resumes, per extractor.
 - **Security scan check:** `eval/scan_check.py` sends the EICAR test file, a macro DOCX, a PDF with JavaScript, and 20 clean files. Pass = all bad files refused, all clean files accepted.
 - **Compliance check:** fixture resumes containing an email, phone, date of birth and a health mention, each run for a UK, a German (EU), a Norwegian (EEA), a US and an unknown-country applicant. Pass = identifiers missing from `redacted_text` for all; health redacted and flagged for UK/EU/EEA/unknown and flagged only for US; the LLM mock received no identifier and was not called for UK/EU when no approved provider is set; retention dates match each profile.
 - **Jurisdiction tests:** table tests for the country mapping (all 30 EEA codes, GB, others); stricter-of rule (US employee applying to a London posting gets UK); unknown country gets EU; moving an employee to another office after applying does not lower an existing application's jurisdiction; a US employee applying to a US posting gets `OTHER`; a UK employee applying to a US posting gets `UK`; the privacy notice names the posting office's legal entity and transfer basis.
-- **Cross-border access tests:** a US recruiter sees a UK candidate's redacted text but gets 403 on the original file until the candidate reaches Interview; a UK recruiter sees it at once.
+- **Cross-border access tests (wait for Q-12):** if Q-12 confirms the default, a US recruiter sees a UK candidate's redacted text but gets 403 on the original file until the candidate reaches Interview; a UK recruiter sees it at once.
 - **Erasure by jurisdiction:** AC-15 and the "nothing left" test run once for each of UK, EU and OTHER.
 - **Tests:** AC tests named with their AC id; contract tests per agent; workflow tests for retry, reject, review, idempotency and cancel-after-erasure; the LLM always mocked in CI.
 
@@ -387,7 +392,7 @@ Per story or agent: design doc → gap check → tests → agent build plan appr
 | Async work makes tests flaky | Unreliable CI | Inline runner in tests; only one worker integration test. |
 | Scoring accuracy measure fails | Proposal measure missed | Both extractors; synonyms ready for Q-9; separate tuning set; report honestly. |
 | LLM invents skills, costs money, or goes down | Wrong scores, flaky demo | Schema check, grounding check, cache, fallback to rules, mocked in CI. |
-| ClamAV is heavy (signature download, memory) | Slow CI or deploy | Sidecar container with cached signatures; structural checks still run if clamd is down (step returns `retry`, then `needs_review`). |
+| ClamAV is heavy (signature download, memory) | Slow CI or deploy | Sidecar container with cached signatures; structural checks still run if clamd is down; the step returns `retry`, and after the third attempt the run fails and shows on the workflow page (AG-2 R4, AC-31), where a recruiter can retry it. |
 | Redaction misses identifiers | Personal data reaches the LLM | Fixture tests; LLM agents read only `redacted_text`; LLM explanation stays below the line. |
 | Wrong jurisdiction (missing or wrong work country) | UK/EU candidate gets the baseline profile | Work country comes from HR data, not guessing; unknown means EU; stricter-of rule; jurisdiction shown on the recruiter's workflow page. |
 | UK/EU candidates scored by rules while others get the LLM | Unequal treatment between groups | Report accuracy per extractor; if the LLM wins, configure an approved provider rather than keep two standards; recruiter makes every decision. |
