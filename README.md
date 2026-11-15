@@ -126,7 +126,8 @@ Each employee and posting belongs to an office: the US headquarters, a UK office
 ## Requirements
 
 - Python 3.11 or later (developed on 3.12)
-- Dependencies pinned in `requirements.txt` (FastAPI, httpx, pytest, uvicorn)
+- PostgreSQL 14 or later, running locally (developed on PostgreSQL 18)
+- Dependencies pinned in `requirements.txt`
 
 ## Install
 
@@ -136,13 +137,28 @@ source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.
 python -m pip install -r requirements.txt
 ```
 
+## Database setup
+
+The app stores applications in PostgreSQL. Create a login, a development database and a test database once (you are asked for the `postgres` password):
+
+```bash
+psql -h localhost -U postgres \
+  -c "CREATE ROLE jobsboard LOGIN PASSWORD 'jobsboard_dev'" \
+  -c "CREATE DATABASE jobsboard OWNER jobsboard" \
+  -c "CREATE DATABASE jobsboard_test OWNER jobsboard"
+cp .env.example .env               # holds both database URLs; git ignores it
+alembic upgrade head               # creates the tables in the development database
+```
+
+`JOBSBOARD_DATABASE_URL` is what the app and `alembic` use. Tests use `JOBSBOARD_TEST_DATABASE_URL` and migrate that database themselves (`conftest.py`), so they never touch development data. Either value can also be set as an environment variable, which wins over `.env`.
+
 ## Run all the tests (one command)
 
 ```bash
 python -m pytest -q
 ```
 
-Expected at the Milestone 1 commit: all S-1 tests pass, and the S-3 tests are reported as skipped, each with a reason that names its AC ID.
+Expected now: all S-1 tests and the database store test pass, and the S-3 tests are reported as skipped, each with a reason that names its AC ID. The test database must exist (see Database setup).
 
 ## Run the API locally (optional)
 
@@ -163,7 +179,7 @@ Then open `http://127.0.0.1:8000/docs`.
 | `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-8.md`, `S-9.md`; gap-check replies and adjudication; `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
-| `src/jobsboard/` | Application code | 6d |
+| `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |
 | `tests/` | Acceptance tests (AC ID in each test name) | 6b |
 | `traceability/traceability.csv` | Evidence → story → AC → test | 7 |
 | `LEDGER.md`, `prompts/` | Provenance ledger and every prompt it references | 8 |

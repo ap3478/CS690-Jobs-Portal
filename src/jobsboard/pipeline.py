@@ -4,6 +4,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, replace
 from enum import Enum
+from typing import Protocol
 
 
 class Stage(str, Enum):
@@ -53,8 +54,25 @@ def allowed_next(stage: Stage) -> frozenset[Stage]:
     return _ALLOWED[stage]
 
 
+class ApplicationRepository(Protocol):
+    """What `move_stage` and the API need from a store: in memory, or PostgreSQL
+    (`jobsboard.db.stores.SqlApplicationStore`)."""
+
+    def create(self, posting_id: str, applicant_id: str) -> Application: ...
+
+    def get(self, application_id: str) -> Application: ...
+
+    def list_for_posting(self, posting_id: str) -> list[Application]: ...
+
+    def save(self, app: Application) -> None: ...
+
+
 class ApplicationStore:
-    """In-memory store (S-1.md D3). Dict insertion order gives creation order."""
+    """In-memory store (S-1.md D3). Dict insertion order gives creation order.
+
+    The API uses the PostgreSQL store from the final phase on; this one stays for pure
+    domain use and as the reference behaviour.
+    """
 
     def __init__(self) -> None:
         self._apps: dict[str, Application] = {}
@@ -78,14 +96,14 @@ class ApplicationStore:
     def list_for_posting(self, posting_id: str) -> list[Application]:
         return [a for a in self._apps.values() if a.posting_id == posting_id]
 
-    def _put(self, app: Application) -> None:
+    def save(self, app: Application) -> None:
         self._apps[app.application_id] = app
 
 
-def move_stage(store: ApplicationStore, application_id: str, to_stage: Stage) -> Application:
+def move_stage(store: ApplicationRepository, application_id: str, to_stage: Stage) -> Application:
     current = store.get(application_id)
     if to_stage not in allowed_next(current.stage):
         raise InvalidTransition(current.stage, to_stage)
     moved = replace(current, stage=to_stage)
-    store._put(moved)
+    store.save(moved)
     return moved

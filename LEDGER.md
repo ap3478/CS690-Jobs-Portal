@@ -581,3 +581,30 @@ risk:      clamd has had no release since 2014; it imports on 3.12, and AG-2 can
            findings (tests/ imports, report/build_report.py) under a non-repo config; a repo
            ruff config comes with CI. No LLM SDK or pytesseract yet (LLM mocked; OCR stretch).
            The system python3 is 3.9.6; use the 3.12 .venv.
+
+## Entry 31
+artifact:  Plan v2 Phase 0, step 2: settings and the PostgreSQL database layer. New:
+           src/jobsboard/settings.py; src/jobsboard/db/ (engine.py, models.py, stores.py with
+           SqlApplicationStore, migrations/ with revision 0001 creating `applications`);
+           alembic.ini; root conftest.py (points tests at JOBSBOARD_TEST_DATABASE_URL and
+           migrates it); tests/test_db_store.py; .env.example. Changed: pipeline.py
+           (ApplicationRepository protocol; private _put renamed save), api.py (one
+           transaction per request via a FastAPI dependency), .gitignore (.env), README.md
+           (Database setup). Branch phase0/db-layer.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start step 2", then "go ahead with the plan" (after the plan was shown
+           and two choices answered: Postgres always for tests; Aditya creates the database),
+           then "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    alembic upgrade head, downgrade base, upgrade head → all ran, current 0001 (head).
+           python -m pytest -q → 5 passed, 3 skipped, 1 warning. Dev database had 0 rows
+           after the test run (tests use jobsboard_test). Manual restart check with uvicorn:
+           application moved to Screened, 409 on Screened → Offer, still Screened after
+           the server was stopped and started again.
+evidence:  docs/plans/implementation_plan_v2.md §3.5–§3.7, §5 Phase 0 step 2;
+           docs/design/S-1.md (D3, D10, R4)
+risk:      S-1.md D3 still says the store is in memory; the API now uses PostgreSQL and the
+           in-memory store remains for domain use. tests/test_db_store.py is an
+           infrastructure test written by Claude, not an AC test. posting_id is not a
+           foreign key until S-6 adds postings. No Docker Compose yet (Docker not installed).
+           Tests need a running PostgreSQL and a filled-in .env.

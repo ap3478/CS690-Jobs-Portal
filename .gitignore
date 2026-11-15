@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.db
+
+# Local settings (database URLs); copy from .env.example
+.env
