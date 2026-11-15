@@ -7,9 +7,12 @@ Files live on local disk only (no cloud storage), under three areas:
 - `clean/`      passed the scan; the only area later stages read (AG-3 R1).
 
 Keys look like `area/application_id/name`, so erasure can delete one application's files
-in every area by prefix. All stored files together may not exceed `max_bytes` (2 GiB by
-default): a save that would cross the limit is refused with `StorageFull` and leaves no
-partial file behind.
+in every area by prefix. Two limits apply to every save, and a refused save leaves no
+partial file behind:
+
+- one file may not exceed `max_file_bytes` (`MAX_UPLOAD_MB`, 10 MiB by default, A-12):
+  `FileTooLarge`; Porter reports this as `reject` "too_large" (AG-1 R2);
+- all stored files together may not exceed `max_bytes` (2 GiB by default): `StorageFull`.
 """
 from __future__ import annotations
 
@@ -39,6 +42,12 @@ class ObjectNotFound(StorageError):
     def __init__(self, key: str) -> None:
         super().__init__(f"no stored object at {key}")
         self.key = key
+
+
+class FileTooLarge(StorageError):
+    def __init__(self, max_file_bytes: int) -> None:
+        super().__init__(f"file is larger than the {max_file_bytes}-byte limit per file")
+        self.max_file_bytes = max_file_bytes
 
 
 class StorageFull(StorageError):
@@ -83,7 +92,8 @@ def validate_key(key: str) -> list[str]:
 
 
 class LocalDiskStorage:
-    """Storage on local disk under `root`, capped at `max_bytes` in total.
+    """Storage on local disk under `root`: at most `max_file_bytes` per file and
+    `max_bytes` in total.
 
     The cap is checked against the files on disk at the time of each save. Two processes
     saving at the same moment can overshoot it by at most one file; that is accepted.
@@ -91,11 +101,12 @@ class LocalDiskStorage:
     stored file survives a restart (proposal upload-reliability measure).
     """
 
-    def __init__(self, root: Path, max_bytes: int) -> None:
-        if max_bytes <= 0:
-            raise ValueError("max_bytes must be positive")
+    def __init__(self, root: Path, max_bytes: int, max_file_bytes: int) -> None:
+        if max_bytes <= 0 or max_file_bytes <= 0:
+            raise ValueError("max_bytes and max_file_bytes must be positive")
         self.root = Path(root)
         self.max_bytes = max_bytes
+        self.max_file_bytes = max_file_bytes
         self.root.mkdir(parents=True, exist_ok=True)
 
     # -- paths ------------------------------------------------------------------------
@@ -127,6 +138,8 @@ class LocalDiskStorage:
             with open(tmp, "wb") as out:
                 while chunk := stream.read(CHUNK):
                     size += len(chunk)
+                    if size > self.max_file_bytes:
+                        raise FileTooLarge(self.max_file_bytes)
                     if size > room:
                         raise StorageFull(self.max_bytes, used)
                     digest.update(chunk)

@@ -665,3 +665,23 @@ risk:      No cloud storage is a scope decision by Aditya (2026-11-15). The 2 Gi
            overshot by one file when two processes save at once. What Porter (AG-1) does on
            StorageFull is not designed yet. ClamdScanner is untested against a real clamd
            here. No real LLM client until Q-13; OCR waits for S-14.
+
+## Entry 34
+artifact:  10 MB per-file upload cap. src/jobsboard/settings.py (MAX_UPLOAD_MB, default 10,
+           counted as MiB; max_upload_bytes()), adapters/storage.py (FileTooLarge; every
+           save checks max_file_bytes before the 2 GiB total), adapters/context.py,
+           tests/test_adapters.py (3 new tests). Docs: evidence/evidence_log.md new A-12;
+           backlog/backlog.md settings table; docs/plans/implementation_plan_v2.md §6 row
+           marked decided; .env.example; README.md. Branch phase0/upload-size-cap.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "before you start step 5, cap the max size of any file that is being
+           uploaded to 10mb per file"; "yes, go ahead"; "yes, commit and merge it with the
+           ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    python -m pytest -q → 50 passed, 7 skipped, 1 warning. ruff check --isolated →
+           clean. python -m jobsboard.worker --once → exit 0.
+evidence:  A-12 (new); docs/design/AG-1.md R2 and D1; docs/design/S-8.md D1
+risk:      "10 MB" is read as 10 MiB (10,485,760 bytes), matching the 2 GiB cap's units.
+           The setting MAX_UPLOAD_MB is no longer open; A-12 is a team decision, not
+           interview evidence. Porter (AG-1) must still map FileTooLarge to reject
+           "too_large" when it is built.

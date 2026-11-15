@@ -154,7 +154,7 @@ alembic upgrade head               # creates the tables in the development datab
 
 ## File storage and virus scanning
 
-Uploaded files are stored on local disk only, under `var/storage/` by default (`JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`); tests use a fake scanner, and the one live ClamAV test is skipped when no daemon is running. See `.env.example` for all settings.
+Uploaded files are stored on local disk only, under `var/storage/` by default (`JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`) and at 10 MB per file (`MAX_UPLOAD_MB`, A-12). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`); tests use a fake scanner, and the one live ClamAV test is skipped when no daemon is running. See `.env.example` for all settings.
 
 ## Run all the tests (one command)
 

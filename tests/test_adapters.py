@@ -14,19 +14,24 @@ from jobsboard.adapters.clamav import ClamdScanner, FakeScanner, ScannerUnavaila
 from jobsboard.adapters.context import build_context, fake_context
 from jobsboard.adapters.llm import LLMRequest, LLMUnavailable, ScriptedLLM
 from jobsboard.adapters.storage import (
+    FileTooLarge,
     InvalidKey,
     LocalDiskStorage,
     ObjectNotFound,
     StorageFull,
 )
-from jobsboard.settings import DEFAULT_STORAGE_MAX_BYTES, clamd_settings
+from jobsboard.settings import (
+    DEFAULT_STORAGE_MAX_BYTES,
+    clamd_settings,
+    max_upload_bytes,
+)
 
 # --- local disk storage --------------------------------------------------------------------
 
 
 @pytest.fixture
 def storage(tmp_path) -> LocalDiskStorage:
-    return LocalDiskStorage(tmp_path / "storage", max_bytes=10_000)
+    return LocalDiskStorage(tmp_path / "storage", max_bytes=10_000, max_file_bytes=9_500)
 
 
 def test_default_limit_is_2_gib():
@@ -44,7 +49,7 @@ def test_stored_bytes_come_back_identical_with_their_hash(storage):
 
 def test_stored_bytes_survive_a_new_storage_object(storage):
     storage.put("clean/app-1/doc-1", io.BytesIO(b"resume"))
-    again = LocalDiskStorage(storage.root, storage.max_bytes)  # as after a restart
+    again = LocalDiskStorage(storage.root, storage.max_bytes, storage.max_file_bytes)  # restart
     with again.open("clean/app-1/doc-1") as f:
         assert f.read() == b"resume"
 
@@ -103,6 +108,33 @@ def test_a_save_over_the_limit_is_refused_and_leaves_nothing(storage):
     assert storage.used_bytes() == 10_000
 
 
+def test_default_limit_per_file_is_10_mib(monkeypatch):
+    monkeypatch.delenv("MAX_UPLOAD_MB", raising=False)
+    assert max_upload_bytes() == 10 * 1024**2 == 10_485_760
+
+
+def test_a_file_exactly_at_the_per_file_limit_is_accepted_and_one_byte_more_is_refused(tmp_path):
+    storage = LocalDiskStorage(tmp_path / "s", max_bytes=DEFAULT_STORAGE_MAX_BYTES,
+                               max_file_bytes=max_upload_bytes())
+    limit = max_upload_bytes()
+
+    stored = storage.put("uploads/app-1/ok", io.BytesIO(b"a" * limit))
+    assert stored.size == limit
+
+    with pytest.raises(FileTooLarge) as err:
+        storage.put("uploads/app-1/big", io.BytesIO(b"b" * (limit + 1)))
+    assert err.value.max_file_bytes == limit
+    assert storage.keys() == ["uploads/app-1/ok"]
+    assert list((storage.root / ".tmp").iterdir()) == []  # no partial file
+    assert storage.used_bytes() == limit
+
+
+def test_the_per_file_limit_applies_even_with_room_under_the_total(storage):
+    with pytest.raises(FileTooLarge):
+        storage.put("clean/app-1/d1", io.BytesIO(b"a" * 9_501))  # total limit is 10_000
+    assert storage.keys() == []
+
+
 def test_space_is_available_again_after_a_delete(storage):
     storage.put("clean/app-1/d1", io.BytesIO(b"a" * 9000))
     with pytest.raises(StorageFull):
@@ -113,8 +145,8 @@ def test_space_is_available_again_after_a_delete(storage):
 
 def test_replacing_a_file_counts_only_the_new_size(storage):
     storage.put("clean/app-1/d1", io.BytesIO(b"a" * 9000))
-    storage.put("clean/app-1/d1", io.BytesIO(b"b" * 9500))  # replaces, so 9500 in use
-    assert storage.used_bytes() == 9500
+    storage.put("clean/app-1/d1", io.BytesIO(b"b" * 9400))  # replaces, so 9400 in use
+    assert storage.used_bytes() == 9400
 
 
 # --- ClamAV scanner ------------------------------------------------------------------------
@@ -219,5 +251,6 @@ def test_worker_context_has_no_llm_until_a_provider_is_approved(tmp_path, monkey
     assert isinstance(ctx.storage, LocalDiskStorage)
     assert ctx.storage.root == tmp_path / "s"
     assert ctx.storage.max_bytes == DEFAULT_STORAGE_MAX_BYTES
+    assert ctx.storage.max_file_bytes == max_upload_bytes()
     assert isinstance(ctx.scanner, ClamdScanner)
     assert ctx.llm is None  # Q-13

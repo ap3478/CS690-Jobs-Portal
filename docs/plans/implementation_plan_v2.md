@@ -355,7 +355,7 @@ These are "stop and ask" until a recruiter or the team answers them. If no one a
 | Q-14 Who is told about a file refused by the scan (applicant only, or the recruiter too?) | Agent 2, notifications | Phase 1 step 8 | Team decision, logged |
 | Q-15 Which document findings need review vs automatic redaction | Agent 4 | Phase 1 step 9 | Ask a recruiter or DPO contact |
 | `ERASURE_MAX_MINUTES` value (backlog setting, not yet agreed) | Agent 9 | Phase 2 | Proposed 5 (proposal); log as an A entry before building, unless Legal says otherwise |
-| `MAX_UPLOAD_MB` value (backlog setting, not yet agreed) | Agent 1 | Phase 1 step 8 | Proposed 10 (proposal, AG-1 D1); log as an A entry before building |
+| ~~`MAX_UPLOAD_MB` value~~ **Decided 2026-11-15:** 10 MiB per file (A-12), enforced by the storage layer | — | — | Logged as A-12 |
 | Q-3, Q-4, Q-5, Q-7 | nothing above the line | — | Leave open |
 
 A 15-minute follow-up with two of the original recruiters could close most of these.
