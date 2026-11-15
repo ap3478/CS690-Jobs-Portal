@@ -10,6 +10,11 @@ from jobsboard.db.models import ApplicationRow
 from jobsboard.pipeline import Application, ApplicationNotFound, Stage
 
 
+def application_exists(session: Session, application_id: str) -> bool:
+    """Subject check for application workflows (Conductor R6). Does not lock the row."""
+    return session.get(ApplicationRow, application_id) is not None
+
+
 def _to_domain(row: ApplicationRow) -> Application:
     return Application(
         application_id=row.application_id,

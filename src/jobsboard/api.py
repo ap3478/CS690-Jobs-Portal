@@ -10,7 +10,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StrictStr, field_validator
 
 from jobsboard.db.engine import transaction
-from jobsboard.db.stores import SqlApplicationStore
+from jobsboard.db.stores import SqlApplicationStore, application_exists
+from jobsboard.orchestrator.views import runs_for_subject
 from jobsboard.pipeline import (
     Application,
     ApplicationNotFound,
@@ -92,3 +93,14 @@ def pipeline(posting_id: str, store: Store) -> dict:
     for a in store.list_for_posting(posting_id):
         stages[a.stage.value].append(a.application_id)
     return {"posting_id": posting_id, "stages": stages}
+
+
+@app.get("/applications/{application_id}/workflow")
+def workflow(application_id: str) -> dict:
+    """S-18 workflow page data: every run for the application with each step attempt's
+    status, attempt number, error and timings (architecture.md §4.4). Recruiter-only once
+    login exists (Phase 0 step 5); like the S-1 endpoints it has no login check yet."""
+    with transaction() as session:
+        if not application_exists(session, application_id):
+            raise ApplicationNotFound(application_id)
+        return {"application_id": application_id, "runs": runs_for_subject(session, application_id)}

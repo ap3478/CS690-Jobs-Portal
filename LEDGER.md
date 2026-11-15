@@ -608,3 +608,32 @@ risk:      S-1.md D3 still says the store is in memory; the API now uses Postgre
            infrastructure test written by Claude, not an AC test. posting_id is not a
            foreign key until S-6 adds postings. No Docker Compose yet (Docker not installed).
            Tests need a running PostgreSQL and a filled-in .env.
+
+## Entry 32
+artifact:  Plan v2 Phase 0, step 3: the Conductor (S-18 workflow runner). New:
+           src/jobsboard/agents/base.py (AgentStatus, AgentResult, Agent, AgentContext);
+           src/jobsboard/orchestrator/ (workflows.py, models.py, runner.py, views.py);
+           src/jobsboard/worker.py; migration 0002 (workflow_runs, workflow_steps, jobs);
+           tests/test_conductor.py (R1–R6 and queue, dummy agents); tests/test_s18_workflow.py
+           (AC-31 to AC-33, skipped until the agents exist). Changed: api.py
+           (GET /applications/{id}/workflow), settings.py (STEP_MAX_ATTEMPTS = 3,
+           STEP_BACKOFF_SECONDS = (10, 60), JOB_LOCK_SECONDS = 300), db/stores.py
+           (application_exists), migrations/env.py, docs/design/architecture.md (D4, D5,
+           R2 wording, §5 cascade note, §4.3, §9). Branch phase0/conductor.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start step 3"; answered three questions (Conductor passes outputs;
+           plain subject id; AC tests written now, skipped); "yes" to the plan; "yes,
+           commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    alembic upgrade head, downgrade base, upgrade head → all ran, current 0002 (head).
+           python -m pytest -q → 19 passed, 6 skipped, 1 warning. Two deliberate breaks
+           (STEP_MAX_ATTEMPTS = 2; R5 skip disabled) each made the matching tests fail.
+           ruff check --isolated on new code → clean. python -m jobsboard.worker --once → exit 0.
+evidence:  docs/design/architecture.md §4.1, §4.3, §5–§9; backlog AC-31 to AC-33;
+           docs/plans/implementation_plan_v2.md §3.4, §5 Phase 0 step 3
+risk:      D4 and D5 are design decisions made in this session (recorded in architecture.md).
+           JOB_LOCK_SECONDS = 300 is an engineering choice, not from a design doc. The
+           workflow endpoint has no login check until step 5. AC-31 to AC-33 bodies use
+           a `_given` setup helper that is not designed yet. Not built: the real-worker
+           integration test (D1) and the §7 rule that a posting-change run waits for an
+           unfinished document run.

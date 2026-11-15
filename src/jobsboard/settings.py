@@ -20,6 +20,16 @@ class SettingsError(RuntimeError):
     """A required setting is missing."""
 
 
+# Conductor timing (docs/design/architecture.md R2, D3, D5). Engineering constants, not
+# business values: a step gets STEP_MAX_ATTEMPTS attempts in total (AC-31), waiting
+# STEP_BACKOFF_SECONDS[n] after failed attempt n + 1 before the next one.
+STEP_MAX_ATTEMPTS = 3
+STEP_BACKOFF_SECONDS: tuple[int, ...] = (10, 60)
+# How long a claimed job stays locked to one worker; after that another worker may reclaim
+# it (architecture.md §7, a worker that died mid-step). Longer than any step should take.
+JOB_LOCK_SECONDS = 300
+
+
 def read_env_file(path: Path = ENV_FILE) -> dict[str, str]:
     """Parse simple KEY=VALUE lines; blank lines and lines starting with # are skipped."""
     values: dict[str, str] = {}
