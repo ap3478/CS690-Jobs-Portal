@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,6 +20,12 @@ ENV_FILE = REPO_ROOT / ".env"
 class SettingsError(RuntimeError):
     """A required setting is missing."""
 
+
+# Fit-score weights (S-4 §5, A-11): exact fractions, constants, not read from the environment.
+W_REQ = Fraction("0.7")
+W_PREF = Fraction("0.3")
+if W_REQ + W_PREF != 1:
+    raise SettingsError(f"W_REQ + W_PREF must be exactly 1, not {W_REQ + W_PREF}")
 
 # Conductor timing (docs/design/architecture.md R2, D3, D5). Engineering constants, not
 # business values: a step gets STEP_MAX_ATTEMPTS attempts in total (AC-31), waiting

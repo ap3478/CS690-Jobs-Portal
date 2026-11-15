@@ -894,3 +894,26 @@ evidence:  docs/design/S-7.md; backlog AC-13; E-16, E-17; A-13
 risk:      Migration 0005's downgrade does not restore the deleted pre-S-7 rows (test leftovers
            only). Only the applicant role may apply until Q-16. Consent (S-16) and jurisdiction
            (S-17) are not yet part of applying.
+
+## Entry 43
+artifact:  S-4 build (AC-9): fit score. New: src/jobsboard/scoring.py (score: R1 to R5 with exact
+           fractions, halves round up; find_skills: R6 whole-word matching; SCORER_VERSION),
+           src/jobsboard/db/scores.py (scores table, save_score insert-or-replace, score_view),
+           migration 0006, tests/test_s4_rules.py (30 tests). Changed: src/jobsboard/api.py
+           (GET /applications/{id}, recruiter only), settings.py (W_REQ = 7/10, W_PREF = 3/10,
+           checked to sum to 1), migrations/env.py; AC-9 skip marker removed and its now-unused
+           pytest import dropped; docs/design/S-4.md status built; plan updated.
+           Branch build/s4-fit-score.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "yes" (plan S-4); "yes" (build, remove the AC-9 skip marker); "yes, commit
+           and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; skip marker removed at Aditya's instruction;
+           merged at Aditya's request after CI (personal clone).
+checks:    test_ac9_application_shows_matched_missing_and_fit_score passes. python -m pytest -q →
+           151 passed, 6 skipped, 1 warning. A deliberate break (Python round() on floats) made
+           the rounding test fail. Migration 0006 up, down, up; Docker stack at 0006; curl: an
+           unscored application shows nulls and empty lists to a recruiter, 403 to the applicant.
+           ruff → clean.
+evidence:  docs/design/S-4.md; backlog AC-9; E-11, E-13; A-5, A-11
+risk:      Nothing scores applications automatically yet: Gauge (AG-6) and Scout (AG-5) come in
+           Phase 1. The S-3 ranked list still waits on Q-6. Synonyms (Q-9) are not matched.

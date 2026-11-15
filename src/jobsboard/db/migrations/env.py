@@ -9,6 +9,7 @@ from sqlalchemy import create_engine, pool
 
 import jobsboard.auth.models
 import jobsboard.db.postings  # noqa: F401  (registers the S-6 posting tables)
+import jobsboard.db.scores  # noqa: F401  (registers the S-4 scores table)
 import jobsboard.orchestrator.models  # noqa: F401  (registers the Conductor tables)
 from jobsboard.db.models import Base
 from jobsboard.settings import get_settings
