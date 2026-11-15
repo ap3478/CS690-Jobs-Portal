@@ -543,3 +543,22 @@ evidence:  docs/plans/implementation_plan_v2.md §3.5; docs/design/architecture.
 risk:      AGENTS.md no longer says tests must fake the LLM and other outside services, or
            which agents may call an LLM. Those rules are only in docs/design/AG-4, AG-5,
            AG-7 and architecture.md until a convention line is added.
+
+## Entry 29
+artifact:  docs/plans/implementation_plan_v2.md: review fixes. Upload reliability measure is
+           PDF and DOCX only (JPEG only if S-14 ships); scanner-down, Scout retry and UK
+           Arts 22A–22D wording aligned with AG-2 R4, AG-5 R3, AG-4 and architecture.md;
+           Q-12 access rule and cross-border tests marked as waiting on Q-12; §6 cites
+           Q-10 to Q-15 and A-8; §2 goals for S-15 to S-18 and AC-34; §1 "Now" column;
+           ERASURE_MAX_MINUTES and MAX_UPLOAD_MB listed as proposed. docs/proposal_followup.md:
+           new row for the JPEG narrowing. PR #4, merge commit a87d901.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
+prompts:   Aditya: "review the implementation.md file", then "ignore anything that needs
+           team reviews as this is a clone of the original project", then "yes, commit and
+           merge it".
+review:    Reviewed by Aditya in the session; merged at Aditya's request (personal clone).
+checks:    Documentation only. python -m pytest -q → 4 passed, 3 skipped.
+evidence:  docs/design/AG-1.md, AG-2.md, AG-4.md, AG-5.md, architecture.md;
+           evidence/evidence_log.md (A-8, Q-10 to Q-15); backlog/backlog.md
+risk:      The JPEG narrowing changes a proposal success measure; the report must say so.
+           ERASURE_MAX_MINUTES and MAX_UPLOAD_MB still need A entries before they are built.
