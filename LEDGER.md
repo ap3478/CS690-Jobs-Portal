@@ -849,3 +849,20 @@ evidence:  docs/design/S-6.md; backlog AC-11; E-10, E-16
 risk:      The test database keeps postings from every run (tests isolate by unique ids and by
            time). One demo posting ("Risk Analyst", closed) is in the development database.
            AC-12 is still skipped (task 2).
+
+## Entry 41
+artifact:  S-6 build, task 2 (AC-12): AC-12 skip marker removed from tests/test_s6_postings.py,
+           and its now-unused `import pytest` removed (no test or expected value changed).
+           docs/design/S-6.md status: built, AC-11 and AC-12 pass.
+           docs/plans/implementation_plan_v2.md: S-6 built. Branch build/s6-ac12.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "yes" (remove the AC-12 skip marker in task 2); "yes, commit and merge it
+           with the ledger entry".
+review:    Skip marker removed at Aditya's explicit instruction; merged at Aditya's request after
+           CI (personal clone).
+checks:    test_ac12_posting_survives_server_restart passes with no code change (a separate
+           uvicorn process posts, stops, a new process reads the identical posting). python -m
+           pytest -q → 102 passed, 8 skipped, 1 warning. ruff check . → clean.
+evidence:  docs/design/S-6.md R5, §9; backlog AC-12
+risk:      AC-12 needs the Docker database running (and the CI test service). S-6 is complete;
+           S-7 builds on it and changes the S-1 tests' setup (S-7 D4).
