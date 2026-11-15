@@ -490,3 +490,26 @@ risk:      The new scope (S-15 to S-18) rests on assumptions A-8 to A-10, not in
            the M1 report PDF still name the old repository where they describe Milestone 1;
            the report should be rebuilt with the new URL before the final submission. The
            commit that adds this entry is not named here.
+
+## Entry 26
+artifact:  docs/design/compliance-sources.md (new); docs/design/AG-4.md rewritten with a cited
+           rule table; citations added to docs/design/architecture.md, S-9.md, AG-9.md,
+           evidence/evidence_log.md (A-9), docs/proposal_followup.md, and a correction note in
+           docs/plans/implementation_plan_v2.md §4.2. Branch docs/agent-redesign, PR #1.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "for GDPR rules use publicly available official documentation"
+review:    Not yet reviewed by a team member. Sources read: EUR-Lex (EU GDPR),
+           legislation.gov.uk (UK GDPR, DPA 2018 Sch 1, Data (Use and Access) Act 2025 s.80),
+           EDPB Guidelines 05/2020, ICO guidance pages, European Commission transfer pages.
+           Corrections: UK Arts 22A–22D replace Art 22 (in force 5.2.2026); age, photo and
+           marital-status redaction relabelled as a company choice (Recital 51, Art 4(14));
+           Art 13 notice contents added; erasure legal limit stated as "without undue delay",
+           at the latest one month (ICO); UK Sch 1 condition, appropriate policy document,
+           legitimate interests assessment, DPIA and processor contracts named as pre-launch
+           steps; UK Art 6(1)(ea) recognised legitimate interests ruled out for recruitment.
+checks:    Documentation only; no code or tests changed.
+evidence:  docs/design/compliance-sources.md
+risk:      Some texts were not re-read in full (EU Art 9(1), 12(3), 44–46 and 88 on EUR-Lex;
+           UK Art 12A; ICO recruitment sub-pages); they are listed in compliance-sources.md §3.
+           ICO recruitment and erasure guidance is under review after the DUAA. Recital 71's
+           wording needs a re-check. Not legal advice.

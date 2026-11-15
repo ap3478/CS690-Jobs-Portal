@@ -45,7 +45,7 @@ Then open `http://127.0.0.1:8000/docs`.
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
 | `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-8.md`, `S-9.md`; gap-check replies and adjudication; `architecture.md` (stage-agent workflow) and agent docs `AG-1.md` to `AG-9.md` | 5 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-8.md`, `S-9.md`; gap-check replies and adjudication; `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code | 6d |

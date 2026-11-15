@@ -202,6 +202,8 @@ Each agent gets a short design doc (`docs/design/AG-n.md`, same nine sections) a
 
 ### 4.2 Compliance agent in more detail (answers "who checks GDPR?")
 
+> **Corrected 2026-11-15.** The rules below were checked against official texts. The authoritative, cited version is `docs/design/AG-4.md` with sources in `docs/design/compliance-sources.md`. Main corrections: the UK replaced Art 22 with Arts 22A–22D (in force 5.2.2026); age, photo and marital-status redaction is a company choice under data minimisation, not Art 9; the notice must cover the Art 13 contents; erasure law says "without undue delay" (ICO: at the latest one month), so `ERASURE_MAX_MINUTES` is a product promise; UK special-category processing needs a DPA 2018 Sch 1 condition and an appropriate policy document; a legitimate interests assessment, DPIA and processor contracts are pre-launch steps.
+
 The compliance agent applies **UK GDPR** (with the Data Protection Act 2018) or **EU GDPR** to candidates in the UK or the EU/EEA, and a lighter **baseline** profile to everyone else. The rules live in configuration as one profile per jurisdiction, not as `if` statements spread through the code.
 
 #### Which jurisdiction applies

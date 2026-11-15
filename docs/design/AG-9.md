@@ -29,7 +29,7 @@ Deletes the `applications` row (cascading to documents, findings, skills, scores
 - A file still in `quarantine/` (refused or not yet scanned); a workflow paused for review; a recruiter viewing the application during erasure.
 
 ## 8. Decisions (D) and open questions (OQ)
-- D1. `ERASURE_MAX_MINUTES` defaults to 5 (proposal) unless Legal says otherwise.
+- D1. `ERASURE_MAX_MINUTES` defaults to 5 (proposal). It is a product promise; the legal limit is "without undue delay" (Art 17(1)), at the latest one month per the ICO (G-3 in `compliance-sources.md`).
 - OQ-1 (Q-10). Retention days for the scheduled erasure of closed postings. Stop and ask.
 
 ## 9. Acceptance tests

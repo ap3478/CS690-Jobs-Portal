@@ -12,7 +12,7 @@ Milestone 1 handles an application in one request with an in-memory store. The f
 
 ## 3. Non-goals
 - No workflow framework or message broker (Celery, Temporal, Airflow, Kafka). PostgreSQL is the queue.
-- No agent decides an outcome. Agents rank, flag, redact or refuse a file; only a recruiter moves a stage (proposal non-goal; GDPR Art. 22).
+- No agent decides an outcome. Agents rank, flag, redact or refuse a file; only a recruiter moves a stage (proposal non-goal; EU GDPR Art 22(1) and UK GDPR Arts 22A–22C, see `compliance-sources.md`).
 - The S-1 status pipeline is not an agent. A recruiter's move is a direct, synchronous call that answers 200 or 409 at once; a successful move then starts a one-step notification workflow.
 - No split of storage by region, no SSO (A-4).
 
@@ -90,7 +90,7 @@ Applicant data uses `ON DELETE CASCADE`, including `workflow_runs` and `workflow
 - **R4 (review).** `needs_review` pauses the run. Approve continues with the next step (AC-32); refuse ends it.
 - **R5 (idempotency).** A step whose (run_id, step) already has an `ok` output is skipped.
 - **R6 (erasure safety).** Before every step the orchestrator checks the subject still exists. If it was erased, the run is `cancelled` and no step runs (AC-33).
-- **R7 (no outcome).** No agent writes `applications.stage`.
+- **R7 (no outcome).** No agent writes `applications.stage`. The recruiter sees the full application, not only the score, so their involvement is meaningful (UK GDPR Art 22A(1)(a); EU GDPR Art 22(1); `compliance-sources.md`).
 - **R8 (LLM boundary).** Only AG-4 (stretch), AG-5 and AG-7 may call the `LLMClient`, and only with `redacted_text`. LLM calls are mocked in CI.
 
 ## 7. Edge cases
