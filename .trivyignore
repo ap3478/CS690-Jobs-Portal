@@ -1,0 +1,6 @@
+# Fixable Trivy findings the team has accepted, one ID per line (CI job `security`).
+# Findings with no fix available do not block CI and are recorded in acceptedrisk.md instead.
+# Every entry needs a comment above it: why it is accepted, who decided, and the date.
+# Example:
+#   # Not reachable: we never parse untrusted XML. Accepted by <name>, 2026-11-20.
+#   CVE-2026-00000

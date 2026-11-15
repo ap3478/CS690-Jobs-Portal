@@ -774,3 +774,28 @@ risk:      FastAPI 0.115 → 0.162 is a large jump; covered by the full test sui
            image no longer contains pip, so nothing can be pip-installed in a running
            container. 206 Debian findings stay until Debian ships fixes; CI (next PR) will
            fail once any HIGH/CRITICAL gets a fix.
+
+## Entry 38
+artifact:  CI with Trivy. New: .github/workflows/ci.yml (jobs lint, test with PostgreSQL
+           18.4 and ClamAV 1.5.3 services, security with Trivy 0.76.1 on the repository and the
+           built image, record after merges to main; every action pinned to a commit SHA),
+           .github/scripts/scan_summary.py (summary table and gate: any secret, or HIGH or
+           CRITICAL with a fix), ruff.toml (repository lint rules), .trivyignore,
+           scanresults.md (one entry per CI run on main). Changed: README.md (CI and security
+           checks), docs/plans/implementation_plan_v2.md (Phase 0 item 1 done).
+           Branch phase0/ci.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start with CI but I would also like to include Trivy for all PRs to check
+           for vulnerabilities, ensuring no secrets in code, etc"; answered two questions (fail
+           on fixable HIGH and CRITICAL; one-time history scan); "create scanresults.md and post
+           each run's summary to it"; "go with option 1" (record on main); "yes, go ahead".
+review:    Plan approved by Aditya before editing; merged at Aditya's request after CI passed
+           (personal clone).
+checks:    Local: ruff check . → clean; actionlint 1.7.7 → clean; python -m pytest -q → 69
+           passed, 6 skipped; scan_summary.py gate on the latest local Trivy scans → pass.
+           The PR's own CI run is reported in the PR.
+evidence:  docs/plans/implementation_plan_v2.md §3.5, §5 Phase 0 item 1; acceptedrisk.md
+risk:      The record job pushes to main with the workflow token (contents: write, that job
+           only); if branch protection is turned on, it needs an exception. The repository is
+           private, so Trivy results are not in GitHub's Security tab. Branch protection is not
+           turned on yet.

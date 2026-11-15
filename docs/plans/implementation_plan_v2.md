@@ -290,7 +290,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 
 ### Phase 0: Foundation (week 1)
 
-1. CI (GitHub Actions with PostgreSQL + ClamAV services), branch protection. *(Abraham)*
+1. CI (GitHub Actions with PostgreSQL + ClamAV services), branch protection. *(Abraham)* **Done (2026-11-15):** `.github/workflows/ci.yml` runs lint, tests (PostgreSQL and ClamAV services) and a Trivy security check (dependencies, secrets, Dockerfile, Docker image) on every PR and push to `main`; results go to `scanresults.md` after each merge; findings with no fix are recorded in `acceptedrisk.md`. Branch protection not yet turned on.
 2. SQLAlchemy, Alembic, Docker Compose (app, worker, postgres, clamd), `settings.py`; move `ApplicationStore` to PostgreSQL with M1 tests unchanged. *(Ketan)* **Done:** PostgreSQL and ClamAV run in Docker Compose (`compose.yaml`); the database is not installed on the host.
 3. **Orchestrator skeleton**: run/step/job tables, inline runner for tests, worker process, retry/backoff, two dummy agents, and tests for retry, reject, needs-review, idempotency and cancel-on-erasure. *(Ketan)*
 4. Agent base contract (`AgentResult`, Pydantic I/O) and fake adapters (storage, clamd, LLM). *(Ketan)*

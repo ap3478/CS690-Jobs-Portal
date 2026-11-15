@@ -209,6 +209,27 @@ uvicorn jobsboard.api:app --app-dir src --reload
 
 Then open `http://127.0.0.1:8000/docs`. (Stop the `app` container first if it is running, since both use port 8000.)
 
+## CI and security checks
+
+Every pull request to `main`, and every push to `main`, runs `.github/workflows/ci.yml`:
+
+| Job | What it checks | Fails when |
+| --- | --- | --- |
+| `lint` | `ruff check .` with the rules in `ruff.toml` | any lint finding |
+| `test` | `python -m pytest -q` against PostgreSQL and ClamAV service containers (the live ClamAV test runs) | any test fails |
+| `security` | Trivy on the repository (dependencies, secrets, Dockerfile) and on the built Docker image (OS and Python packages, secrets) | any secret; any HIGH or CRITICAL vulnerability or misconfiguration that has a fix |
+
+The `security` job writes a summary table on the run's page and keeps the full Trivy reports as the `scan-reports` artifact for 30 days. After each merge to `main`, the `record` job appends that run's summary to `scanresults.md`. Vulnerabilities with no fix available do not fail the check; they are listed, with reasons and approval, in `acceptedrisk.md` (review it when CI starts reporting new ones). A fixable finding can only be let through by adding its ID to `.trivyignore` with a reason.
+
+Run the same scans locally with Docker:
+
+```bash
+docker run --rm -v "$PWD":/repo:ro aquasec/trivy:0.76.1 fs --scanners vuln,secret,misconfig /repo
+docker build -t jobsboard:ci . && docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.1 image jobsboard:ci
+```
+
+(The first command also reads untracked local files such as `.env`; CI scans only what is committed.)
+
 ## Repository map
 
 | Path | What it holds | Deliverable |
@@ -222,6 +243,8 @@ Then open `http://127.0.0.1:8000/docs`. (Stop the `app` container first if it is
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |
 | `compose.yaml`, `Dockerfile`, `docker/` | The system in Docker: PostgreSQL, ClamAV, migrate, app and worker | final |
+| `.github/`, `ruff.toml`, `.trivyignore` | CI: lint, tests and Trivy security checks | final |
+| `scanresults.md`, `acceptedrisk.md` | CI scan results after each merge; vulnerabilities with no fix and their approval | final |
 | `tests/` | Acceptance tests (AC ID in each test name) | 6b |
 | `traceability/traceability.csv` | Evidence → story → AC → test | 7 |
 | `LEDGER.md`, `prompts/` | Provenance ledger and every prompt it references | 8 |
