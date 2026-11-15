@@ -15,7 +15,7 @@ This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the fina
 
 ## End-to-end architecture
 
-The portal is one FastAPI app. Anything slow or risky (scanning, reading files, LLM calls, erasure) runs as **agents** in a background worker, coordinated by the **Conductor** (the orchestrator). PostgreSQL holds the data and is also the job queue, so there is no message broker. Full design: [`docs/design/architecture.md`](docs/design/architecture.md).
+The portal is one FastAPI app. Anything slow or risky (scanning, reading files, LLM calls, erasure) runs as **agents** in a background worker, coordinated by the **Conductor** (the orchestrator). PostgreSQL holds the data and is also the job queue, so there is no message broker. Everything runs in Docker Compose: the database, ClamAV, the app and the worker are containers, and the database is not installed on the host. Full design: [`docs/design/architecture.md`](docs/design/architecture.md).
 
 ```mermaid
 flowchart TB
@@ -42,10 +42,10 @@ flowchart TB
         AG9[Sweeper · AG-9]
     end
 
-    subgraph Data["Data and services"]
-        DB[(PostgreSQL<br/>app data, job queue,<br/>workflow runs and steps,<br/>audit log)]
-        FS[(File storage<br/>quarantine/ then clean/)]
-        AV[ClamAV]
+    subgraph Data["Data and services (Docker containers and volumes)"]
+        DB[(PostgreSQL in Docker<br/>app data, job queue,<br/>workflow runs and steps,<br/>audit log)]
+        FS[(File storage on local disk<br/>quarantine/ then clean/)]
+        AV[ClamAV in Docker]
         LLM[LLM API<br/>redacted text only]
     end
 
@@ -126,7 +126,7 @@ Each employee and posting belongs to an office: the US headquarters, a UK office
 ## Requirements
 
 - Python 3.11 or later (developed on 3.12)
-- PostgreSQL 14 or later, running locally (developed on PostgreSQL 18)
+- Docker with Docker Compose (developed on Docker Desktop 4.99). The database runs in Docker, not on your machine; no local PostgreSQL is needed.
 - Dependencies pinned in `requirements.txt`
 
 ## Install
@@ -135,42 +135,60 @@ Each employee and posting belongs to an office: the US headquarters, a UK office
 python3 -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+cp .env.example .env               # database URLs and the Docker database password; git ignores it
 ```
 
-## Database setup
+## Database setup (PostgreSQL in Docker)
 
-The app stores applications in PostgreSQL. Create a login, a development database and a test database once (you are asked for the `postgres` password):
+PostgreSQL runs only in Docker (`compose.yaml`, service `db`, image `postgres:18.4`). Its data lives in the Docker volume `pgdata`, and it is published on `127.0.0.1:5433` so tests and local tools can reach it.
 
 ```bash
-psql -h localhost -U postgres \
-  -c "CREATE ROLE jobsboard LOGIN PASSWORD 'jobsboard_dev'" \
-  -c "CREATE DATABASE jobsboard OWNER jobsboard" \
-  -c "CREATE DATABASE jobsboard_test OWNER jobsboard"
-cp .env.example .env               # holds both database URLs; git ignores it
-alembic upgrade head               # creates the tables in the development database
+docker compose up -d db migrate    # starts PostgreSQL and creates the tables
 ```
 
-`JOBSBOARD_DATABASE_URL` is what the app and `alembic` use. Tests use `JOBSBOARD_TEST_DATABASE_URL` and migrate that database themselves (`conftest.py`), so they never touch development data. Either value can also be set as an environment variable, which wins over `.env`.
+On the first start the volume is created with two databases: `jobsboard` (development; the `migrate` service runs `alembic upgrade head` on it) and `jobsboard_test` (tests; created by `docker/db-init/`). `JOBSBOARD_DATABASE_URL` in `.env` is what the app and `alembic` use; tests use `JOBSBOARD_TEST_DATABASE_URL` and migrate that database themselves (`conftest.py`), so they never touch development data. Either value can also be set as an environment variable, which wins over `.env`.
+
+## Run with Docker (the whole system)
+
+```bash
+docker compose up -d               # db, clamd, migrate, app and worker
+docker compose ps                  # all healthy; migrate shows "exited (0)"
+docker compose logs -f app worker  # follow the logs
+docker compose down                # stop; data stays in the volumes
+docker compose down -v             # stop and delete all data (database, files, signatures)
+```
+
+| Service | What it runs | Reachable from your machine |
+| --- | --- | --- |
+| `db` | PostgreSQL 18.4, data in volume `pgdata` | `127.0.0.1:5433` |
+| `clamd` | ClamAV 1.5.3 (`clamav/clamav-debian`, runs on arm64 and amd64), signatures in volume `clamav-db` | `127.0.0.1:3310` |
+| `migrate` | `alembic upgrade head`, then exits | — |
+| `app` | the API (`uvicorn`) | `http://127.0.0.1:8000/docs` |
+| `worker` | the Conductor's worker (`python -m jobsboard.worker`) | — |
+
+The app and worker share the volume `storage` for uploaded files. The first `clamd` start downloads the virus signatures (about 300 MB) before it reports healthy.
 
 ## File storage and virus scanning
 
-Uploaded files are stored on local disk only, under `var/storage/` by default (`JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`) and at 10 MB per file (`MAX_UPLOAD_MB`, A-12). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`); tests use a fake scanner, and the one live ClamAV test is skipped when no daemon is running. See `.env.example` for all settings.
+Uploaded files are stored on local disk only (in Docker: the `storage` volume; outside Docker: `var/storage/` by default, `JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`) and at 10 MB per file (`MAX_UPLOAD_MB`, A-12). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`, the `clamd` container). Tests use a fake scanner; the one live ClamAV test runs only when `clamd` is up and is skipped otherwise. See `.env.example` for all settings.
 
 ## Run all the tests (one command)
 
 ```bash
+docker compose up -d db clamd      # the database (required) and ClamAV (for the live test)
 python -m pytest -q
 ```
 
-Expected now: all S-1 tests and the database store test pass, and the S-3 tests are reported as skipped, each with a reason that names its AC ID. The test database must exist (see Database setup).
+Expected now: all tests pass except the S-3 and S-18 acceptance tests, which are skipped, each with a reason that names its AC ID and what it waits for. Without `clamd` running, the live ClamAV test is skipped too.
 
-## Run the API locally (optional)
+## Run the API outside Docker (optional)
 
 ```bash
+docker compose up -d db migrate
 uvicorn jobsboard.api:app --app-dir src --reload
 ```
 
-Then open `http://127.0.0.1:8000/docs`.
+Then open `http://127.0.0.1:8000/docs`. (Stop the `app` container first if it is running, since both use port 8000.)
 
 ## Repository map
 
@@ -184,6 +202,7 @@ Then open `http://127.0.0.1:8000/docs`.
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |
+| `compose.yaml`, `Dockerfile`, `docker/` | The system in Docker: PostgreSQL, ClamAV, migrate, app and worker | final |
 | `tests/` | Acceptance tests (AC ID in each test name) | 6b |
 | `traceability/traceability.csv` | Evidence → story → AC → test | 7 |
 | `LEDGER.md`, `prompts/` | Provenance ledger and every prompt it references | 8 |

@@ -1,0 +1,94 @@
+# The whole system in Docker: `docker compose up -d` (README: Run with Docker).
+# PostgreSQL runs only here. Ports are published on 127.0.0.1 only:
+#   5433 database (local pytest, alembic and uvicorn use it via .env)
+#   3310 ClamAV   (the live ClamAV test uses it)
+#   8000 API
+name: jobsboard
+
+x-app-env: &app-env
+  JOBSBOARD_DATABASE_URL: postgresql+psycopg://jobsboard:${COMPOSE_DB_PASSWORD:?set COMPOSE_DB_PASSWORD in .env}@db:5432/jobsboard
+  CLAMD_HOST: clamd
+  CLAMD_PORT: "3310"
+
+services:
+  db:
+    image: postgres:18.4
+    environment:
+      POSTGRES_USER: jobsboard
+      POSTGRES_PASSWORD: ${COMPOSE_DB_PASSWORD:?set COMPOSE_DB_PASSWORD in .env}
+      POSTGRES_DB: jobsboard
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jobsboard", "-d", "jobsboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  clamd:
+    image: clamav/clamav-debian:1.5.3
+    volumes:
+      - clamav-db:/var/lib/clamav
+    ports:
+      - "127.0.0.1:3310:3310"
+    healthcheck:
+      # The first start downloads the virus signatures (about 300 MB) before clamd listens.
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    image: jobsboard:dev
+    command: ["alembic", "upgrade", "head"]
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: jobsboard:dev
+    environment: *app-env
+    volumes:
+      - storage:/data/storage
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: jobsboard:dev
+    command: ["python", "-m", "jobsboard.worker"]
+    environment: *app-env
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      clamd:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  clamav-db:
+  storage:

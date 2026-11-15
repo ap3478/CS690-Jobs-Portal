@@ -685,3 +685,32 @@ risk:      "10 MB" is read as 10 MiB (10,485,760 bytes), matching the 2 GiB cap'
            The setting MAX_UPLOAD_MB is no longer open; A-12 is a team decision, not
            interview evidence. Porter (AG-1) must still map FileTooLarge to reject
            "too_large" when it is built.
+
+## Entry 35
+artifact:  Docker Compose; the database moves into Docker. New: Dockerfile (python:3.12.15-slim,
+           non-root), compose.yaml (db postgres:18.4 on 127.0.0.1:5433, clamd
+           clamav/clamav-debian:1.5.3 on 127.0.0.1:3310, migrate, app on 127.0.0.1:8000,
+           worker; volumes pgdata, clamav-db, storage), docker/db-init/01-test-database.sql
+           (creates jobsboard_test), .dockerignore. Changed: .env.example (COMPOSE_DB_PASSWORD;
+           URLs on port 5433), README.md (requirements, Database setup, Run with Docker,
+           tests, architecture text and diagram), docs/design/architecture.md (new §4.5
+           Deployment), docs/design/S-1.md (D3 superseded: PostgreSQL in Docker),
+           docs/plans/implementation_plan_v2.md (stack table, Phase 0 step 2, deploy step).
+           Branch phase0/docker.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "do the Docker step first"; "make sure you update any readme or design
+           docs to show DB is hosted within Docker and not locally."; "yes, go ahead";
+           "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request (personal clone).
+checks:    docker compose build and up -d → db, clamd, app healthy; migrate exited 0; worker
+           running; jobsboard at 0002. python -m pytest -q → 51 passed, 6 skipped, 1 warning;
+           the live ClamAV test ran and passed (EICAR detected). Test rows went to the Docker
+           database (18 → 36) while the Mac PostgreSQL stayed at 138. Through the app
+           container: move 200, invalid move 409, workflow page answered, application still
+           Screened after docker compose restart.
+evidence:  docs/plans/implementation_plan_v2.md §3.5, §5 Phase 0 step 2; docs/design/architecture.md
+risk:      The Docker database is published on 5433 because the Mac's PostgreSQL 18 still
+           holds 5432; that install is no longer used but was not removed. Image tags are
+           pinned to the newest release at least 14 days old. COMPOSE_DB_PASSWORD is a
+           development password kept in .env. The S-1 endpoints and workflow page are still
+           open until step 5 (login).
