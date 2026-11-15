@@ -562,3 +562,22 @@ evidence:  docs/design/AG-1.md, AG-2.md, AG-4.md, AG-5.md, architecture.md;
            evidence/evidence_log.md (A-8, Q-10 to Q-15); backlog/backlog.md
 risk:      The JPEG narrowing changes a proposal success measure; the report must say so.
            ERASURE_MAX_MINUTES and MAX_UPLOAD_MB still need A entries before they are built.
+
+## Entry 30
+artifact:  requirements.txt: added pydantic 2.14.2, sqlalchemy 2.1.6, alembic 1.20.1,
+           psycopg[binary] 3.3.6, jinja2 3.1.6, python-multipart 0.0.32, itsdangerous 2.2.0,
+           argon2-cffi 25.1.0, pypdf 6.21.4, python-docx 1.2.0, clamd 1.0.2, ruff 0.17.3.
+           Existing pins unchanged. Branch deps/phase0-packages (plan v2 Phase 0, step 1).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
+prompts:   Aditya: "start with step 1, add the packages", then "yes, commit and merge it
+           with the ledger entry".
+review:    Reviewed by Aditya in the session; merged at Aditya's request (personal clone).
+checks:    Python 3.12 venv: pip check → no broken requirements; python -m pytest -q →
+           4 passed, 3 skipped, 1 warning (anyio deprecation inside starlette's TestClient).
+           Each version is the newest release at least 14 days old on PyPI.
+evidence:  docs/plans/implementation_plan_v2.md §3.5
+risk:      clamd has had no release since 2014; it imports on 3.12, and AG-2 can speak the
+           clamd socket protocol directly if it breaks. ruff check reports 3 existing
+           findings (tests/ imports, report/build_report.py) under a non-repo config; a repo
+           ruff config comes with CI. No LLM SDK or pytesseract yet (LLM mocked; OCR stretch).
+           The system python3 is 3.9.6; use the 3.12 .venv.
