@@ -464,3 +464,69 @@ evidence:  Turn-in instructions (GitHub repository URL); Deliverable 6e
 risk:      The commit that adds this entry is not named here. The repository is public:
            the redacted interview notes are visible to anyone, and INT-03's consent
            ("used only for our report") has not been re-confirmed for public use.
+
+## Entry 25
+artifact:  Project moved to https://github.com/ap3478/CS690-Jobs-Portal with full history
+           (31 commits, tip bb755b7, same as ap3478/CS690-Project). On branch
+           docs/agent-redesign: docs/plans/implementation_plan_v2.md (copied from the team's
+           plan), docs/proposal_followup.md (new-scope table), evidence/evidence_log.md
+           (A-8 to A-11, Q-10 to Q-15), backlog/backlog.md (S-15 to S-18, AC-21 to AC-34,
+           settings, INVEST rows, revised §4e ranking), docs/design/architecture.md,
+           docs/design/AG-1.md to AG-9.md, docs/design/S-8.md, docs/design/S-9.md,
+           traceability/traceability.csv (rows for AC-21 to AC-34), README.md.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "yes but I want to create a separate repo"; "separate repo for the
+           entire project"; the offer to draft the proposal follow-up, backlog stories with ACs,
+           and design updates from implementation_plan_v2.md.
+review:    Not yet reviewed by a team member. The changes go in as a pull request; under
+           AGENTS.md the team owns docs/design/, backlog/ and evidence/, so each member should
+           check the parts they own (Abraham: AG-1, AG-2, AG-3, AG-9, S-8, S-9; Aditya: AG-4,
+           AG-8, S-16, S-17; Ketan: architecture.md, AG-5, AG-6, AG-7, S-18).
+checks:    Documentation only; no code or tests changed. git log in a fresh clone of the new
+           repository shows 31 commits ending at bb755b7.
+evidence:  docs/plans/implementation_plan_v2.md; A-8 (company setup decided 2026-11-15)
+risk:      The new scope (S-15 to S-18) rests on assumptions A-8 to A-10, not interviews. The
+           GDPR rules had no legal review (A-9). The README, report/build_report.py REPO_URL and
+           the M1 report PDF still name the old repository where they describe Milestone 1;
+           the report should be rebuilt with the new URL before the final submission. The
+           commit that adds this entry is not named here.
+
+## Entry 26
+artifact:  docs/design/compliance-sources.md (new); docs/design/AG-4.md rewritten with a cited
+           rule table; citations added to docs/design/architecture.md, S-9.md, AG-9.md,
+           evidence/evidence_log.md (A-9), docs/proposal_followup.md, and a correction note in
+           docs/plans/implementation_plan_v2.md §4.2. Branch docs/agent-redesign, PR #1.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "for GDPR rules use publicly available official documentation"
+review:    Not yet reviewed by a team member. Sources read: EUR-Lex (EU GDPR),
+           legislation.gov.uk (UK GDPR, DPA 2018 Sch 1, Data (Use and Access) Act 2025 s.80),
+           EDPB Guidelines 05/2020, ICO guidance pages, European Commission transfer pages.
+           Corrections: UK Arts 22A–22D replace Art 22 (in force 5.2.2026); age, photo and
+           marital-status redaction relabelled as a company choice (Recital 51, Art 4(14));
+           Art 13 notice contents added; erasure legal limit stated as "without undue delay",
+           at the latest one month (ICO); UK Sch 1 condition, appropriate policy document,
+           legitimate interests assessment, DPIA and processor contracts named as pre-launch
+           steps; UK Art 6(1)(ea) recognised legitimate interests ruled out for recruitment.
+checks:    Documentation only; no code or tests changed.
+evidence:  docs/design/compliance-sources.md
+risk:      Some texts were not re-read in full (EU Art 9(1), 12(3), 44–46 and 88 on EUR-Lex;
+           UK Art 12A; ICO recruitment sub-pages); they are listed in compliance-sources.md §3.
+           ICO recruitment and erasure guidance is under review after the DUAA. Recital 71's
+           wording needs a re-check. Not legal advice.
+
+## Entry 27
+artifact:  README.md: new status table, end-to-end architecture diagram, document workflow
+           diagram, other workflows, agent table with names, offices and data protection
+           section. Agent names added to docs/design/AG-1.md to AG-9.md titles and the agent
+           table in docs/design/architecture.md: Conductor (orchestrator), Porter (AG-1),
+           Sentinel (AG-2), Scribe (AG-3), Warden (AG-4), Scout (AG-5), Gauge (AG-6),
+           Narrator (AG-7), Herald (AG-8), Sweeper (AG-9). Branch docs/agent-redesign, PR #1.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   X (project thread): "update the readme.md, include the end-end architecture,
+           workflow and also include what each Agent does and give each agent a name."
+review:    Not yet reviewed by a team member. Names were chosen by Claude; the team may
+           rename them.
+checks:    Documentation only. Diagrams are Mermaid, which GitHub renders.
+evidence:  docs/design/architecture.md; AG-1.md to AG-9.md
+risk:      The README describes the planned final-phase design; it states that it is not
+           built yet. The commit that adds this entry is not named here.

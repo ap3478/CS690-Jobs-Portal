@@ -49,6 +49,10 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-5 | We assume "meets minimum" means the applicant's skills include every required skill on the posting, matched by name after trimming and ignoring case. INT-04:P07 shows hiring managers sometimes move ahead with candidates who fall short on non-technical skills. | Team | Assumption | KV |
 | A-6 | We assume resumes and supporting documents are in English (from our proposal). | Team | Assumption | AE |
 | A-7 | We assume recruiters would read and trust a short machine-written explanation of an applicant's fit. No interviewee described using one; INT-04:P13 describes a hiring manager writing their own reference letter. | Team | Assumption | KV |
+| A-8 | We assume the company is a global employer with its headquarters in the US and offices in the UK and the EU, each office a separate legal entity. An employee's work country comes from their office, set by HR, never from IP address or resume text. Decided by X on 2026-11-15 for the agent workflow redesign; no interviewee described a multi-country employer. | Team | Assumption | AP |
+| A-9 | We assume internal recruitment processing for UK and EU candidates rests on legitimate interests, with a privacy notice the applicant must acknowledge, and not on consent (employee consent is rarely freely given). No legal review was done. The rules cite official texts only (EU GDPR on EUR-Lex, UK GDPR and DPA 2018 on legislation.gov.uk, ICO, EDPB and European Commission pages), listed in `docs/design/compliance-sources.md` as read on 2026-11-15; re-check them before the final report. | Team | Assumption | AP |
+| A-10 | We assume uploaded files can carry malware or active content (DOCX macros, PDF JavaScript), so no person or later stage may read a file until it has been scanned. No interviewee raised this; it comes from the team's review of the upload path. | Team | Assumption | AE |
+| A-11 | We assume the fit score weights required skills 0.7 and preferred skills 0.3, tuned only on a separate 2 to 3 posting set and never on the accuracy test set. | Team | Assumption | KV |
 
 ## Q entries
 
@@ -63,3 +67,9 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | Q-7 | At which stage, if any, should the system tell the applicant's current manager, and who triggers it? | INT-04:P12, INT-05:P10 | Open | AP |
 | Q-8 | Who approves a new hiring tool at our target companies, and is SSO required before go-live? | INT-02:P05 | Open | KV |
 | Q-9 | Should a skill synonym count as a match for a required skill (for example "Postgres" for "PostgreSQL", or "Word" for "Microsoft Word")? | INT-03:P03 | Open | KV |
+| Q-10 | How long is an application kept after its posting closes, for UK (`RETENTION_DAYS_UK`), EU (`RETENTION_DAYS_EU`) and other (`RETENTION_DAYS_OTHER`) candidates? | Team (A-8) | Open | AP |
+| Q-11 | Which transfer basis does each UK and EU office use for data reaching the US headquarters (EU-US Data Privacy Framework and UK Extension, EU SCCs, or UK IDTA/Addendum)? | Team (A-8) | Open | AP |
+| Q-12 | May a recruiter or hiring manager outside the candidate's jurisdiction open the original resume file before the candidate reaches Interview? The plan's default is no (redacted text only). | Team (A-8) | Open | AP |
+| Q-13 | Which LLM provider, if any, counts as `uk_eu_approved` (has a data processing agreement and an accepted region or transfer basis)? The default is none, so UK and EU candidates use the rules extractor. | Team (A-8, A-9) | Open | KV |
+| Q-14 | When the security scan refuses a file, who is told: only the applicant, or the recruiter too? | Team (A-10) | Open | AE |
+| Q-15 | Which compliance findings must a person review, and which are redacted automatically without review? | Team (A-9) | Open | AP |

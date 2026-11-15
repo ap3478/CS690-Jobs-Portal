@@ -1,8 +1,125 @@
-# Internal Jobs Board Portal — CS 690 Project, Milestone 1
+# Internal Jobs Board Portal — CS 690 Project
 
-An internal jobs board for mid-size companies. HR recruiters post roles, employees apply, and recruiters move each applicant through a status pipeline (Applied → Screened → Interview → Offer, or Rejected). Recruiters will later see applicants ranked by fit against the job description.
+An internal jobs board for a global company with a US headquarters and UK and EU offices. HR recruiters post roles, employees apply with a resume, and recruiters move each applicant through a status pipeline (Applied → Screened → Interview → Offer, or Rejected). Each application is processed by a chain of small **stage agents** that store the file, scan it, read it, protect personal data under UK or EU GDPR, score the applicant's fit and keep everyone informed. A recruiter makes every decision.
 
 Team: Ketan Verma, Aditya Pothuri, Abraham Eapen.
+
+This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the final phase on. It continues `ap3478/CS690-Project` with its full history; Milestone 1 ends at commit `bb755b7`.
+
+## Status
+
+| Phase | What exists |
+| --- | --- |
+| Milestone 1 (commit `bb755b7`) | S-1 status pipeline built and tested; S-3 ranking designed with skipped tests. |
+| Final phase (planned) | The stage-agent workflow below. Designed in `docs/design/` and planned in `docs/plans/implementation_plan_v2.md`; not built yet. |
+
+## End-to-end architecture
+
+The portal is one FastAPI app. Anything slow or risky (scanning, reading files, LLM calls, erasure) runs as **agents** in a background worker, coordinated by the **Conductor** (the orchestrator). PostgreSQL holds the data and is also the job queue, so there is no message broker. Full design: [`docs/design/architecture.md`](docs/design/architecture.md).
+
+```mermaid
+flowchart TB
+    subgraph Users
+        R[HR recruiter]
+        A[Employee / applicant]
+        H[Hiring manager]
+    end
+
+    subgraph Portal["Portal (FastAPI + Jinja2/HTMX)"]
+        UI[Web UI and JSON API<br/>auth and roles, postings,<br/>S-1 pipeline rules, ranked list,<br/>workflow page, erasure request]
+    end
+
+    subgraph Worker["Worker process"]
+        C{{Conductor<br/>orchestrator}}
+        AG1[Porter · AG-1]
+        AG2[Sentinel · AG-2]
+        AG3[Scribe · AG-3]
+        AG4[Warden · AG-4]
+        AG5[Scout · AG-5]
+        AG6[Gauge · AG-6]
+        AG7[Narrator · AG-7<br/>stretch]
+        AG8[Herald · AG-8]
+        AG9[Sweeper · AG-9]
+    end
+
+    subgraph Data["Data and services"]
+        DB[(PostgreSQL<br/>app data, job queue,<br/>workflow runs and steps,<br/>audit log)]
+        FS[(File storage<br/>quarantine/ then clean/)]
+        AV[ClamAV]
+        LLM[LLM API<br/>redacted text only]
+    end
+
+    R & A & H --> UI
+    UI -- start workflow --> DB
+    C -- claim job / record step --> DB
+    C --> AG1 & AG2 & AG3 & AG4 & AG5 & AG6 & AG7 & AG8 & AG9
+    AG1 --> FS
+    AG2 --> AV
+    AG2 --> FS
+    AG3 --> FS
+    AG5 -.optional.-> LLM
+    AG7 -.optional.-> LLM
+    AG9 --> FS
+    UI -- read results --> DB
+```
+
+### Rules every agent follows
+
+- **One job each.** An agent takes a typed input and returns a typed output plus a status: `ok`, `retry`, `reject` (refuse, e.g. malware) or `needs_review` (a person must look).
+- **Safe to re-run.** Running an agent twice on the same input changes nothing more, so the Conductor can retry it.
+- **No agent decides an outcome.** Agents store, scan, redact, score, flag or refuse a file. Only a recruiter moves an applicant's stage.
+- **LLMs see redacted text only,** and only Scout and Narrator (plus Warden's optional classifier) may call one. Every LLM step has a non-LLM fallback and is mocked in tests.
+- **The Conductor records every step,** retries temporary failures three times with backoff, pauses for review, and cancels a run if the applicant asks for erasure.
+
+## Workflows
+
+### Document workflow (one run per uploaded resume)
+
+```mermaid
+flowchart LR
+    U([Applicant uploads resume]) --> P[Porter<br/>AG-1<br/>store in quarantine]
+    P --> S[Sentinel<br/>AG-2<br/>malware and active-content scan]
+    S -- clean --> SC[Scribe<br/>AG-3<br/>extract text]
+    S -- infected or macros --> X([Refused: file not shown to anyone])
+    SC --> W[Warden<br/>AG-4<br/>redact, apply UK / EU / other rules]
+    W -- special-category data found --> RV{{Recruiter reviews}}
+    RV -- approve --> SO
+    RV -- refuse --> X2([Run stopped])
+    W -- ok --> SO[Scout<br/>AG-5<br/>extract skills]
+    SO --> G[Gauge<br/>AG-6<br/>fit score, ranked list]
+    G --> HE[Herald<br/>AG-8<br/>notify]
+    G -.stretch.-> N[Narrator<br/>AG-7<br/>short explanation]
+    HE --> D([Recruiter sees ranked list<br/>and decides])
+```
+
+### Other workflows
+
+| Workflow | Trigger | Steps |
+| --- | --- | --- |
+| Posting change | A recruiter edits a posting's skills | Scout → Gauge for every application on that posting (stored text is reused; no re-scan) |
+| Stage change | A recruiter moves an applicant (S-1 rules answer 200 or 409 at once) | Herald tells the applicant the new stage (never the applicant's manager on apply, S-5) |
+| Erasure | The applicant asks, or the retention date passes | Sweeper deletes everything, cancels running workflows, leaves an anonymized audit record |
+
+## The agents
+
+| ID | Name | What it does | Uses an LLM? | Stories | Design doc |
+| --- | --- | --- | --- | --- | --- |
+| — | **Conductor** (orchestrator) | Runs each workflow's steps in order, claims jobs from PostgreSQL, records every step, retries temporary failures (3 attempts), pauses runs for review, and cancels runs for erased applicants. Shows each step on the recruiter's workflow page. | No | S-18 | [`architecture.md`](docs/design/architecture.md) |
+| AG-1 | **Porter** (intake) | Receives the upload, checks its real type by magic bytes (PDF or DOCX), size and encryption, stores the exact bytes in `quarantine/`, and records the SHA-256 hash. | No | S-8, S-15 | [`AG-1.md`](docs/design/AG-1.md) |
+| AG-2 | **Sentinel** (security scan) | Scans the quarantined file with ClamAV and structural checks (DOCX macros, PDF JavaScript, zip bombs). Clean files move to `clean/`; anything else is refused before any person or agent opens it. | No | S-15 | [`AG-2.md`](docs/design/AG-2.md) |
+| AG-3 | **Scribe** (extraction) | Pulls plain text out of the clean PDF or DOCX. OCR for scanned images is a stretch goal (S-14). | No | S-8, S-14 | [`AG-3.md`](docs/design/AG-3.md) |
+| AG-4 | **Warden** (compliance) | Picks the applicant's jurisdiction (UK, EU or other) from their office and the posting's office, checks the privacy notice was acknowledged, removes names and contact details, redacts and flags sensitive data, sets the retention date, and decides whether an LLM may be used. Every rule cites an official source. | Rules; optional classifier (stretch) | S-16, S-17 | [`AG-4.md`](docs/design/AG-4.md), [`compliance-sources.md`](docs/design/compliance-sources.md) |
+| AG-5 | **Scout** (skill extraction) | Finds the applicant's skills in the redacted text, using an LLM where allowed or keyword rules otherwise. Drops any skill not actually in the text. | Yes, with rules fallback | S-4 | [`AG-5.md`](docs/design/AG-5.md) |
+| AG-6 | **Gauge** (scoring) | Computes the 0–100 fit score and matched and missing skills, and flags anyone missing a required skill so they never rank above someone who meets the minimum. | No | S-4, S-3 | [`AG-6.md`](docs/design/AG-6.md) |
+| AG-7 | **Narrator** (explanation, stretch) | Writes a short explanation of the fit from the score lists only (no resume text). Never blocks the workflow. | Yes | S-12 | [`AG-7.md`](docs/design/AG-7.md) |
+| AG-8 | **Herald** (notification) | Sends in-app notices: stage changes, refused files, finished erasures. Never notifies the applicant's current manager about an application. | No | S-2, S-5 | [`AG-8.md`](docs/design/AG-8.md) |
+| AG-9 | **Sweeper** (erasure) | Deletes the application's rows, files, workflow history and LLM cache within `ERASURE_MAX_MINUTES`, cancels its running workflows, and leaves one audit record with no personal data. | No | S-9 | [`AG-9.md`](docs/design/AG-9.md) |
+
+## Offices and data protection
+
+Each employee and posting belongs to an office: the US headquarters, a UK office or an EU office. Warden applies UK GDPR (with the Data Protection Act 2018) or EU GDPR when either the applicant's office or the posting's office is in the UK or the EU/EEA, and a lighter baseline otherwise. The jurisdiction is fixed when the application is made and is never lowered. The rules and their official sources are in [`docs/design/AG-4.md`](docs/design/AG-4.md) and [`docs/design/compliance-sources.md`](docs/design/compliance-sources.md). No legal review was done; this is a course project, not legal advice.
+
+## Milestone 1
 
 **Milestone 1 builds one story, S-1 (status pipeline).** Story S-3 (ranked applicants) is designed and tested, but its tests are skipped because it is not built yet.
 
@@ -42,8 +159,9 @@ Then open `http://127.0.0.1:8000/docs`.
 | `docs/proposal_followup.md` | Approval items and scope changes since the proposal | 1 |
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
-| `backlog/backlog.md` | Stories S-1 to S-14, evidence trace, INVEST, AC-1 to AC-20, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md` and `S-3.md`, gap-check replies and adjudication | 5 |
+| `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-8.md`, `S-9.md`; gap-check replies and adjudication; `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
+| `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code | 6d |
 | `tests/` | Acceptance tests (AC ID in each test name) | 6b |
