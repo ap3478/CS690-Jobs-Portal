@@ -33,7 +33,6 @@ JOB = {
 # AC-11: Given a recruiter is signed in, When they post a job with title, description, level,
 # location, and required and preferred skills, Then the internal board lists the posting with
 # its level and location.
-@pytest.mark.skip(reason="AC-11: S-6 not built yet")
 def test_ac11_recruiter_posts_job_board_lists_level_and_location(sign_in):
     from fastapi.testclient import TestClient
 

@@ -826,3 +826,26 @@ risk:      Two subagents were given the copy of AGENTS.md loaded at session star
            removed Milestone 1 line); noted in the adjudications. When S-7 is built, the S-1
            tests' setup changes (S-7 D4, approved). AC-12 needs the Docker database running.
            S-4 builds on S-6 and S-7, which must be built first.
+
+## Entry 40
+artifact:  S-6 build, task 1 (AC-11). New: src/jobsboard/postings.py (make_draft,
+           normalize_skills, InvalidPosting, PostingNotFound, OfficeNotFound),
+           src/jobsboard/db/postings.py (postings and posting_skills tables; create, board,
+           detail, close), migration 0004, tests/test_s6_rules.py (31 tests for S-6 §5 to §7).
+           Changed: src/jobsboard/api.py (POST /postings, GET /postings, GET /postings/{id},
+           POST /postings/{id}/close; injectable clock), migrations/env.py, and the AC-11 skip
+           marker removed from tests/test_s6_postings.py. Branch build/s6-postings.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "start building S-6"; "yes, go ahead and remove the AC-11 skip marker";
+           "yes" (commit and merge; remove the AC-12 skip marker in task 2).
+review:    Plan approved by Aditya before editing; skip marker removed at Aditya's explicit
+           instruction; merged at Aditya's request after CI (personal clone).
+checks:    test_ac11_recruiter_posts_job_board_lists_level_and_location passes. python -m
+           pytest -q → 101 passed, 9 skipped, 1 warning; test_s6_rules.py passed 3 runs in a row
+           (the first version failed on a second run because of postings left by earlier runs;
+           fixed). Migration 0004 up, down, up; Docker stack migrated to 0004. curl against the
+           app container: create (repeat skill dropped), board, applicant 403, close. ruff → clean.
+evidence:  docs/design/S-6.md; backlog AC-11; E-10, E-16
+risk:      The test database keeps postings from every run (tests isolate by unique ids and by
+           time). One demo posting ("Risk Analyst", closed) is in the development database.
+           AC-12 is still skipped (task 2).
