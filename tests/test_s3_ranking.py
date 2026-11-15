@@ -55,13 +55,13 @@ def test_ac7_qualified_ordered_by_fit_score():
 # When the recruiter opens the ranked list for P, Then B still appears in the list, flagged
 # "Does not meet minimum", and B's stage is still Applied.
 @pytest.mark.skip(reason="AC-8: S-3 not built in Milestone 1")
-def test_ac8_flagged_applicant_kept_and_stage_unchanged():
+def test_ac8_flagged_applicant_kept_and_stage_unchanged(sign_in):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.ranking import Candidate, rank_applicants
 
-    client = TestClient(app)
+    client = sign_in(TestClient(app))  # the pipeline view is recruiter-only (Phase 0 step 5)
     posting_id = f"posting-{uuid.uuid4().hex}"
     created = client.post(f"/postings/{posting_id}/applications", json={"applicant_id": "applicant-B"})
     app_id = created.json()["application_id"]

@@ -314,13 +314,13 @@ def test_a_claimed_job_is_reclaimable_after_its_lock_expires(application_id):
 # --- workflow page (S-18) -------------------------------------------------------------------
 
 
-def test_workflow_page_shows_each_attempt_and_the_error(application_id):
+def test_workflow_page_shows_each_attempt_and_the_error(application_id, sign_in):
     from jobsboard.api import app
 
     run_id = runner.start(make_workflow(ScriptedAgent("a"), ScriptedAgent("scan", "raise")), application_id)
     runner.run_inline(run_id)
 
-    client = TestClient(app)
+    client = sign_in(TestClient(app))  # the workflow page is recruiter-only
     body = client.get(f"/applications/{application_id}/workflow").json()
     run = body["runs"][-1]
     assert run["run_id"] == run_id

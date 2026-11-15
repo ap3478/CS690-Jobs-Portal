@@ -10,10 +10,11 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def client() -> TestClient:
+def client(sign_in) -> TestClient:
     from jobsboard.api import app  # imported here so a missing module fails each test, not collection
 
-    return TestClient(app)
+    # Moving a stage and the pipeline view are recruiter-only since Phase 0 step 5.
+    return sign_in(TestClient(app))
 
 
 @pytest.fixture

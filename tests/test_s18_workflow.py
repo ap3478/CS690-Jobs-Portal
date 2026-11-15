@@ -29,14 +29,14 @@ def _pdf_upload() -> dict:
 # the run as failed at "security scan" with 3 attempts and the error.
 @pytest.mark.skip(reason="AC-31: needs AG-1 Porter, AG-2 Sentinel "
                          "and the S-8 upload endpoint")
-def test_ac31_scan_unavailable_fails_after_three_attempts():
+def test_ac31_scan_unavailable_fails_after_three_attempts(sign_in):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.orchestrator.runner import run_inline
 
     ids = _given("a fake scanner that is unreachable; an application at Applied")
-    client = TestClient(app)
+    client = sign_in(TestClient(app))  # recruiter (Phase 0 step 5)
 
     resp = client.post(f"/applications/{ids['application_id']}/documents", files=_pdf_upload())
     assert resp.status_code == 202
@@ -56,7 +56,7 @@ def test_ac31_scan_unavailable_fails_after_three_attempts():
 # posting's ranked list.
 @pytest.mark.skip(reason="AC-32: needs AG-1 to AG-6 (Warden flagging special-category data), "
                          "S-17 offices and the S-3 ranked-list endpoint")
-def test_ac32_review_approved_continues_to_ranking():
+def test_ac32_review_approved_continues_to_ranking(sign_in):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
@@ -64,7 +64,7 @@ def test_ac32_review_approved_continues_to_ranking():
 
     ids = _given("a UK application whose resume mentions a health condition, so Warden "
                  "returns needs_review; its document workflow has run to the pause")
-    client = TestClient(app)
+    client = sign_in(TestClient(app))  # recruiter (Phase 0 step 5)
 
     run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
     assert run["status"] == "paused"
@@ -84,7 +84,7 @@ def test_ac32_review_approved_continues_to_ranking():
 # requests erasure, Then the run is cancelled and no later step writes any data for that
 # application.
 @pytest.mark.skip(reason="AC-33: needs AG-1 to AG-6, AG-9 Sweeper and the S-9 erasure endpoint")
-def test_ac33_erasure_cancels_running_workflow():
+def test_ac33_erasure_cancels_running_workflow(sign_in):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
@@ -92,7 +92,7 @@ def test_ac33_erasure_cancels_running_workflow():
 
     ids = _given("an application whose document workflow has finished extraction but not "
                  "compliance (the next job is queued)")
-    client = TestClient(app)
+    client = sign_in(TestClient(app), "applicant.us@example.com")  # the applicant asks (S-9)
 
     resp = client.post(f"/applications/{ids['application_id']}/erasure")
     assert resp.status_code == 202

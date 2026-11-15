@@ -1,4 +1,7 @@
-"""S-1 HTTP API (docs/design/S-1.md §4). Applications are stored in PostgreSQL."""
+"""HTTP API: S-1 pipeline (docs/design/S-1.md §4), sign-in, and the S-18 workflow page.
+
+Applications are stored in PostgreSQL. Moving a stage, the pipeline view and the workflow
+page are recruiter-only (Phase 0 step 5); creating an application stays open until S-7."""
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -9,6 +12,16 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StrictStr, field_validator
 
+from jobsboard.auth.web import (
+    Forbidden,
+    InvalidCredentials,
+    NotSignedIn,
+    Recruiter,
+    forbidden_response,
+    invalid_credentials_response,
+    not_signed_in_response,
+)
+from jobsboard.auth.web import router as auth_router
 from jobsboard.db.engine import transaction
 from jobsboard.db.stores import SqlApplicationStore, application_exists
 from jobsboard.orchestrator.views import runs_for_subject
@@ -22,6 +35,22 @@ from jobsboard.pipeline import (
 )
 
 app = FastAPI(title="Internal Jobs Board")
+app.include_router(auth_router)
+
+
+@app.exception_handler(NotSignedIn)
+def _not_signed_in(_: Request, __: NotSignedIn) -> JSONResponse:
+    return not_signed_in_response()
+
+
+@app.exception_handler(Forbidden)
+def _forbidden(_: Request, __: Forbidden) -> JSONResponse:
+    return forbidden_response()
+
+
+@app.exception_handler(InvalidCredentials)
+def _invalid_credentials(_: Request, __: InvalidCredentials) -> JSONResponse:
+    return invalid_credentials_response()
 
 
 def get_store() -> Iterator[ApplicationRepository]:
@@ -83,12 +112,14 @@ def create_application(posting_id: str, body: CreateApplicationBody, store: Stor
 
 
 @app.post("/applications/{application_id}/stage")
-def change_stage(application_id: str, body: MoveStageBody, store: Store) -> dict:
+def change_stage(
+    application_id: str, body: MoveStageBody, store: Store, _user: Recruiter
+) -> dict:
     return _to_json(move_stage(store, application_id, body.to_stage))
 
 
 @app.get("/postings/{posting_id}/pipeline")
-def pipeline(posting_id: str, store: Store) -> dict:
+def pipeline(posting_id: str, store: Store, _user: Recruiter) -> dict:
     stages: dict[str, list[str]] = {s.value: [] for s in Stage}
     for a in store.list_for_posting(posting_id):
         stages[a.stage.value].append(a.application_id)
@@ -96,10 +127,9 @@ def pipeline(posting_id: str, store: Store) -> dict:
 
 
 @app.get("/applications/{application_id}/workflow")
-def workflow(application_id: str) -> dict:
+def workflow(application_id: str, _user: Recruiter) -> dict:
     """S-18 workflow page data: every run for the application with each step attempt's
-    status, attempt number, error and timings (architecture.md §4.4). Recruiter-only once
-    login exists (Phase 0 step 5); like the S-1 endpoints it has no login check yet."""
+    status, attempt number, error and timings (architecture.md §4.4). Recruiter-only."""
     with transaction() as session:
         if not application_exists(session, application_id):
             raise ApplicationNotFound(application_id)
