@@ -2,3 +2,22 @@ fastapi==0.115.6
 httpx==0.28.1
 pytest==8.3.4
 uvicorn==0.34.0
+
+# Final phase (implementation_plan_v2.md §3.5)
+# Contracts and settings
+pydantic==2.14.2
+# Database and migrations (PostgreSQL is also the job queue)
+sqlalchemy==2.1.6
+alembic==1.20.1
+psycopg[binary]==3.3.6
+# Web UI, forms and file uploads, session cookies, passwords
+jinja2==3.1.6
+python-multipart==0.0.32
+itsdangerous==2.2.0
+argon2-cffi==25.1.0
+# Text extraction (AG-3) and the ClamAV client (AG-2)
+pypdf==6.21.4
+python-docx==1.2.0
+clamd==1.0.2
+# Lint (CI)
+ruff==0.17.3
