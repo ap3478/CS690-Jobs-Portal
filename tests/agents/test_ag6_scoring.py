@@ -9,8 +9,6 @@ from datetime import UTC, datetime
 
 import pytest
 
-pytestmark = pytest.mark.skip(reason="AG-6 Gauge not built yet (needs AG-5 Scout)")
-
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
