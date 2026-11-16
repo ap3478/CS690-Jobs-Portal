@@ -4,9 +4,8 @@ Written from AC-31 to AC-33 in backlog/backlog.md before the agents they exercis
 Each test is skipped with a reason naming what it waits for. The When and Then parts use
 interfaces already designed: the S-8 upload, the S-9 erasure request, the S-3 ranked list,
 the Conductor's approve(), and the workflow page GET /applications/{id}/workflow.
-The Given parts need test setup that is not designed yet (faked adapters arrive in
-Phase 0 step 4; postings, offices and accounts with S-6, S-7 and S-17); that setup is
-marked in `_given` below. Do not delete or weaken these tests; remove a skip only when
+The Given parts are written as `_given_*` helpers (AC-31 and AC-32 on 2026-11-16, AC-33 in
+the S-9 design step). Do not delete or weaken these tests; remove a skip only when
 everything it names is built.
 """
 from __future__ import annotations
@@ -14,10 +13,33 @@ from __future__ import annotations
 import pytest
 
 
-def _given(description: str) -> dict:
-    """Setup for a Given clause, not designed yet. Returns ids the test needs:
-    application_id, posting_id, run_id."""
-    raise NotImplementedError(description)
+def _given_mid_workflow(sign_in, new_application, tmp_path, monkeypatch) -> dict:
+    """AC-33 Given: an application whose document workflow has finished extraction but not
+    compliance (the next job is queued). The applicant (applicant.us) uploads (S-8 R5)."""
+    import io
+
+    from docx import Document
+    from fastapi.testclient import TestClient
+
+    from jobsboard.adapters.clamav import FakeScanner
+    from jobsboard.adapters.context import fake_context
+    from jobsboard.api import app
+    from jobsboard.orchestrator.runner import run_inline
+
+    monkeypatch.setenv("JOBSBOARD_STORAGE_DIR", str(tmp_path))
+    posting_id, application_id = new_application("applicant.us@example.com")
+    resume = Document()
+    resume.add_paragraph("Skills: Java, SQL")
+    buf = io.BytesIO()
+    resume.save(buf)
+    sign_in(TestClient(app), "applicant.us@example.com").post(
+        f"/applications/{application_id}/documents", files={"file": (
+            "resume.docx", buf.getvalue(),
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document")})
+    run = sign_in(TestClient(app)).get(f"/applications/{application_id}/workflow").json()["runs"][-1]
+    # intake, security_scan, extraction: three jobs, then compliance is queued.
+    assert run_inline(run["run_id"], ctx=fake_context(tmp_path, scanner=FakeScanner.clean()), max_jobs=3) == "running"
+    return {"application_id": application_id, "posting_id": posting_id, "run_id": run["run_id"]}
 
 
 def _pdf_upload() -> dict:
@@ -130,14 +152,13 @@ def test_ac32_review_approved_continues_to_ranking(sign_in, tmp_path, monkeypatc
 # requests erasure, Then the run is cancelled and no later step writes any data for that
 # application.
 @pytest.mark.skip(reason="AC-33: needs AG-1 to AG-6, AG-9 Sweeper and the S-9 erasure endpoint")
-def test_ac33_erasure_cancels_running_workflow(sign_in):
+def test_ac33_erasure_cancels_running_workflow(sign_in, new_application, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.orchestrator.runner import run_inline
 
-    ids = _given("an application whose document workflow has finished extraction but not "
-                 "compliance (the next job is queued)")
+    ids = _given_mid_workflow(sign_in, new_application, tmp_path, monkeypatch)
     client = sign_in(TestClient(app), "applicant.us@example.com")  # the applicant asks (S-9)
 
     resp = client.post(f"/applications/{ids['application_id']}/erasure")
