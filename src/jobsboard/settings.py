@@ -124,6 +124,9 @@ def clamd_settings() -> ClamdSettings:
 # Retention after a posting closes, per jurisdiction (A-15, answers Q-10; AG-4 R7, S-17 R4).
 RETENTION_DAYS = {"UK": 180, "EU": 180, "OTHER": 180}
 
+# S-12 D2: the longest fit explanation, in words (AG-7 R2, R3).
+EXPLANATION_MAX_WORDS = 60
+
 # Erasure (S-9 D1, D7, D8; AG-9).
 ERASURE_MAX_MINUTES = 5
 ERASURE_RETRY_MINUTES = 10

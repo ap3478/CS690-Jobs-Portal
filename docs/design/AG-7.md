@@ -1,7 +1,7 @@
 # Agent design doc AG-7: Narrator (explanation)
 
 **Story:** S-12 (below the cut line; it rests on A-7 only). **Owner:** Aditya (this clone; originally Ketan). **LLM:** optional, behind a template.
-**Status:** designed only; revised 2026-11-16 (S-12 D1 to D4 decided by Aditya). Gap-checked 2026-11-16: `AG-7-gap-check-reply.md`, `AG-7-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-16 (the 7th document step; contract tests pass; migration 0015); revised 2026-11-16 (S-12 D1 to D4 decided by Aditya). Gap-checked 2026-11-16: `AG-7-gap-check-reply.md`, `AG-7-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 A recruiter may want a short written reason for a fit to pass on to the hiring manager (A-7, no interview evidence). No LLM provider is approved (Q-13), so an LLM-only explanation would show nothing to anyone today.

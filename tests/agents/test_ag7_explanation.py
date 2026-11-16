@@ -6,8 +6,6 @@ from __future__ import annotations
 
 import pytest
 
-pytestmark = pytest.mark.skip(reason="AG-7 Narrator not built yet")
-
 
 def _t(mr, xr, mp, xp, max_words=60):
     from jobsboard.explanation import template

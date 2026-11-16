@@ -6,7 +6,6 @@ S-12 and Narrator (AG-7) are built, with Aditya's approval.
 """
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 MAX_WORDS = 60  # S-12 D2
@@ -15,7 +14,6 @@ MAX_WORDS = 60  # S-12 D2
 # AC-18: Given an application has a fit score with at least one matched and one missing required
 # skill, When the recruiter opens it, Then a written explanation of at most EXPLANATION_MAX_WORDS
 # words names at least one matched and one missing required skill.
-@pytest.mark.skip(reason="AC-18: S-12 and AG-7 Narrator not built yet")
 def test_ac18_explanation_names_matched_and_missing(sign_in, new_application):
     from datetime import UTC, datetime
     from fractions import Fraction
