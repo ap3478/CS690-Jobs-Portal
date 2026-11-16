@@ -1299,3 +1299,27 @@ evidence:  E-15 (INT-03:P08); S-5 (E-8 to E-10); S-3 D5 (A-18); backlog AC-17
 risk:      D2 keeps S-5's promise only for a manager's direct reports, as recorded in
            users.manager_id. Display names are new exposure to hiring managers (D4, decided).
            Q-5 (flag override) stays open.
+
+## Entry 59
+artifact:  S-11 built: compare shortlisted candidates. New src/jobsboard/comparison.py (Interview and
+           Offer, not being erased; own direct reports hidden with hidden_count; S-3 order with
+           unscored last; display names only; no writes; one log line). db/postings.py
+           (hiring_manager_id, hiring_manager_id_for, set_hiring_manager, recruiter-only
+           hiring_manager in detail). api.py: hiring_manager_email on create, PUT
+           /postings/{id}/hiring-manager, GET /postings/{id}/comparison, RecruiterOrManager.
+           Migration 0013. S-11.md (status; two build-time corrections), S-11-gap-adjudication.md
+           (#14 corrected), plan. Tests: skip removed on AC-17 (and its unused import); new
+           tests/test_s11_rules.py (14). Branch build/s11-compare.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
+           merge).
+review:    Aditya approved the plan and the skip removal. Merged at Aditya's request after CI
+           (personal clone).
+checks:    python -m pytest -q → 485 passed, 1 warning (three runs; nothing skipped). ruff check .
+           → clean. alembic 0013 up, down, up. Live in Docker: three applicants at Interview on a
+           posting assigned to manager.us; the manager saw two (hidden_count 1, their own report
+           hidden); the recruiter saw three; the manager got 403 on the ranked list.
+evidence:  S-11.md D1 to D4; E-15 (INT-03:P08); S-5; backlog AC-17
+risk:      Two corrections to my own design at build time: the create response does not include
+           hiring_manager (AC-12 compares it with the employee view; AC-12 unchanged), and the 422
+           body uses S-6's "reason", not "message". No existing test changed.
