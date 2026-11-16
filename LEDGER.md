@@ -1132,3 +1132,28 @@ risk:      Two errors in the first revision were caught before commit: AG-5 said
            in "C++" (S-4 R6 finds it; now recorded as a known false positive), and a Gauge test
            expected 0 where S-4 §7 gives 30. Contract tests were written against designed
            interfaces and may need setup fixes at build time (expected values stay).
+
+## Entry 52
+artifact:  AG-5 Scout built: the skill_extraction step (5th in the document workflow). New
+           src/jobsboard/agents/skill_extraction.py (SkillExtractionAgent; RulesExtractor via S-4
+           find_skills; LLMExtractor against ScriptedLLM only, two tries then rules, R3 parsing, R4
+           grounding; is_current under a row lock; R7 stored result), src/jobsboard/db/skills.py
+           (application_skills, skill_extractions), migration 0011. orchestrator/document_workflow.py
+           (step and input builder). Tests: skips removed on AC-27 and
+           tests/agents/test_ag5_skill_extraction.py; tests/test_s8_rules.py step list; unused
+           import removed from tests/test_s16_compliance.py. AG-5.md status and plan. Branch
+           build/ag5-scout.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; "yes" (commit and
+           merge).
+review:    Aditya approved the plan, the skip removals and the step-list value. Merged at Aditya's
+           request after CI (personal clone).
+checks:    python -m pytest -q → 409 passed, 17 skipped, 1 warning (three runs). ruff check . →
+           clean. alembic 0011 up, down, up. Live in Docker (worker): a US resume ran all five
+           steps to done; Java and Spring Boot stored with source rules; PostgreSQL and Kubernetes
+           not found.
+evidence:  AG-5.md; S-4.md R6; S-8.md D2; AG-4.md R8; A-5
+risk:      Expected value changed with approval: tests/test_s8_rules.py step list
+           (+ skill_extraction). No setup fixes were needed in the contract tests. The LLM path
+           runs only against the test double (Q-13 open); "C" is found in "C++" by the rules
+           (S-4 R6, accepted).

@@ -10,8 +10,6 @@ from __future__ import annotations
 import io
 import uuid
 
-import pytest
-
 RECRUITER = "recruiter.us@example.com"
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -137,7 +135,6 @@ def test_ac26_no_notice_not_submitted(sign_in):
 # AC-27: Given a UK applicant's application and no LLM provider marked `uk_eu_approved`, When skill
 # extraction runs, Then the LLM client is not called and the application's skills are recorded with
 # source "rules".
-@pytest.mark.skip(reason="AC-27: needs Scout (AG-5) as well as Warden (AG-4) and S-17")
 def test_ac27_uk_no_approved_llm_uses_rules(sign_in, tmp_path, monkeypatch):
     from sqlalchemy import text
 

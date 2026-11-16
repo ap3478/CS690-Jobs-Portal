@@ -9,8 +9,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-pytestmark = pytest.mark.skip(reason="AG-5 Scout not built yet")
-
 RESUME = "Skills: Java, Spring\nBoot, SQL\nC++ and JavaScript on the side"
 
 
