@@ -7,9 +7,10 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import jobsboard.auth.models  # noqa: F401  (the users table that applications point at)
-import jobsboard.db.postings  # noqa: F401  (the postings table that applications point at)
+from jobsboard.auth.models import OfficeRow, UserRow
+from jobsboard.compliance.jurisdiction import resolve
 from jobsboard.db.models import ApplicationRow
+from jobsboard.db.postings import PostingRow
 from jobsboard.pipeline import Application, ApplicationNotFound, Stage
 
 
@@ -34,20 +35,37 @@ class SqlApplicationStore:
         self._session = session
 
     def create(
-        self, posting_id: str, applicant_id: str, *, applied_at: datetime | None = None
+        self,
+        posting_id: str,
+        applicant_id: str,
+        *,
+        applied_at: datetime | None = None,
+        frozen: dict[str, object] | None = None,
     ) -> Application:
         """Insert an application at Applied. `posting_id` and `applicant_id` must exist; S-7's
-        checks (`jobsboard.applications.apply`) run before this."""
+        checks (`jobsboard.applications.apply`) run before this. `frozen` holds S-17's apply-time
+        columns; without it the jurisdiction is worked out from the two offices (S-17 R1)."""
+        values = dict(frozen or {})
+        values.setdefault("jurisdiction", self._jurisdiction(posting_id, applicant_id))
         row = ApplicationRow(
             application_id=uuid.uuid4().hex,
             posting_id=posting_id,
             applicant_id=applicant_id,
             stage=Stage.APPLIED.value,
             applied_at=applied_at or datetime.now(UTC),
+            **values,
         )
         self._session.add(row)
         self._session.flush()
         return _to_domain(row)
+
+    def _jurisdiction(self, posting_id: str, applicant_id: str) -> str:
+        posting = self._session.get(PostingRow, posting_id)
+        applicant = self._session.get(UserRow, applicant_id)
+        posting_office = self._session.get(OfficeRow, posting.office_id) if posting else None
+        applicant_office = self._session.get(OfficeRow, applicant.office_id) if applicant else None
+        return resolve(applicant_office.country if applicant_office else None,
+                       posting_office.country if posting_office else None).value
 
     def get(self, application_id: str) -> Application:
         # Locks the row until the transaction ends, so two concurrent moves of the same

@@ -18,11 +18,13 @@ from jobsboard.auth.models import Role
 from jobsboard.db.engine import transaction
 from jobsboard.settings import seed_password
 
-# (id, name, country, legal entity). transfer_basis waits on Q-11.
+# (id, name, country, legal entity, transfer basis to the US headquarters; A-16).
 OFFICES = [
-    ("us-nyc", "New York (HQ)", "US", "Example Group Inc."),
-    ("uk-lon", "London", "GB", "Example Group UK Limited"),
-    ("ie-dub", "Dublin", "IE", "Example Group Ireland Limited"),
+    ("us-nyc", "New York (HQ)", "US", "Example Group Inc.", None),
+    ("uk-lon", "London", "GB", "Example Group UK Limited",
+     "the UK International Data Transfer Agreement (an intra-group agreement)"),
+    ("ie-dub", "Dublin", "IE", "Example Group Ireland Limited",
+     "the EU Standard Contractual Clauses (an intra-group agreement)"),
 ]
 
 # (email, name, role, office, manager email). Managers come before the people they manage.

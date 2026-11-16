@@ -8,8 +8,6 @@ from __future__ import annotations
 
 import uuid
 
-import pytest
-
 RECRUITER = "recruiter.us@example.com"
 
 
@@ -36,7 +34,6 @@ def _apply(client, posting_id: str):
 # AC-28: Given a US-office employee applies to a posting owned by the London office, When the
 # application is created, Then the application's jurisdiction is UK, and the privacy notice shown
 # names the London office's legal entity.
-@pytest.mark.skip(reason="AC-28: S-17 not built yet")
 def test_ac28_us_employee_london_posting_is_uk(sign_in):
     from fastapi.testclient import TestClient
 
@@ -54,7 +51,6 @@ def test_ac28_us_employee_london_posting_is_uk(sign_in):
 
 # AC-29: Given a UK-office employee has an application with jurisdiction UK, When HR moves the
 # employee to the US office, Then the existing application's jurisdiction is still UK.
-@pytest.mark.skip(reason="AC-29: S-17 not built yet")
 def test_ac29_moving_office_keeps_jurisdiction(sign_in):
     from fastapi.testclient import TestClient
 
@@ -82,7 +78,6 @@ def test_ac29_moving_office_keeps_jurisdiction(sign_in):
 
 # AC-30: Given an employee whose office has no country set, When they apply to a US posting, Then
 # the application's jurisdiction is EU.
-@pytest.mark.skip(reason="AC-30: S-17 not built yet")
 def test_ac30_no_country_is_eu(sign_in):
     from fastapi.testclient import TestClient
 

@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -51,3 +52,9 @@ class ApplicationRow(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # S-17 R2: written once, by the request that creates the application, never changed.
+    jurisdiction: Mapped[str] = mapped_column(String(8), nullable=False)
+    compliance_profile_version: Mapped[str | None] = mapped_column(Text)
+    notice_version: Mapped[str | None] = mapped_column(Text)
+    notice_ack_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    lawful_basis: Mapped[str | None] = mapped_column(Text)

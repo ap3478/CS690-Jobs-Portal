@@ -16,6 +16,7 @@ EMPLOYEE = "applicant.uk@example.com"
 def test_ac13_employee_applies_with_own_account_and_sees_it_listed(sign_in):
     from fastapi.testclient import TestClient
 
+    from conftest import acknowledged
     from jobsboard.api import app
 
     recruiter = sign_in(TestClient(app), RECRUITER)
@@ -28,8 +29,10 @@ def test_ac13_employee_applies_with_own_account_and_sees_it_listed(sign_in):
     employee = sign_in(TestClient(app), EMPLOYEE)
     me = employee.get("/auth/me").json()
 
-    # One request with only the session: no candidate account, no form to retype.
-    applied = employee.post(f"/postings/{posting['posting_id']}/applications")
+    # One request with only the session and the privacy-notice acknowledgement (S-17): no candidate
+    # account, no form to retype.
+    applied = employee.post(f"/postings/{posting['posting_id']}/applications",
+                            json=acknowledged(employee, posting["posting_id"]))
     assert applied.status_code == 201
     assert applied.json()["applicant_id"] == me["user_id"]
     assert applied.json()["stage"] == "Applied"

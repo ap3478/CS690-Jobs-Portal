@@ -1050,3 +1050,31 @@ risk:      A-15 to A-17 are team decisions for a fictional company, not legal ad
            S-17 is built, tests that apply without a notice acknowledgement change their setup
            (S-17 D6; expected values unchanged). Known detection gaps: referees' names, free-form
            addresses, photos.
+
+## Entry 49
+artifact:  S-17 built: offices decide the jurisdiction, and applying needs the privacy notice
+           acknowledged. New src/jobsboard/compliance/ (jurisdiction.py: Jurisdiction, 30 EEA
+           codes, of_country, resolve; notice.py: PROFILE_VERSION, notice_for, version hash).
+           Migration 0009 (applications.jurisdiction NOT NULL with SQL back-fill,
+           compliance_profile_version, notice_version, notice_ack_at, lawful_basis). Changes to
+           models.py, stores.py (create works out the jurisdiction), applications.py (apply checks
+           the notice; NoticeNotAcknowledged), api.py (GET /postings/{id}/privacy-notice; 422
+           notice_not_acknowledged; jurisdiction in the apply response and application view),
+           settings.py (RETENTION_DAYS, PRIVACY_CONTACT_EMAIL), auth/admin.py and seed.py (transfer
+           basis, A-16). Tests: skips removed on AC-26, AC-28 to AC-30; new tests/test_s17_rules.py
+           (75 tests); conftest acknowledged() helper. S-17.md status and plan. Branch
+           build/s17-jurisdiction.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; approved updating two
+           expected values; "yes" (commit and merge).
+review:    Aditya approved the plan, the skip removals and both expected-value changes. Merged at
+           Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 333 passed, 9 skipped, 1 warning (three runs). ruff check . →
+           clean. alembic 0009 up, down, up on the dev database. Live in Docker: a US employee
+           applying to a London posting sees the Example Group UK Limited notice with the UK IDTA;
+           422 without acknowledgement; 201 with jurisdiction UK; the row holds all frozen values.
+evidence:  S-17.md; A-15, A-16; backlog AC-26, AC-28 to AC-30
+risk:      Existing tests' setup changed as S-17 D6 planned. Two expected values changed with
+           approval: tests/test_auth.py seeded transfer basis (A-16 answers Q-11) and
+           tests/test_s7_rules.py apply-response keys (+ jurisdiction). No LLM provider is
+           allowed yet (Q-13 open), so the notice names none.

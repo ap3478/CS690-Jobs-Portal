@@ -13,7 +13,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import asdict
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from urllib.parse import quote
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Request, Response, UploadFile
@@ -29,9 +29,10 @@ from jobsboard.adapters.mail import Mailer, build_mailer
 from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
 from jobsboard.applications import (
     AlreadyApplied,
+    NoticeNotAcknowledged,
     PostingNotOpen,
     applications_of,
-    applied_at_of,
+    current_notice,
 )
 from jobsboard.applications import apply as apply_to_posting
 from jobsboard.auth.models import Role
@@ -52,6 +53,7 @@ from jobsboard.db import documents as document_store
 from jobsboard.db import postings as posting_store
 from jobsboard.db.engine import transaction
 from jobsboard.db.models import ApplicationRow
+from jobsboard.db.postings import PostingRow
 from jobsboard.db.scores import score_view
 from jobsboard.db.stores import SqlApplicationStore, application_exists
 from jobsboard.documents import (
@@ -241,12 +243,12 @@ def close_posting(posting_id: str, _user: Recruiter, now: Clock) -> dict:
 Applicant = Annotated[SignedInUser, Depends(require_role(Role.APPLICANT))]
 
 
-async def ignored_json_body(request: Request) -> None:
-    """S-7 §4: the body may be absent or any JSON object, with or without a Content-Type; its
-    content is ignored. Anything else is FastAPI's usual 422."""
+async def apply_body(request: Request) -> dict[str, Any]:
+    """S-7 §4 / S-17 §4: the body may be absent or any JSON object, with or without a Content-Type;
+    only `notice_acknowledged` and `notice_version` are read. Anything else is FastAPI's 422."""
     raw = await request.body()
     if not raw.strip():
-        return
+        return {}
     try:
         value = json.loads(raw)
     except ValueError:
@@ -257,6 +259,24 @@ async def ignored_json_body(request: Request) -> None:
         raise RequestValidationError(
             [{"type": "dict_type", "loc": ("body",), "msg": "Input should be a JSON object", "input": value}]
         )
+    return value
+
+
+@app.exception_handler(NoticeNotAcknowledged)
+def _notice_not_acknowledged(_: Request, exc: NoticeNotAcknowledged) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": {
+        "error": "notice_not_acknowledged", "posting_id": exc.posting_id,
+        "notice": exc.notice.as_json(exc.posting_id)}})
+
+
+@app.get("/postings/{posting_id}/privacy-notice")
+def privacy_notice(posting_id: str, user: CurrentUser) -> dict:
+    """S-17 §4: the notice the caller would acknowledge to apply to this posting."""
+    with transaction() as session:
+        posting = session.get(PostingRow, posting_id)
+        if posting is None:
+            raise PostingNotFound(posting_id)
+        return current_notice(session, posting, user.id).as_json(posting_id)
 
 
 @app.exception_handler(AlreadyApplied)
@@ -278,12 +298,17 @@ def apply(
     posting_id: str,
     user: Applicant,
     now: Clock,
-    _body: Annotated[None, Depends(ignored_json_body)],  # after sign-in and role (R7)
+    body: Annotated[dict[str, Any], Depends(apply_body)],  # after sign-in and role (S-7 R7)
 ) -> dict:
     with transaction() as session:
-        application = apply_to_posting(session, posting_id, user.id, now=now)
-        return {**_to_json(application),
-                "applied_at": applied_at_of(session, application.application_id).astimezone(UTC).isoformat()}
+        application = apply_to_posting(
+            session, posting_id, user.id, now=now,
+            notice_acknowledged=body.get("notice_acknowledged") is True,
+            notice_version=body.get("notice_version") if isinstance(body.get("notice_version"), str) else None,
+        )
+        row = session.get(ApplicationRow, application.application_id)
+        return {**_to_json(application), "applied_at": row.applied_at.astimezone(UTC).isoformat(),
+                "jurisdiction": row.jurisdiction}
 
 
 @app.get("/me/applications")
@@ -312,6 +337,7 @@ def application_detail(application_id: str, _user: Recruiter) -> dict:
             "posting_id": row.posting_id,
             "applicant_id": row.applicant_id,
             "stage": row.stage,
+            "jurisdiction": row.jurisdiction,
             **score_view(session, application_id),
         }
 
