@@ -9,6 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from jobsboard import settings
+from jobsboard.auth.models import OfficeRow, UserRow
+from jobsboard.compliance.jurisdiction import resolve
+from jobsboard.compliance.notice import PROFILE_VERSION, Notice, llm_allowed_for, notice_for
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.postings import PostingRow
 from jobsboard.db.stores import SqlApplicationStore
@@ -28,6 +32,15 @@ class AlreadyApplied(ApplyError):
         self.posting_id = posting_id
         self.applicant_id = applicant_id
         self.application_id = application_id
+
+
+class NoticeNotAcknowledged(ApplyError):
+    """S-17 R3: no acknowledgement of the current privacy notice. Carries that notice."""
+
+    def __init__(self, posting_id: str, notice: Notice) -> None:
+        super().__init__(f"privacy notice not acknowledged for posting {posting_id}")
+        self.posting_id = posting_id
+        self.notice = notice
 
 
 class PostingNotOpen(ApplyError):
@@ -52,19 +65,45 @@ def _existing(session: Session, posting_id: str, applicant_id: str) -> str | Non
     ).scalar_one_or_none()
 
 
-def apply(session: Session, posting_id: str, applicant_id: str, *, now: Clock) -> Application:
-    """R1 to R4 and R6, checked in R7's order: posting exists, not already applied, open."""
+def current_notice(session: Session, posting: PostingRow, applicant_id: str) -> Notice:
+    """The privacy notice this applicant must acknowledge for this posting (S-17 §4)."""
+    posting_office = session.get(OfficeRow, posting.office_id)
+    applicant = session.get(UserRow, applicant_id)
+    applicant_office = session.get(OfficeRow, applicant.office_id)
+    jurisdiction = resolve(applicant_office.country, posting_office.country)
+    return notice_for(posting_office, applicant_office, llm_allowed=llm_allowed_for(jurisdiction),
+                      retention_days=settings.RETENTION_DAYS[jurisdiction.value],
+                      contact_email=settings.privacy_contact_email())
+
+
+def apply(
+    session: Session,
+    posting_id: str,
+    applicant_id: str,
+    *,
+    now: Clock,
+    notice_acknowledged: bool,
+    notice_version: str | None,
+) -> Application:
+    """S-7 R1 to R4 and R6, in S-7 R7 / S-17 §4 order: posting exists, current notice acknowledged,
+    not already applied, open. Freezes S-17's apply-time columns (S-17 R2)."""
     posting = session.get(PostingRow, posting_id)
     if posting is None:
         raise PostingNotFound(posting_id)
+    notice = current_notice(session, posting, applicant_id)
+    if notice_acknowledged is not True or notice_version != notice.notice_version:
+        raise NoticeNotAcknowledged(posting_id, notice)
     earlier = _existing(session, posting_id, applicant_id)
     if earlier is not None:
         raise AlreadyApplied(posting_id, applicant_id, earlier)
     if posting.status != "open":
         raise PostingNotOpen(posting_id)
+    t = now()
+    frozen = {"jurisdiction": notice.jurisdiction.value, "compliance_profile_version": PROFILE_VERSION,
+              "notice_version": notice.notice_version, "notice_ack_at": t, "lawful_basis": "legitimate_interests"}
     try:
         with session.begin_nested():  # a savepoint, so a lost race leaves the session usable
-            return SqlApplicationStore(session).create(posting_id, applicant_id, applied_at=now())
+            return SqlApplicationStore(session).create(posting_id, applicant_id, applied_at=t, frozen=frozen)
     except IntegrityError:
         # R6: another request for the same employee and posting committed first.
         winner = _existing(session, posting_id, applicant_id)

@@ -114,7 +114,6 @@ def test_ac25_us_identifiers_redacted_health_flagged_only(sign_in, tmp_path, mon
 # AC-26: Given an employee has not acknowledged the privacy notice, When they try to submit an
 # application, Then the application is not submitted and the applicant is shown the notice to
 # acknowledge.
-@pytest.mark.skip(reason="AC-26: S-17 not built yet")
 def test_ac26_no_notice_not_submitted(sign_in):
     from fastapi.testclient import TestClient
 

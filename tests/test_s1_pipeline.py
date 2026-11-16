@@ -31,12 +31,12 @@ def posting_id(client: TestClient) -> str:
 
 def _apply(client: TestClient, posting_id: str) -> str:
     # Since S-7 an applicant applies as themselves (S-7 D4); the recruiter `client` then moves stages.
-    from conftest import TEST_PASSWORD
+    from conftest import TEST_PASSWORD, acknowledged
 
     applicant = TestClient(client.app)
     login = applicant.post("/auth/login", json={"email": "applicant.us@example.com", "password": TEST_PASSWORD})
     assert login.status_code == 200
-    resp = applicant.post(f"/postings/{posting_id}/applications")
+    resp = applicant.post(f"/postings/{posting_id}/applications", json=acknowledged(applicant, posting_id))  # S-17
     assert resp.status_code == 201
     assert resp.json()["stage"] == "Applied"
     return resp.json()["application_id"]

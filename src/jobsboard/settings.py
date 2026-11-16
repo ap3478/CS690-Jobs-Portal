@@ -121,6 +121,15 @@ def clamd_settings() -> ClamdSettings:
     )
 
 
+# Retention after a posting closes, per jurisdiction (A-15, answers Q-10; AG-4 R7, S-17 R4).
+RETENTION_DAYS = {"UK": 180, "EU": 180, "OTHER": 180}
+
+
+def privacy_contact_email() -> str:
+    """The privacy contact named in the notice (S-17 D5)."""
+    return get_value("PRIVACY_CONTACT_EMAIL") or "privacy@example.com"
+
+
 @dataclass(frozen=True)
 class MailSettings:
     """Storage alert emails (S-8 R6, A-14). No ALERT_EMAIL_TO means no email is sent. Locally

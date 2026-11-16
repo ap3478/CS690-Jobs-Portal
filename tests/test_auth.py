@@ -169,8 +169,8 @@ def test_seed_creates_offices_and_users_and_a_second_run_changes_nothing():
 
     with transaction() as s:
         offices = {o.id: (o.country, o.legal_entity, o.transfer_basis) for o in s.execute(select(OfficeRow)).scalars()}
-        for office_id, _name, country, entity in OFFICES:
-            assert offices[office_id] == (country, entity, None)  # transfer basis waits on Q-11
+        for office_id, _name, country, entity, transfer_basis in OFFICES:
+            assert offices[office_id] == (country, entity, transfer_basis)  # A-16 answers Q-11
         for email, _name, role, office, _manager in USERS:
             user = get_user_by_email(s, email)
             assert (user.role, user.office_id) == (role.value, office)

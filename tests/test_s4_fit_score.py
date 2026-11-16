@@ -23,6 +23,7 @@ RESUME = "Backend developer. Seven years of Java services; ran our Kubernetes cl
 def test_ac9_application_shows_matched_missing_and_fit_score(sign_in):
     from fastapi.testclient import TestClient
 
+    from conftest import acknowledged
     from jobsboard import settings
     from jobsboard.api import app
     from jobsboard.db.engine import transaction
@@ -39,7 +40,9 @@ def test_ac9_application_shows_matched_missing_and_fit_score(sign_in):
         "required_skills": required, "preferred_skills": preferred,
     }).json()
     applicant = sign_in(TestClient(app), APPLICANT)
-    application_id = applicant.post(f"/postings/{posting['posting_id']}/applications").json()["application_id"]
+    ack = acknowledged(applicant, posting["posting_id"])  # S-17
+    application_id = applicant.post(f"/postings/{posting['posting_id']}/applications",
+                                    json=ack).json()["application_id"]
 
     found = find_skills(RESUME, required + preferred)
     assert found == frozenset({"Java", "Kubernetes"})

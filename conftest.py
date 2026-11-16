@@ -56,6 +56,12 @@ def _migrated_test_database() -> None:
             set_password(s, email, TEST_PASSWORD)
 
 
+def acknowledged(client, posting_id: str) -> dict:
+    """The apply body for `client`: read the current privacy notice and acknowledge it (S-17 §4)."""
+    notice = client.get(f"/postings/{posting_id}/privacy-notice").json()
+    return {"notice_acknowledged": True, "notice_version": notice["notice_version"]}
+
+
 @pytest.fixture
 def sign_in() -> Callable[..., object]:
     """`sign_in(client, email=RECRUITER)` signs a TestClient in and returns it."""

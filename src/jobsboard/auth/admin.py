@@ -46,15 +46,18 @@ def upsert_office(
     name: str,
     country: str | None,
     legal_entity: str,
+    transfer_basis: str | None = None,
 ) -> bool:
-    """Create or update an office. Returns True if it was created. `transfer_basis` is never
-    set here: it waits on Q-11."""
+    """Create or update an office. Returns True if it was created. `transfer_basis` is how data
+    reaches the US headquarters (A-16, shown in the privacy notice, S-17 R4)."""
     office = s.get(OfficeRow, office_id)
     if office is None:
-        s.add(OfficeRow(id=office_id, name=name, country=country, legal_entity=legal_entity))
+        s.add(OfficeRow(id=office_id, name=name, country=country, legal_entity=legal_entity,
+                        transfer_basis=transfer_basis))
         s.flush()
         return True
     office.name, office.country, office.legal_entity = name, country, legal_entity
+    office.transfer_basis = transfer_basis
     return False
 
 
