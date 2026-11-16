@@ -1,5 +1,5 @@
 """The document workflow (S-8 D5; architecture.md §4.2): one run per uploaded document, whose
-subject is the document id. Built so far: Porter, Sentinel, Scribe, Warden. Importing this module
+subject is the document id. Built so far: Porter, Sentinel, Scribe, Warden, Scout. Importing this module
 registers the workflow; the API and the worker import it."""
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from jobsboard.agents.compliance import ComplianceAgent, ComplianceInput
 from jobsboard.agents.extraction import ExtractionAgent
 from jobsboard.agents.intake import IntakeAgent, IntakeInput, StoredFile
 from jobsboard.agents.security_scan import ScanResult, SecurityScanAgent
+from jobsboard.agents.skill_extraction import SkillExtractionAgent, SkillInput
 from jobsboard.db.documents import document_exists
 from jobsboard.orchestrator.workflows import Step, StepOutputs, Workflow, WorkflowKind, register
 
@@ -28,6 +29,12 @@ def _compliance_input(subject_id: str, outputs: StepOutputs) -> ComplianceInput:
                            text=outputs["extraction"]["text"])
 
 
+def _skill_input(subject_id: str, outputs: StepOutputs) -> SkillInput:
+    compliance = outputs["compliance"]
+    return SkillInput(document_id=subject_id, application_id=compliance["application_id"],
+                      redacted_text=compliance["redacted_text"], llm_allowed=compliance["llm_allowed"])
+
+
 DOCUMENT_WORKFLOW = register(Workflow(
     name=WorkflowKind.DOCUMENT.value,
     steps=(
@@ -35,6 +42,7 @@ DOCUMENT_WORKFLOW = register(Workflow(
         Step("security_scan", SecurityScanAgent(), _scan_input),
         Step("extraction", ExtractionAgent(), _extraction_input),
         Step("compliance", ComplianceAgent(), _compliance_input),
+        Step("skill_extraction", SkillExtractionAgent(), _skill_input),
     ),
     subject_exists=document_exists,
 ))

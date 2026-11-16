@@ -1,7 +1,7 @@
 # Agent design doc AG-5: Scout (skill extraction)
 
 **Story:** S-4. **Owner:** Aditya (this clone; originally Ketan). **LLM:** optional, behind a rules extractor; off while no provider is approved (Q-13).
-**Status:** designed only; revised 2026-11-16 to match what is built (S-4, S-8, AG-4, the Conductor). Gap-checked 2026-11-16: `AG-5-gap-check-reply.md`, `AG-5-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-16; AC-27 and the contract tests pass; migration 0011. Revised 2026-11-16 to match what is built (S-4, S-8, AG-4, the Conductor). Gap-checked 2026-11-16: `AG-5-gap-check-reply.md`, `AG-5-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 Hiring managers lose evenings mapping resumes to requirements (E-11, E-13). S-4 needs the applicant's skills as a set, matched against the posting's skills, without inventing any.
