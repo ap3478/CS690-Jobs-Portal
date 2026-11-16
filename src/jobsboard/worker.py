@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 
 import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
 import jobsboard.orchestrator.erasure_workflow  # noqa: F401  (registers the erasure workflow)
+import jobsboard.orchestrator.notification_workflow  # noqa: F401  (registers the notification workflow)
 from jobsboard import settings
 from jobsboard.adapters.context import build_context
 from jobsboard.adapters.mail import Mailer, build_mailer

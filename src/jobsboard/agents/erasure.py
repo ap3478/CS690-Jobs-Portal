@@ -17,6 +17,7 @@ from jobsboard.db.erasure import ErasureAuditRow, ErasureRequestRow
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.scores import ScoreRow
 from jobsboard.db.skills import ApplicationSkillRow, SkillExtractionRow
+from jobsboard.notifications import NotificationEventRow, NotificationRow, emit
 from jobsboard.orchestrator.models import JobRow, WorkflowRunRow, WorkflowStepRow
 from jobsboard.orchestrator.runner import cancel_runs_for_subject
 
@@ -102,6 +103,8 @@ class ErasureAgent:
                     + _count(s, ApplicationSkillRow, ApplicationSkillRow.application_id == application_id)
                     + _count(s, SkillExtractionRow, SkillExtractionRow.application_id == application_id)
                     + _count(s, ScoreRow, ScoreRow.application_id == application_id)
+                    + _count(s, NotificationEventRow, NotificationEventRow.application_id == application_id)
+                    + _count(s, NotificationRow, NotificationRow.application_id == application_id)
                     + 1
                 )
                 if run_ids:
@@ -116,7 +119,10 @@ class ErasureAgent:
                 seconds_taken=(completed - request.requested_at).total_seconds(),
                 rows_deleted=rows, objects_deleted=objects)
             s.add(audit)
+            if request.requester_id is not None:  # S-5 D4 / AG-8 §4; none for retention
+                emit(s, "erasure_done", user_id=request.requester_id, data={"request_id": request.id})
             request.status, request.completed_at, request.application_id = "done", completed, None
+            request.requester_id = None
             s.flush()
             result = report(audit)
         log.info("erasure %s done: %d rows, %d objects", input.request_id, rows, objects)

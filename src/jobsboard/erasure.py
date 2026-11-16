@@ -98,6 +98,7 @@ def request_erasure(application_id: str, *, user_id: str | None, origin: str, no
                 t = now()
                 row = ErasureRequestRow(
                     id=uuid.uuid4().hex, origin=origin, subject_hash=key, requester_hash=who,
+                    requester_id=user_id,  # S-5 D4: kept while pending, for erasure_done
                     application_id=application_id, jurisdiction=app.jurisdiction,
                     legal_entity=s.get(OfficeRow, posting.office_id).legal_entity, status="pending",
                     requested_at=t, deadline_at=t + timedelta(minutes=settings.ERASURE_MAX_MINUTES))

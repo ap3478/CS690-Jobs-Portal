@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import uuid
 
-import pytest
 from fastapi.testclient import TestClient
 
 
@@ -29,7 +28,6 @@ def _run_notifications() -> None:
 
 # AC-10: Given an employee whose current manager is M has an account on the board, When the
 # employee submits an application, Then M's notifications list shows no entry about the application.
-@pytest.mark.skip(reason="AC-10: S-5 and AG-8 Herald not built yet")
 def test_ac10_manager_not_notified_on_apply(sign_in):
     from conftest import TEST_PASSWORD, acknowledged
     from jobsboard.api import app

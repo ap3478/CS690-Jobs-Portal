@@ -150,7 +150,9 @@ def test_a_file_not_yet_scanned_is_deleted(erasable):
 def test_an_application_with_no_documents_gets_one_record(erasable):
     given = erasable(upload=False)
     report = _sweep(given["request_id"], given["ctx"]).output
-    assert report.objects_deleted == 0 and report.rows_deleted == 1
+    # The application and, since S-5, its two notification events (applied, new_application);
+    # their notification runs have not run, so no notification rows exist yet (AG-9 R7 counts all).
+    assert report.objects_deleted == 0 and report.rows_deleted == 3
     assert len(_audit_rows(given["request_id"])) == 1
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, Float, Identity, Integer, String, Text
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Identity, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from jobsboard.db.models import Base
@@ -17,6 +17,8 @@ class ErasureRequestRow(Base):
     origin: Mapped[str] = mapped_column(String(12), nullable=False)
     subject_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     requester_hash: Mapped[str | None] = mapped_column(String(64))
+    # S-5 D4: the requester's user id, only while pending (Herald's erasure_done); cleared when done.
+    requester_id: Mapped[str | None] = mapped_column(String(32), ForeignKey("users.id", ondelete="SET NULL"))
     application_id: Mapped[str | None] = mapped_column(String(32), index=True)
     jurisdiction: Mapped[str] = mapped_column(String(8), nullable=False)
     legal_entity: Mapped[str] = mapped_column(Text, nullable=False)

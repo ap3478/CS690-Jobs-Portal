@@ -9,8 +9,6 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-pytestmark = pytest.mark.skip(reason="AG-8 Herald and S-5 not built yet")
-
 
 def _emit(kind: str, *, application_id=None, user_id=None, data=None) -> str:
     from jobsboard.db.engine import transaction
