@@ -1200,3 +1200,23 @@ checks:    python -m pytest -q → 439 passed, 3 skipped, 1 warning (three runs)
 evidence:  S-3.md; A-5, A-18; E-11 to E-14; backlog AC-6 to AC-8
 risk:      No Withdrawn stage exists yet (AC-16, Q-4), so only Rejected is left out. Q-5 (flag
            override) and Q-9 (synonyms) stay open; nothing depends on them. No pagination.
+
+## Entry 55
+artifact:  S-18 AC-31 and AC-32 enabled. tests/test_s18_workflow.py: Given setup written
+           (_given_scanner_unreachable, _given_held_for_review); AC-31 uploads as the applicant
+           (S-8 R5) and passes the fake context to run_inline through ctx; both functions request
+           the fixtures their setup needs; skips removed on AC-31 and AC-32. No assertion changed.
+           architecture.md §9 status and plan. No application code changed. Branch
+           build/s18-ac31-ac32.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan AC-31 and AC-32); "yes, go ahead and remove the skip markers";
+           "yes" (commit and merge).
+review:    Aditya approved the plan, including the test-action changes (applicant uploads; ctx
+           passed to run_inline) and the skip removals. Merged at Aditya's request after CI
+           (personal clone).
+checks:    python -m pytest -q → 441 passed, 1 skipped, 1 warning (three runs; the skip is AC-33).
+           ruff check . → clean. git diff shows no changed assert line.
+evidence:  architecture.md R2, R4; S-8.md R5; AG-2; AG-4; backlog AC-31, AC-32
+risk:      AC-31's When part changed (the applicant uploads, ctx passed) because the test predates
+           S-8 R5 and the fake adapters; its assertions are unchanged. AC-33 waits for AG-9 and
+           S-9.

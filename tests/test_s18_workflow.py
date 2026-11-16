@@ -24,24 +24,73 @@ def _pdf_upload() -> dict:
     return {"file": ("resume.pdf", b"%PDF-1.7\n% minimal test resume\n", "application/pdf")}
 
 
+def _given_scanner_unreachable(sign_in, new_application, tmp_path, monkeypatch) -> dict:
+    """AC-31 Given: a fake scanner that is unreachable; an application at Applied. The applicant
+    uploads (S-8 R5); the fake adapters reach the run through `ctx` (adapters.context)."""
+    from fastapi.testclient import TestClient
+
+    from jobsboard.adapters.clamav import FakeScanner
+    from jobsboard.adapters.context import fake_context
+    from jobsboard.api import app
+
+    monkeypatch.setenv("JOBSBOARD_STORAGE_DIR", str(tmp_path))
+    posting_id, application_id = new_application("applicant.us@example.com")
+    return {"application_id": application_id, "posting_id": posting_id,
+            "applicant": sign_in(TestClient(app), "applicant.us@example.com"),
+            "ctx": fake_context(tmp_path, scanner=FakeScanner.unreachable())}
+
+
+def _given_held_for_review(sign_in, tmp_path, monkeypatch) -> dict:
+    """AC-32 Given: a UK application whose resume mentions a health condition, so Warden returns
+    needs_review; its document workflow has run to the pause."""
+    import io
+
+    from docx import Document
+    from fastapi.testclient import TestClient
+
+    from conftest import acknowledged
+    from jobsboard.adapters.clamav import FakeScanner
+    from jobsboard.adapters.context import fake_context
+    from jobsboard.api import app
+    from jobsboard.orchestrator.runner import run_inline
+
+    monkeypatch.setenv("JOBSBOARD_STORAGE_DIR", str(tmp_path))
+    recruiter = sign_in(TestClient(app))
+    posting_id = recruiter.post("/postings", json={
+        "title": "Held for review", "description": "x", "level": "Mid", "location": "London",
+        "office_id": "uk-lon", "required_skills": ["Java"]}).json()["posting_id"]
+    applicant = sign_in(TestClient(app), "applicant.uk@example.com")
+    application_id = applicant.post(f"/postings/{posting_id}/applications",
+                                    json=acknowledged(applicant, posting_id)).json()["application_id"]
+    resume = Document()
+    for line in ("Skills: Java, SQL", "Health: I have type 1 diabetes."):
+        resume.add_paragraph(line)
+    buf = io.BytesIO()
+    resume.save(buf)
+    applicant.post(f"/applications/{application_id}/documents", files={"file": (
+        "resume.docx", buf.getvalue(),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")})
+    run = recruiter.get(f"/applications/{application_id}/workflow").json()["runs"][-1]
+    run_inline(run["run_id"], ctx=fake_context(tmp_path, scanner=FakeScanner.clean()))
+    return {"application_id": application_id, "posting_id": posting_id, "run_id": run["run_id"]}
+
+
 # AC-31: Given the virus scanner is unavailable, When an application's document workflow
 # reaches the security scan step, Then after 3 attempts the recruiter's workflow page shows
 # the run as failed at "security scan" with 3 attempts and the error.
-@pytest.mark.skip(reason="AC-31: needs AG-1 Porter, AG-2 Sentinel "
-                         "and the S-8 upload endpoint")
-def test_ac31_scan_unavailable_fails_after_three_attempts(sign_in):
+def test_ac31_scan_unavailable_fails_after_three_attempts(sign_in, new_application, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.orchestrator.runner import run_inline
 
-    ids = _given("a fake scanner that is unreachable; an application at Applied")
+    ids = _given_scanner_unreachable(sign_in, new_application, tmp_path, monkeypatch)
     client = sign_in(TestClient(app))  # recruiter (Phase 0 step 5)
 
-    resp = client.post(f"/applications/{ids['application_id']}/documents", files=_pdf_upload())
+    resp = ids["applicant"].post(f"/applications/{ids['application_id']}/documents", files=_pdf_upload())
     assert resp.status_code == 202
     page = client.get(f"/applications/{ids['application_id']}/workflow").json()
-    run_inline(page["runs"][-1]["run_id"])
+    run_inline(page["runs"][-1]["run_id"], ctx=ids["ctx"])
 
     run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
     assert run["status"] == "failed"
@@ -54,16 +103,13 @@ def test_ac31_scan_unavailable_fails_after_three_attempts(sign_in):
 # AC-32: Given an application is held for review at the compliance step, When the recruiter
 # approves it, Then the run continues through scoring, and the application appears in the
 # posting's ranked list.
-@pytest.mark.skip(reason="AC-32: needs AG-1 to AG-6 (Warden flagging special-category data), "
-                         "S-17 offices and the S-3 ranked-list endpoint")
-def test_ac32_review_approved_continues_to_ranking(sign_in):
+def test_ac32_review_approved_continues_to_ranking(sign_in, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     from jobsboard.api import app
     from jobsboard.orchestrator.runner import approve, run_inline
 
-    ids = _given("a UK application whose resume mentions a health condition, so Warden "
-                 "returns needs_review; its document workflow has run to the pause")
+    ids = _given_held_for_review(sign_in, tmp_path, monkeypatch)
     client = sign_in(TestClient(app))  # recruiter (Phase 0 step 5)
 
     run = client.get(f"/applications/{ids['application_id']}/workflow").json()["runs"][-1]
