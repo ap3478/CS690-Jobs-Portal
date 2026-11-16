@@ -85,7 +85,6 @@ def _upload_and_process(world, filename: str, content: bytes, content_type: str)
 # AC-21: Given an applicant uploads the EICAR test file renamed `resume.pdf`, When the upload has
 # been processed, Then the application shows "file refused: failed security scan", the recruiter
 # cannot download the file, and no text was extracted from it.
-@pytest.mark.skip(reason="AC-21: S-15 security scan not built yet")
 def test_ac21_eicar_refused(world):
     document, run = _upload_and_process(world, "resume.pdf", EICAR, "application/pdf")
 
@@ -98,7 +97,6 @@ def test_ac21_eicar_refused(world):
 # AC-22: Given an applicant uploads a DOCX that contains a macro (`word/vbaProject.bin`), When the
 # upload has been processed, Then the file is refused with the reason "active content", and the
 # recruiter cannot download it.
-@pytest.mark.skip(reason="AC-22: S-15 security scan not built yet")
 def test_ac22_macro_docx_refused(world):
     document, _ = _upload_and_process(world, "resume.docx", _with_macro(_docx("Java and SQL.")), DOCX_TYPE)
 
@@ -111,7 +109,6 @@ def test_ac22_macro_docx_refused(world):
 # AC-23: Given an applicant uploads a clean DOCX resume, When the upload has been processed, Then
 # the scan step is recorded as clean with the scanner's version, and the recruiter can download
 # the file with the same SHA-256 hash as the original.
-@pytest.mark.skip(reason="AC-23: S-15 security scan not built yet")
 def test_ac23_clean_docx_accepted_and_hash_kept(world):
     from jobsboard.adapters.clamav import FakeScanner
 

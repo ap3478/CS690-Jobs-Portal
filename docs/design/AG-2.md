@@ -1,7 +1,7 @@
 # Agent design doc AG-2: Sentinel (security scan)
 
 **Story:** S-15. **Owner:** Abraham. **LLM:** no.
-**Status:** designed only; new scope (`docs/proposal_followup.md`). Gap-checked 2026-11-15: `AG-2-gap-check-reply.md`, `AG-2-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-15 (R1 to R8; AC-21 to AC-23 pass); new scope (`docs/proposal_followup.md`). Gap-checked 2026-11-15: `AG-2-gap-check-reply.md`, `AG-2-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 Recruiters open applicants' files on company machines. A file with malware, macros or PDF scripts must be refused before any person or later stage reads it (A-10).

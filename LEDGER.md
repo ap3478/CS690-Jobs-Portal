@@ -974,3 +974,27 @@ risk:      Sentinel R3 to R5 (encrypted, corrupt, zip bomb, active content) are 
            alert emails (A-14) not built yet. One contract-test expectation of mine was corrected
            (a DOCX section break leaves one empty line, as AG-3 R4 says). The upload is buffered by
            FastAPI before the 10 MiB check.
+
+## Entry 46
+artifact:  S-15 build (AC-21 to AC-23): Sentinel completed. New: src/jobsboard/agents/file_checks.py
+           (R3 encrypted, R4 corrupt incl. DOCTYPE refusal, R5a zip bomb with a running
+           decompression cap, R5b DOCX active content per D3, R5c PDF active content via pypdf),
+           tests/agents/test_ag2_security_scan.py (35 contract tests, written before the checks).
+           Changed: agents/security_scan.py (checks run after R1 malware and R2 type; R2 now
+           refuses only "unknown" so OLE files reach R3); AC-21 to AC-23 skip markers removed
+           (approved); status lines in docs/design/S-8.md, AG-2.md and the plan.
+           Branch build/s15-scan-checks.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the AC-21 to AC-23 skip markers";
+           "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request after CI (personal clone).
+checks:    AC-21, AC-22, AC-23 pass; AC-14 still passes. python -m pytest -q → 244 passed,
+           6 skipped, 1 warning (two runs). Two of my test fixtures were corrected (zip-bomb ratio
+           file too small; EICAR entry compressed so the fake scanner could not see it). Live
+           through Docker with the real worker and ClamAV 1.5.3: macro DOCX and JavaScript PDF
+           refused as active content, password-protected PDF as encrypted, clean DOCX clean.
+           ruff → clean.
+evidence:  docs/design/AG-2.md R1 to R8, D3; backlog AC-21 to AC-23; A-10
+risk:      PDF decompression bombs rely on pypdf's own limits (AG-2 D4, known gap). The fake
+           scanner reads raw bytes only; real ClamAV unpacks archives. Storage alerts (A-14) are
+           the last S-8 piece still to build.
