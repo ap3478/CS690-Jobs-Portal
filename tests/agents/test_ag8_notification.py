@@ -141,3 +141,62 @@ def test_notifications_go_with_the_application(application):
         for table in ("notifications", "notification_events"):
             assert s.execute(text(f"SELECT count(*) FROM {table} WHERE application_id = :a"),
                              {"a": application_id}).scalar_one() == 0, table
+
+
+# --- stage_changed (S-2, S-13; AG-8 R1, R3), written in the S-2/S-13 design step ------------------
+
+STAGE_CHANGED_SKIP = pytest.mark.skip(reason="AG-8 stage_changed (S-2, S-13) not built yet")
+
+
+def _move(recruiter, application_id: str, *stages: str) -> None:
+    for stage in stages:
+        assert recruiter.post(f"/applications/{application_id}/stage", json={"to_stage": stage}).status_code == 200
+
+
+def _run_notifications() -> None:
+    from sqlalchemy import select
+
+    from jobsboard.db.engine import transaction
+    from jobsboard.orchestrator.models import WorkflowRunRow
+    from jobsboard.orchestrator.runner import run_inline
+
+    with transaction() as s:
+        run_ids = s.execute(select(WorkflowRunRow.id).where(
+            WorkflowRunRow.workflow == "notification", WorkflowRunRow.status == "running")).scalars().all()
+    for run_id in run_ids:
+        run_inline(run_id)
+
+
+@STAGE_CHANGED_SKIP
+def test_every_move_tells_the_applicant_the_new_label(application, sign_in):
+    from jobsboard.api import app
+
+    application_id, title = application()
+    _move(sign_in(TestClient(app)), application_id, "Screened", "Interview", "Offer")
+    _run_notifications()
+    texts = _texts(_user("applicant.uk@example.com"))
+    for label in ("Under review", "Interviewing", "Offer stage"):
+        assert f"Your application for {title} is now: {label}." in texts
+
+
+@STAGE_CHANGED_SKIP
+def test_a_rejection_names_the_stage_reached_and_the_contact(application, sign_in):
+    from jobsboard.api import app
+
+    application_id, title = application()
+    _move(sign_in(TestClient(app)), application_id, "Screened", "Interview", "Rejected")
+    _run_notifications()
+    expected = (f"Your application for {title} is now: Not progressing. You reached: Interviewing. "
+                f"For feedback, contact Riley Recruiter (recruiter.us@example.com).")
+    assert expected in _texts(_user("applicant.uk@example.com"))
+
+
+@STAGE_CHANGED_SKIP
+def test_a_stage_change_never_reaches_the_applicants_manager(application, sign_in):
+    from jobsboard.api import app
+
+    application_id, title = application(email="applicant.us@example.com")  # reports to manager.us
+    _move(sign_in(TestClient(app)), application_id, "Screened", "Rejected")
+    _run_notifications()
+    assert not any(title in t for t in _texts(_user("manager.us@example.com")))
+    assert not any("is now:" in t and title in t for t in _texts(_user("recruiter.us@example.com")))

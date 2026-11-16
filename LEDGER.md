@@ -1439,3 +1439,32 @@ checks:    python -m pytest -q → 523 passed, 1 warning (three runs; nothing sk
 evidence:  S-12.md D1 to D4; A-7 (assumption only); backlog AC-18
 risk:      S-12 rests on A-7 only. The LLM path runs only against the test double (Q-13).
            Applications scored before this build have no explanation until re-scored.
+
+## Entry 65
+artifact:  Q-1 and Q-2 answered; S-2, S-13 and Herald's stage_changed designed and gap-checked, with
+           tests. evidence_log.md: A-19 (applicant labels), A-20 (rejection visible at once with the
+           posting's recruiter as contact; every move notified); Q-1, Q-2 answered. backlog.md
+           APPLICANT_STAGE_LABELS row. New docs/design/S-2.md (status label in GET
+           /me/applications), S-13.md (last_stage_reached, feedback_contact,
+           applications.stage_before_rejection, migration 0016), AG-8.md (stage_changed event
+           emitted by SqlApplicationStore.save; exact texts). Gap-check replies (verbatim) and
+           adjudications: S-2, S-13, AG-8-stage-changed. Skipped tests:
+           tests/test_s2_applicant_status.py (AC-5), tests/test_s13_rejection_notice.py (AC-19),
+           three stage_changed tests in tests/agents/test_ag8_notification.py. Traceability AC-5,
+           AC-19; README map; plan. Branch design/s2-s13-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by three fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "set out the options for Q-1"; "yes, ask the questions"; answers: plain-language
+           labels; rejection visible at once; Q-2 resolved by the design; "yes, go ahead";
+           answers: the posting's recruiter as contact; name and work email; every move
+           notified; "yes" (commit and merge).
+review:    A-19, A-20, S-13 D1 to D3 decided by Aditya in the session; adjudications marked for
+           review by Aditya Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    80 questions (S-2 25, S-13 32, AG-8 stage_changed 23): 74 real gaps decided, 6 answered;
+           none needed a new decision. python -m pytest -q → 523 passed, 5 skipped, 1 warning.
+           ruff check . → clean.
+evidence:  E-1 to E-4; INT-04:P10, INT-05:P08; backlog AC-5, AC-19
+risk:      A first revision said Offer → Rejected was allowed; S-1 refuses any move out of Offer
+           (Q-3), and S-13 R5 now says so. The build will change one expected value
+           (tests/test_s7_rules.py:192, the keys of a /me/applications entry), for approval.
+           Q-3 stays open.
