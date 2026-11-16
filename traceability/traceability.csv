@@ -16,7 +16,7 @@ E-18;E-19,S-8,AC-14,tests/test_s8_upload.py::test_ac14_docx_upload_hash_matches
 E-20,S-9,AC-15,tests/test_s9_erasure.py::test_ac15_erasure_within_limit
 E-6,S-10,AC-16,Not yet written
 E-15,S-11,AC-17,tests/test_s11_compare.py::test_ac17_comparison_shows_all_interview_candidates
-A-7 (Assumption),S-12,AC-18,Not yet written
+A-7 (Assumption),S-12,AC-18,tests/test_s12_explanation.py::test_ac18_explanation_names_matched_and_missing
 E-3;E-4,S-13,AC-19,Not yet written
 E-19,S-14,AC-20,Not yet written
 A-10 (Assumption),S-15,AC-21,tests/test_s15_security_scan.py::test_ac21_eicar_refused
