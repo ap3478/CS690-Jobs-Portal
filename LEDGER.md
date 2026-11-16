@@ -1220,3 +1220,29 @@ evidence:  architecture.md R2, R4; S-8.md R5; AG-2; AG-4; backlog AC-31, AC-32
 risk:      AC-31's When part changed (the applicant uploads, ctx passed) because the test predates
            S-8 R5 and the fake adapters; its assertions are unchanged. AC-33 waits for AG-9 and
            S-9.
+
+## Entry 56
+artifact:  S-9 (right to erasure) and AG-9 (Sweeper) design revised to match what is built,
+           gap-checked and adjudicated, with their tests. docs/design/S-9.md (endpoints, check
+           order, hide and freeze, retention trigger, deadline handling, keyed hashes,
+           erasure_requests and erasure_audit, migration 0012), AG-9.md (deletion order and
+           scope, document runs deleted by subject, counts, idempotency, privacy). S-9/AG-9
+           -gap-check-reply.md (verbatim) and -gap-adjudication.md. Skipped tests:
+           tests/test_s9_erasure.py (AC-15, AC-34 for UK, EU, OTHER), tests/agents/
+           test_ag9_erasure.py (8); AC-33 Given setup written in tests/test_s18_workflow.py
+           (still skipped). Traceability AC-15, AC-34; README map and AG-9 row; plan. Branch
+           design/s9-ag9-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "yes" (plan the erasure design step); "yes, go ahead"; answers: any stage;
+           build the retention trigger now; email admin and keep retrying past the limit; hide
+           and freeze while pending; "yes" (commit and merge).
+review:    S-9 D5 to D8 decided by Aditya in the session; adjudications marked for review by
+           Aditya Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    67 questions (S-9 34, AG-9 33): 64 real gaps decided, 3 answered. Q-12 and Q-13 stay
+           open. python -m pytest -q → 441 passed, 15 skipped, 1 warning. ruff check . → clean.
+evidence:  E-20; S-9.md D1 (Art 17(1); G-3); AG-4 R7; A-15; backlog AC-15, AC-33, AC-34
+risk:      The build needs a new secret ERASURE_HASH_KEY in Aditya's own git-ignored .env (never
+           committed). Contract and acceptance tests were written against designed interfaces
+           and may need setup fixes at build time (expected values stay). No backups are erased
+           (named limit).

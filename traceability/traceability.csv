@@ -13,7 +13,7 @@ E-10;E-16,S-6,AC-11,tests/test_s6_postings.py::test_ac11_recruiter_posts_job_boa
 E-10;E-16,S-6,AC-12,tests/test_s6_postings.py::test_ac12_posting_survives_server_restart
 E-16;E-17,S-7,AC-13,tests/test_s7_apply.py::test_ac13_employee_applies_with_own_account_and_sees_it_listed
 E-18;E-19,S-8,AC-14,tests/test_s8_upload.py::test_ac14_docx_upload_hash_matches
-E-20,S-9,AC-15,Not yet written
+E-20,S-9,AC-15,tests/test_s9_erasure.py::test_ac15_erasure_within_limit
 E-6,S-10,AC-16,Not yet written
 E-15,S-11,AC-17,Not yet written
 A-7 (Assumption),S-12,AC-18,Not yet written
@@ -32,4 +32,4 @@ A-8 (Assumption),S-17,AC-30,tests/test_s17_offices.py::test_ac30_no_country_is_e
 Team design need,S-18,AC-31,tests/test_s18_workflow.py::test_ac31_scan_unavailable_fails_after_three_attempts
 Team design need,S-18,AC-32,tests/test_s18_workflow.py::test_ac32_review_approved_continues_to_ranking
 Team design need,S-18,AC-33,tests/test_s18_workflow.py::test_ac33_erasure_cancels_running_workflow
-E-20,S-9,AC-34,Not yet written
+E-20,S-9,AC-34,tests/test_s9_erasure.py::test_ac34_nothing_left_after_erasure
