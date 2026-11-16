@@ -998,3 +998,28 @@ evidence:  docs/design/AG-2.md R1 to R8, D3; backlog AC-21 to AC-23; A-10
 risk:      PDF decompression bombs rely on pypdf's own limits (AG-2 D4, known gap). The fake
            scanner reads raw bytes only; real ClamAV unpacks archives. Storage alerts (A-14) are
            the last S-8 piece still to build.
+
+## Entry 47
+artifact:  Storage alert emails (S-8 R6, A-14); S-8 complete. New: src/jobsboard/adapters/mail.py
+           (Mailer, SmtpMailer on smtplib, FakeMailer), src/jobsboard/storage_alerts.py (atomic
+           claim per alert kind; "full" at most hourly, 80% warning at most daily; numbers only),
+           migration 0008 (storage_alerts), tests/test_storage_alerts.py (10 tests). Changed:
+           api.py (alerts run after the response; the 507 carries the "full" alert as a
+           background task), settings.py (mail_settings), migrations env.py, compose.yaml (Mailpit
+           axllent/mailpit:v1.33.0 on 127.0.0.1:8025; ALERT_EMAIL_TO default alerts@example.com;
+           SMTP settings; JOBSBOARD_STORAGE_MAX_BYTES pass-through), .env.example, README.md,
+           docs/design/S-8.md (built), plan. Branch build/s8-storage-alerts.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "do you need the email address for alerts?" (answer: no; Mailpit locally, real
+           values only in Aditya's own .env); "yes" (plan); "yes, go ahead"; "yes" (commit and merge).
+review:    Plan approved by Aditya before editing; merged at Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 254 passed, 6 skipped, 1 warning (two runs). Migration 0008 up,
+           down, up. Live through Docker with Mailpit and a temporary ~121 KB cap: upload 202 (85%),
+           507, 507 again; Mailpit received exactly two emails (the 85% warning and "storage is
+           full"). Cap restored to 2 GiB. ruff → clean. A test showed the first "full" email read
+           "0% full" (the refused file is not counted); the wording now says the upload did not
+           fit and shows free space.
+evidence:  A-14; docs/design/S-8.md R6, D4
+risk:      Real delivery needs SMTP settings in .env (not configured). A failed send keeps its
+           time slot, so the next attempt waits for the window. The development database keeps the
+           alert times from the live check (they expire within a day).

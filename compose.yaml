@@ -3,12 +3,22 @@
 #   5433 database (local pytest, alembic and uvicorn use it via .env)
 #   3310 ClamAV   (the live ClamAV test uses it)
 #   8000 API
+#   8025 Mailpit  (storage alert emails land here; nothing is delivered to a real inbox)
 name: jobsboard
 
 x-app-env: &app-env
   JOBSBOARD_DATABASE_URL: postgresql+psycopg://jobsboard:${COMPOSE_DB_PASSWORD:?set COMPOSE_DB_PASSWORD in .env}@db:5432/jobsboard
   CLAMD_HOST: clamd
   CLAMD_PORT: "3310"
+  # Storage alerts (S-8 R6, A-14): sent to Mailpit unless .env points SMTP at a real server.
+  ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-alerts@example.com}
+  SMTP_HOST: ${SMTP_HOST:-mailpit}
+  SMTP_PORT: ${SMTP_PORT:-1025}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-jobsboard@example.com}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+  JOBSBOARD_STORAGE_MAX_BYTES: ${JOBSBOARD_STORAGE_MAX_BYTES:-2147483648}
 
 services:
   db:
@@ -42,6 +52,12 @@ services:
       timeout: 10s
       retries: 60
       start_period: 120s
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    ports:
+      - "127.0.0.1:8025:8025"
     restart: unless-stopped
 
   migrate:

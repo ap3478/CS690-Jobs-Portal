@@ -122,6 +122,34 @@ def clamd_settings() -> ClamdSettings:
 
 
 @dataclass(frozen=True)
+class MailSettings:
+    """Storage alert emails (S-8 R6, A-14). No ALERT_EMAIL_TO means no email is sent. Locally
+    Docker Compose points SMTP at Mailpit; for real delivery set a real server in .env."""
+
+    alert_to: str | None
+    host: str
+    port: int
+    user: str | None
+    password: str | None
+    sender: str
+    starttls: bool
+    warn_percent: int
+
+
+def mail_settings() -> MailSettings:
+    return MailSettings(
+        alert_to=get_value("ALERT_EMAIL_TO"),
+        host=get_value("SMTP_HOST") or "localhost",
+        port=int(get_value("SMTP_PORT") or 1025),
+        user=get_value("SMTP_USER"),
+        password=get_value("SMTP_PASSWORD"),
+        sender=get_value("SMTP_FROM") or "jobsboard@example.com",
+        starttls=(get_value("SMTP_STARTTLS") or "false").strip().lower() in {"1", "true", "yes"},
+        warn_percent=int(get_value("STORAGE_WARN_PERCENT") or 80),
+    )
+
+
+@dataclass(frozen=True)
 class Settings:
     database_url: str
 

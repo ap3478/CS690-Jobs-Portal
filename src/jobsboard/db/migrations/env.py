@@ -12,6 +12,7 @@ import jobsboard.db.documents  # noqa: F401  (registers the S-8 documents table)
 import jobsboard.db.postings  # noqa: F401  (registers the S-6 posting tables)
 import jobsboard.db.scores  # noqa: F401  (registers the S-4 scores table)
 import jobsboard.orchestrator.models  # noqa: F401  (registers the Conductor tables)
+import jobsboard.storage_alerts  # noqa: F401  (registers the storage_alerts table)
 from jobsboard.db.models import Base
 from jobsboard.settings import get_settings
 

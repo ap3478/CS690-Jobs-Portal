@@ -181,6 +181,7 @@ docker compose down -v             # stop and delete all data (database, files, 
 | --- | --- | --- |
 | `db` | PostgreSQL 18.4, data in volume `pgdata` | `127.0.0.1:5433` |
 | `clamd` | ClamAV 1.5.3 (`clamav/clamav-debian`, runs on arm64 and amd64), signatures in volume `clamav-db` | `127.0.0.1:3310` |
+| `mailpit` | Mailpit 1.33.0, catches the storage alert emails | `http://127.0.0.1:8025` |
 | `migrate` | `alembic upgrade head`, then exits | — |
 | `app` | the API (`uvicorn`) | `http://127.0.0.1:8000/docs` |
 | `worker` | the Conductor's worker (`python -m jobsboard.worker`) | — |
@@ -190,6 +191,12 @@ The app and worker share the volume `storage` for uploaded files. The first `cla
 ## File storage and virus scanning
 
 Uploaded files are stored on local disk only (in Docker: the `storage` volume; outside Docker: `var/storage/` by default, `JOBSBOARD_STORAGE_DIR`), capped at 2 GiB in total (`JOBSBOARD_STORAGE_MAX_BYTES`) and at 10 MB per file (`MAX_UPLOAD_MB`, A-12). There is no cloud storage. The security scan talks to a ClamAV daemon at `CLAMD_HOST`:`CLAMD_PORT` (default `127.0.0.1:3310`, the `clamd` container). Tests use a fake scanner; the one live ClamAV test runs only when `clamd` is up and is skipped otherwise. See `.env.example` for all settings.
+
+## Storage alert emails
+
+When an upload is refused because file storage is full, `ALERT_EMAIL_TO` gets a "storage is full" email (at most once an hour); after an upload leaves storage at 80% or more of its 2 GiB cap (`STORAGE_WARN_PERCENT`), it gets a warning (at most once a day). The emails hold only numbers, never names, filenames or resume text, and they never change or delay the upload's answer (A-14, `docs/design/S-8.md` R6).
+
+In Docker the app sends them to **Mailpit**, a mail catcher: open `http://127.0.0.1:8025` to read them; nothing reaches a real inbox. `ALERT_EMAIL_TO` defaults to `alerts@example.com` there. For real delivery, set `ALERT_EMAIL_TO` and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` in your own `.env` (see `.env.example`); never commit them. Outside Docker no email is sent unless `ALERT_EMAIL_TO` is set.
 
 ## Run all the tests (one command)
 
