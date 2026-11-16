@@ -945,3 +945,32 @@ risk:      Design change made during adjudication, for Aditya's review: type, en
            EICAR file is scanned. The download rule is interim until Q-12. Email alerts add SMTP
            settings and a Mailpit container (built later). PDF decompression bombs rely on
            pypdf's limits (known gap).
+
+## Entry 45
+artifact:  S-8 build, task 1 (AC-14): resume upload. New: src/jobsboard/documents.py (filename
+           cleaning, status, refusal messages, errors), src/jobsboard/db/documents.py and
+           migration 0007 (documents table; per-agent column writes), agents/intake.py (Porter,
+           AG-1 in full), agents/security_scan.py (Sentinel R1 malware first, R2 type, R6 to R8),
+           agents/extraction.py (Scribe, AG-3 in full), orchestrator/document_workflow.py (intake,
+           security_scan, extraction; subject = document). Changed: api.py (upload, list,
+           download; workflow page includes document runs), orchestrator/views.py, worker.py
+           (registers the workflow), adapters/clamav.py (FakeScanner.eicar_aware), migrations
+           env.py, conftest.py (agent fixtures). Tests: AC-14 skip removed (approved);
+           tests/agents/test_ag1_intake.py and test_ag3_extraction.py (27 contract tests, written
+           before the agent code); tests/test_s8_rules.py (27). docs: S-8 status, plan.
+           Branch build/s8-ac14.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
+prompts:   Aditya: "yes" (plan AC-14 task); "yes, go ahead and remove the AC-14 skip marker";
+           "yes, commit and merge it with the ledger entry".
+review:    Plan approved by Aditya before editing; merged at Aditya's request after CI (personal clone).
+checks:    test_ac14_docx_upload_hash_matches passes. python -m pytest -q → 206 passed, 9 skipped,
+           1 warning (two runs). Migration 0007 up, down, up; Docker at 0007. Live through Docker
+           with the real worker and ClamAV 1.5.3: a DOCX came back clean, current, download hash
+           equal; the EICAR file was refused "file refused: failed security scan" and never
+           extracted. ruff → clean.
+evidence:  docs/design/S-8.md, AG-1.md, AG-2.md, AG-3.md; backlog AC-14; E-18; A-10, A-12
+risk:      Sentinel R3 to R5 (encrypted, corrupt, zip bomb, active content) are not built yet, so a
+           macro DOCX would pass today; AC-21 to AC-23 stay skipped until the next task. Storage
+           alert emails (A-14) not built yet. One contract-test expectation of mine was corrected
+           (a DOCX section break leaves one empty line, as AG-3 R4 says). The upload is buffered by
+           FastAPI before the 10 MiB check.

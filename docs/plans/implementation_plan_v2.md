@@ -301,7 +301,7 @@ The course deadlines aren't in the repo, so these are relative weeks from 2026-1
 
 ### Phase 1: Core flow (weeks 1–2), target Milestone 2
 
-7. S-6 postings, S-7 apply with consent; AC-11 to AC-13. *(Aditya)* **S-6 built 2026-11-15:** AC-11 and AC-12 (real restart test) pass. **S-4 scoring built 2026-11-15:** AC-9 passes (Gauge, AG-6, still to come). **S-7 built 2026-11-15:** AC-13 passes; consent (S-16) and jurisdiction (S-17) are added to the same apply request later.
+7. S-6 postings, S-7 apply with consent; AC-11 to AC-13. *(Aditya)* **S-6 built 2026-11-15:** AC-11 and AC-12 (real restart test) pass. **S-8 AC-14 built 2026-11-15** (upload, Porter, Sentinel's malware and type checks, Scribe). **S-4 scoring built 2026-11-15:** AC-9 passes (Gauge, AG-6, still to come). **S-7 built 2026-11-15:** AC-13 passes; consent (S-16) and jurisdiction (S-17) are added to the same apply request later.
 8. Agents 1 Intake, 2 Security scan, 3 Extraction; AC-14; EICAR test file refused. *(Abraham)*
 9. Agent 4 Compliance: jurisdiction resolver, UK/EU/OTHER profiles, rule-based redaction and flags. *(Aditya)*
 10. Agent 5 Skill extraction (rules first, then LLM) and agent 6 Scoring; AC-9; S-3 ranking and AC-6 to AC-8 un-skipped; posting-change workflow. *(Ketan)*

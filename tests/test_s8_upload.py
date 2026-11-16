@@ -13,8 +13,6 @@ from __future__ import annotations
 import hashlib
 import io
 
-import pytest
-
 APPLICANT = "applicant.us@example.com"
 
 
@@ -39,7 +37,6 @@ def _run_document_workflows(recruiter, application_id: str, ctx) -> None:
 # AC-14: Given an applicant has a DOCX resume, When they upload it with their application, Then
 # the recruiter's view of the application lists the file by name, and its download has the same
 # SHA-256 hash as the original.
-@pytest.mark.skip(reason="AC-14: S-8 not built yet")
 def test_ac14_docx_upload_hash_matches(sign_in, new_application, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
