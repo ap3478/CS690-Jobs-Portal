@@ -10,7 +10,6 @@ import uuid
 from datetime import UTC, datetime
 from fractions import Fraction
 
-import pytest
 from fastapi.testclient import TestClient
 
 MANAGER = "manager.us@example.com"
@@ -43,7 +42,6 @@ def _interview_application(recruiter, posting_id: str, email: str, found: list[s
 # AC-17: Given three applications for P are at Interview, When the hiring manager opens the
 # comparison view for P, Then one view shows all three, each with fit score and matched and
 # missing required skills.
-@pytest.mark.skip(reason="AC-17: S-11 not built yet")
 def test_ac17_comparison_shows_all_interview_candidates(sign_in):
     from jobsboard.api import app
 

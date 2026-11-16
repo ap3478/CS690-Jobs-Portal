@@ -17,7 +17,7 @@ Each question from `S-11-gap-check-reply.md` is marked **Real gap** (then decide
 | 11 | Real gap | §4: 404 `posting_not_found`. |
 | 12 | Real gap | §4: 403 (role checked first). |
 | 13 | Real gap | §4: `null` accepted; an unusable email rejects the whole create. |
-| 14 | Real gap | §4: yes, for recruiters. |
+| 14 | Real gap | §4: no (corrected at build time: AC-12 compares the create response with the employee view); recruiters see it on `GET /postings/{id}` and the `PUT` response. |
 | 15 | Real gap | §4: never in the board list. |
 | 16 | Real gap | §4: the key is left out. |
 | 17 | Real gap | §4: 422. |

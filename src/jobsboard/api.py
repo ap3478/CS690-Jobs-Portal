@@ -50,6 +50,7 @@ from jobsboard.auth.web import (
     require_role,
 )
 from jobsboard.auth.web import router as auth_router
+from jobsboard.comparison import comparison
 from jobsboard.db import documents as document_store
 from jobsboard.db import postings as posting_store
 from jobsboard.db.engine import transaction
@@ -110,6 +111,8 @@ def get_store() -> Iterator[ApplicationRepository]:
 
 
 Store = Annotated[ApplicationRepository, Depends(get_store)]
+# S-11: the comparison view is for recruiters and the posting's assigned hiring manager.
+RecruiterOrManager = Annotated[SignedInUser, Depends(require_role(Role.RECRUITER, Role.HIRING_MANAGER))]
 
 
 class MoveStageBody(BaseModel):
@@ -216,6 +219,13 @@ class PostingBody(BaseModel):
     office_id: StrictStr
     required_skills: list[StrictStr] = []
     preferred_skills: list[StrictStr] = []
+    hiring_manager_email: StrictStr | None = None  # S-11 §4
+
+
+class HiringManagerBody(BaseModel):
+    """S-11 §4: the key is required; null clears the assignment."""
+
+    hiring_manager_email: StrictStr | None
 
 
 @app.exception_handler(InvalidPosting)
@@ -247,7 +257,8 @@ def create_posting(body: PostingBody, user: Recruiter, now: Clock) -> dict:
         body.required_skills, body.preferred_skills,
     )
     with transaction() as session:
-        return posting_store.create_posting(session, draft, user.id, now=now)
+        manager_id = posting_store.hiring_manager_id_for(session, body.hiring_manager_email)  # S-11: 422
+        return posting_store.create_posting(session, draft, user.id, now=now, hiring_manager_id=manager_id)
 
 
 @app.get("/postings")
@@ -257,9 +268,26 @@ def board(_user: CurrentUser) -> dict:
 
 
 @app.get("/postings/{posting_id}")
-def posting_detail(posting_id: str, _user: CurrentUser) -> dict:
+def posting_detail(posting_id: str, user: CurrentUser) -> dict:
+    with transaction() as session:  # S-11 §4: the hiring manager is shown to recruiters only
+        return posting_store.get_posting(session, posting_id, with_manager=user.role is Role.RECRUITER)
+
+
+@app.put("/postings/{posting_id}/hiring-manager")
+def assign_hiring_manager(posting_id: str, body: HiringManagerBody, _user: Recruiter) -> dict:
+    """S-11 §4: set, change or clear; 401, 403, 404, then 422 for an unusable email."""
     with transaction() as session:
-        return posting_store.get_posting(session, posting_id)
+        if session.get(PostingRow, posting_id) is None:
+            raise PostingNotFound(posting_id)
+        manager_id = posting_store.hiring_manager_id_for(session, body.hiring_manager_email)
+        return posting_store.set_hiring_manager(session, posting_id, manager_id)
+
+
+@app.get("/postings/{posting_id}/comparison")
+def posting_comparison(posting_id: str, user: RecruiterOrManager) -> dict:
+    """S-11 §4: shortlisted candidates side by side; the assigned manager or a recruiter."""
+    with transaction() as session:
+        return comparison(session, posting_id, viewer_id=user.id, viewer_role=user.role)
 
 
 @app.post("/postings/{posting_id}/close")

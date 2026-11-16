@@ -19,9 +19,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from jobsboard.auth.models import OfficeRow
+from jobsboard.auth.models import OfficeRow, Role, UserRow
+from jobsboard.auth.service import normalize_email
 from jobsboard.db.models import Base
-from jobsboard.postings import OfficeNotFound, PostingDraft, PostingNotFound, skill_key
+from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingDraft, PostingNotFound, skill_key
 
 Clock = Callable[[], datetime]
 
@@ -38,6 +39,8 @@ class PostingRow(Base):
     office_id: Mapped[str] = mapped_column(ForeignKey("offices.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(8), nullable=False)
     created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    # S-11 D1: the one hiring manager who may open this posting's comparison.
+    hiring_manager_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -62,7 +65,7 @@ def _iso(t: datetime | None) -> str | None:
     return t.astimezone(UTC).isoformat() if t is not None else None
 
 
-def _view(s: Session, row: PostingRow) -> dict[str, Any]:
+def _view(s: Session, row: PostingRow, *, with_manager: bool = False) -> dict[str, Any]:
     office = s.get(OfficeRow, row.office_id)
     skills = s.execute(
         select(PostingSkillRow)
@@ -82,10 +85,39 @@ def _view(s: Session, row: PostingRow) -> dict[str, Any]:
         "status": row.status,
         "created_at": _iso(row.created_at),
         "closed_at": _iso(row.closed_at),
-    }
+    } | ({"hiring_manager": _manager(s, row.hiring_manager_id)} if with_manager else {})
 
 
-def create_posting(s: Session, draft: PostingDraft, created_by: str, *, now: Clock) -> dict[str, Any]:
+def _manager(s: Session, user_id: str | None) -> dict[str, str] | None:
+    """S-11 §4: shown to recruiters only, even if the account's role later changed."""
+    user = s.get(UserRow, user_id) if user_id else None
+    return None if user is None else {"user_id": user.id, "display_name": user.display_name}
+
+
+def hiring_manager_id_for(s: Session, email: str | None) -> str | None:
+    """S-11 §4: the id of the hiring-manager account with this email; None for None. An unknown
+    email and a non-manager account give the same error."""
+    if email is None:
+        return None
+    user = s.execute(select(UserRow).where(UserRow.email == normalize_email(email))).scalar_one_or_none()
+    if user is None or user.role != Role.HIRING_MANAGER.value:
+        raise InvalidPosting("hiring_manager_email", "not a hiring manager")
+    return user.id
+
+
+def set_hiring_manager(s: Session, posting_id: str, user_id: str | None) -> dict[str, Any]:
+    """S-11 §4: set, change or clear the posting's hiring manager (open or closed)."""
+    row = s.get(PostingRow, posting_id)
+    if row is None:
+        raise PostingNotFound(posting_id)
+    row.hiring_manager_id = user_id
+    s.flush()
+    return _view(s, row, with_manager=True)
+
+
+def create_posting(
+    s: Session, draft: PostingDraft, created_by: str, *, now: Clock, hiring_manager_id: str | None = None
+) -> dict[str, Any]:
     """Write the posting and its skills in the caller's transaction (R6)."""
     if s.get(OfficeRow, draft.office_id) is None:
         raise OfficeNotFound(draft.office_id)
@@ -99,6 +131,7 @@ def create_posting(s: Session, draft: PostingDraft, created_by: str, *, now: Clo
         status="open",
         created_by=created_by,
         created_at=now(),
+        hiring_manager_id=hiring_manager_id,
     )
     s.add(row)
     s.flush()
@@ -107,14 +140,14 @@ def create_posting(s: Session, draft: PostingDraft, created_by: str, *, now: Clo
             s.add(PostingSkillRow(posting_id=row.id, kind=kind, position=position,
                                   skill=skill, normalized=skill_key(skill)))
     s.flush()
-    return _view(s, row)
+    return _view(s, row)  # S-11 §4: not in the create response (AC-12 compares it with the employee view)
 
 
-def get_posting(s: Session, posting_id: str) -> dict[str, Any]:
+def get_posting(s: Session, posting_id: str, *, with_manager: bool = False) -> dict[str, Any]:
     row = s.get(PostingRow, posting_id)
     if row is None:
         raise PostingNotFound(posting_id)
-    return _view(s, row)
+    return _view(s, row, with_manager=with_manager)
 
 
 def list_open(s: Session) -> list[dict[str, Any]]:
