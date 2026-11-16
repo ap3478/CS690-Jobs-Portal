@@ -1,9 +1,6 @@
-"""AG-2 Sentinel (security scan), docs/design/AG-2.md §6.
-
-Built so far (S-8 task AC-14): R1 malware scan first, R2 unsupported type, R6 refused bytes
-deleted, R7 move to clean/ and re-hash, R8 idempotency. R3 (encrypted), R4 (corrupt), R5a (zip
-bomb) and R5b/R5c (active content) come with the AC-21 to AC-23 task.
-"""
+"""AG-2 Sentinel (security scan), docs/design/AG-2.md §6: R1 malware first, on every file; then
+R2 unsupported type; then R3 to R5c (`jobsboard.agents.file_checks`); R6 refused bytes deleted;
+R7 move to clean/ and re-hash; R8 idempotency."""
 from __future__ import annotations
 
 import hashlib
@@ -15,6 +12,7 @@ from pydantic import BaseModel
 
 from jobsboard.adapters.clamav import ScannerUnavailable
 from jobsboard.adapters.storage import ObjectNotFound, StorageError
+from jobsboard.agents import file_checks
 from jobsboard.agents.base import AgentContext, AgentResult, AgentStatus
 from jobsboard.agents.intake import StoredFile
 from jobsboard.db.documents import get_document, mark_clean, mark_refused
@@ -71,6 +69,8 @@ class SecurityScanAgent:
         try:
             with storage.open(input.storage_key) as f:
                 verdict = scanner.scan(f)
+                f.seek(0)
+                data = f.read()  # at most 10 MiB (A-12), for R3 to R5
         except ObjectNotFound:
             return AgentResult[ScanResult](status=AgentStatus.RETRY, reason="quarantined file missing")
         except ScannerUnavailable as exc:
@@ -81,9 +81,13 @@ class SecurityScanAgent:
         if verdict.infected:
             return self._refuse(input, "malware", storage, signature=verdict.signature,
                                 engine_version=verdict.engine_version)
-        # R2: only PDF and DOCX.
-        if input.detected_type not in ("pdf", "docx"):
+        # R2: only PDF and DOCX (and "ole", which R3 refuses as encrypted).
+        if input.detected_type == "unknown":
             return self._refuse(input, "unsupported_type", storage, engine_version=verdict.engine_version)
+        # R3 encrypted, R4 corrupt, R5a zip bomb, R5b/R5c active content, in that order.
+        reason = file_checks.check(data, input.detected_type)
+        if reason is not None:
+            return self._refuse(input, reason, storage, engine_version=verdict.engine_version)
 
         # R7: move to clean/, re-hash, then record.
         storage.move(input.storage_key, clean_key)
