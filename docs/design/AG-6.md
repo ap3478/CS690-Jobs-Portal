@@ -1,7 +1,7 @@
 # Agent design doc AG-6: Gauge (scoring)
 
 **Stories:** S-4, feeds S-3. **Owner:** Aditya (this clone; originally Ketan). **LLM:** no.
-**Status:** designed only; revised 2026-11-16 to match what is built (S-4's scoring functions and score store). Gap-checked 2026-11-16: `AG-6-gap-check-reply.md`, `AG-6-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1. Ranking itself follows `docs/design/S-3.md`.
+**Status:** built 2026-11-16; the contract tests pass, including the six-step workflow test. Revised 2026-11-16 to match what is built (S-4's scoring functions and score store). Gap-checked 2026-11-16: `AG-6-gap-check-reply.md`, `AG-6-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1. Ranking itself follows `docs/design/S-3.md`.
 
 ## 1. Problem
 Recruiters need a 0–100 fit score with matched and missing skills (S-4), and S-3's ranked list needs it. S-4 built the pure scoring function, the `scores` table and the read endpoint; nothing yet writes a score from a resume.

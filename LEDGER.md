@@ -1157,3 +1157,24 @@ risk:      Expected value changed with approval: tests/test_s8_rules.py step lis
            (+ skill_extraction). No setup fixes were needed in the contract tests. The LLM path
            runs only against the test double (Q-13 open); "C" is found in "C++" by the rules
            (S-4 R6, accepted).
+
+## Entry 53
+artifact:  AG-6 Gauge built: the scoring step (6th in the document workflow). New
+           src/jobsboard/agents/scoring.py (ScoringAgent: S-4 score() with settings weights read
+           at run time, save_score, latest-resume re-check under a row lock, never changes the
+           stage). orchestrator/document_workflow.py (step and input builder). Tests: skip removed
+           on tests/agents/test_ag6_scoring.py; tests/test_s8_rules.py step list. AG-6.md status
+           and plan. No migration. Branch build/ag6-gauge.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
+           merge).
+review:    Aditya approved the plan, the skip removal and the step-list value. Merged at Aditya's
+           request after CI (personal clone).
+checks:    python -m pytest -q → 420 passed, 6 skipped, 1 warning (three runs). ruff check . →
+           clean. Live in Docker (worker): a US resume ran all six steps to done; the recruiter
+           view showed fit_score 50, matched Java and Spring Boot, missing PostgreSQL and
+           Kubernetes, meets_minimum false, stage Applied.
+evidence:  AG-6.md; S-4.md R1 to R6 and §7; A-5, A-11
+risk:      Expected value changed with approval: tests/test_s8_rules.py step list (+ scoring).
+           No setup fixes were needed in the contract tests. Tie order in rankings stays open
+           (Q-6); AC-32 still needs S-3's ranked-list endpoint.
