@@ -59,6 +59,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-15 | We assume applications are kept for 180 days after their posting closes, for UK, EU and other applicants alike (`RETENTION_DAYS_UK`, `_EU`, `_OTHER` = 180). The law sets no number; this answers Q-10. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 | A-16 | We assume the fictional company transfers UK and EU applicants' data to its US headquarters under an intra-group agreement: EU Standard Contractual Clauses for the Dublin office and the UK International Data Transfer Agreement for the London office. A real company's Legal would decide; this answers Q-11 for the project. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 | A-17 | We assume every special-category (Art 9) and criminal-offence (Art 10) finding holds a UK or EU application for a person's review, while age, photo and marital status are redacted and recorded only; applicants under the other profile are never held. This answers Q-15. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
+| A-18 | We assume applicants with equal fit scores in the ranked list are ordered by when they applied, earliest first, then by application id, so the order never changes between views. This answers Q-6. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
 
 ## Q entries
 
@@ -69,7 +70,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | Q-3 | What happens to an application at Offer when the offer is declined or rescinded: does it move to Rejected, to a new stage, or stay at Offer? | Team | Open | AP |
 | Q-4 | Who can set an application to Withdrawn (the applicant, the recruiter, or both), and can a withdrawn application be reopened? | INT-02:P06, INT-05:P15 | Open | AE |
 | Q-5 | Can a recruiter override the "Does not meet minimum" flag for an applicant with transferable experience, and should an overridden applicant then rank with those who meet the minimum? | INT-04:P06, INT-04:P07 | Open | KV |
-| Q-6 | How should applicants with equal fit scores be ordered in the ranked list? | Team | Open | KV |
+| Q-6 | How should applicants with equal fit scores be ordered in the ranked list? | Team | Answered (A-18, 2026-11-16) | KV |
 | Q-7 | At which stage, if any, should the system tell the applicant's current manager, and who triggers it? | INT-04:P12, INT-05:P10 | Open | AP |
 | Q-8 | Who approves a new hiring tool at our target companies, and is SSO required before go-live? | INT-02:P05 | Open | KV |
 | Q-9 | Should a skill synonym count as a match for a required skill (for example "Postgres" for "PostgreSQL", or "Word" for "Microsoft Word")? | INT-03:P03 | Open | KV |

@@ -54,7 +54,7 @@ from jobsboard.db import postings as posting_store
 from jobsboard.db.engine import transaction
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.postings import PostingRow
-from jobsboard.db.scores import score_view
+from jobsboard.db.scores import ScoreRow, score_view
 from jobsboard.db.stores import SqlApplicationStore, application_exists
 from jobsboard.documents import (
     CONTENT_TYPES,
@@ -78,6 +78,7 @@ from jobsboard.pipeline import (
     move_stage,
 )
 from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingNotFound, make_draft
+from jobsboard.ranking import Candidate, rank_applicants
 from jobsboard.settings import storage_settings
 
 app = FastAPI(title="Internal Jobs Board")
@@ -154,6 +155,29 @@ def pipeline(posting_id: str, store: Store, _user: Recruiter) -> dict:
     for a in store.list_for_posting(posting_id):
         stages[a.stage.value].append(a.application_id)
     return {"posting_id": posting_id, "stages": stages}
+
+
+@app.get("/postings/{posting_id}/ranked")
+def ranked(posting_id: str, _user: Recruiter) -> list[dict[str, Any]]:
+    """S-3 §4, D4 to D6: the posting's applications ranked (recruiter only). Rejected ones are left
+    out; unscored ones follow the ranked ones, earliest applied first. Stages are never changed."""
+    with transaction() as session:
+        posting = posting_store.get_posting(session, posting_id)  # 404 posting_not_found
+        rows = session.execute(
+            select(ApplicationRow, ScoreRow)
+            .outerjoin(ScoreRow, ScoreRow.application_id == ApplicationRow.application_id)
+            .where(ApplicationRow.posting_id == posting_id, ApplicationRow.stage != Stage.REJECTED.value)
+        ).all()
+    scored = [Candidate(application_id=a.application_id,
+                        skills=frozenset(s.matched_required) | frozenset(s.matched_preferred),
+                        fit_score=s.fit_score, applied_at=a.applied_at)
+              for a, s in rows if s is not None]
+    unscored = sorted((a for a, s in rows if s is None), key=lambda a: (a.applied_at, a.application_id))
+    return [asdict(e) for e in rank_applicants(frozenset(posting["required_skills"]), scored)] + [
+        {"application_id": a.application_id, "fit_score": None, "meets_minimum": None, "flag": None,
+         "missing_required": []}
+        for a in unscored
+    ]
 
 
 @app.get("/applications/{application_id}/workflow")

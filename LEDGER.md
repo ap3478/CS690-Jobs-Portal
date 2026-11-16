@@ -1178,3 +1178,25 @@ evidence:  AG-6.md; S-4.md R1 to R6 and §7; A-5, A-11
 risk:      Expected value changed with approval: tests/test_s8_rules.py step list (+ scoring).
            No setup fixes were needed in the contract tests. Tie order in rankings stays open
            (Q-6); AC-32 still needs S-3's ranked-list endpoint.
+
+## Entry 54
+artifact:  S-3 built: ranked applicants with a minimum flag. New src/jobsboard/ranking.py
+           (Candidate with optional applied_at, RankedEntry, rank_applicants with R1 to R6 and D3
+           validation, D5 tie order). api.py: GET /postings/{posting_id}/ranked (recruiter only;
+           scored applications ranked from the stored scores; unscored listed last, earliest
+           first; Rejected left out). S-3.md (D4 updated, D5, D6, status), AG-6.md OQ-1 pointer,
+           evidence_log.md (A-18; Q-6 answered), plan. Tests: skips removed on AC-6 to AC-8; new
+           tests/test_s3_rules.py. Branch build/s3-ranking.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "start with S-3"; answers: ties earliest applied first (Q-6); list active
+           applications with unscored at the end (S-3 OQ-4); "yes, go ahead and remove the skip
+           markers"; "yes" (commit and merge).
+review:    Q-6 and OQ-4 decided by Aditya in the session. Aditya approved the plan and the skip
+           removals. Merged at Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 439 passed, 3 skipped, 1 warning (three runs). ruff check . →
+           clean. Live in Docker (worker): two resumes for a posting requiring Java and kdb+;
+           unscored at first; then Java+kdb+ ranked first (70) and Java+SQL second (65, flagged,
+           missing kdb+).
+evidence:  S-3.md; A-5, A-18; E-11 to E-14; backlog AC-6 to AC-8
+risk:      No Withdrawn stage exists yet (AC-16, Q-4), so only Rejected is left out. Q-5 (flag
+           override) and Q-9 (synonyms) stay open; nothing depends on them. No pagination.

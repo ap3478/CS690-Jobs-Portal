@@ -48,7 +48,7 @@ None new. Writes the application's `scores` row through `save_score` (S-4 §5, m
 
 ## 8. Decisions (D) and open questions (OQ)
 - D1. Weights are settings, tuned on a separate 2 to 3 posting set only (A-11).
-- OQ-1 (Q-6). Tie order in the ranked list. Do not build anything that depends on this. Stop and ask.
+- OQ-1 (Q-6). Tie order in the ranked list: answered 2026-11-16 by A-18 (earliest applied first, then application id), applied in S-3 D5. Gauge does not depend on it.
 
 ## 9. Acceptance tests
 AC-9 (S-4) already passes using `save_score` directly. Contract tests `tests/agents/test_ag6_scoring.py`, written in the design step and skipped until the build (skips removed with Aditya's approval, AGENTS.md): R1 to R6 and §7, and a document-workflow test that a US employee's DOCX resume, uploaded to an application for a `us-nyc` posting requiring `Java` and preferring `Kubernetes`, runs through all six steps to a stored score. AC-32 (S-18) also needs S-3's ranked-list endpoint and stays skipped until it exists. Build files: `agents/scoring.py` and `orchestrator/document_workflow.py`.
