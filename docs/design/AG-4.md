@@ -1,7 +1,7 @@
 # Agent design doc AG-4: Warden (compliance)
 
 **Stories:** S-16 (and S-17 for the jurisdiction). **Owner:** Aditya. **LLM:** rules only above the line; LLM classifier is a stretch.
-**Status:** designed only; new scope (`docs/proposal_followup.md`). Gap-checked 2026-11-15: `AG-4-gap-check-reply.md`, `AG-4-gap-adjudication.md`. Source: `docs/plans/implementation_plan_v2.md` §4.2, corrected against official texts on 2026-11-15. No legal review was done (A-9). Every rule cites `docs/design/compliance-sources.md` (L-n = legislation, G-n = official guidance).
+**Status:** built 2026-11-15; AC-24 and AC-25 pass (AC-27 waits for Scout). Contract tests in `tests/agents/test_ag4_compliance.py`; migration 0010. Gap-checked 2026-11-15: `AG-4-gap-check-reply.md`, `AG-4-gap-adjudication.md`. Source: `docs/plans/implementation_plan_v2.md` §4.2, corrected against official texts on 2026-11-15. No legal review was done (A-9). Every rule cites `docs/design/compliance-sources.md` (L-n = legislation, G-n = official guidance).
 
 ## 1. Problem
 The company has a US headquarters and UK and EU offices (A-8). UK and EU candidates' personal data must be handled under UK GDPR with the DPA 2018, or EU GDPR, and no stage should send identifiers or special-category data to an LLM (E-20, A-9).

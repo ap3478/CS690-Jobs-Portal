@@ -232,7 +232,7 @@ def test_the_workflow_page_shows_document_runs(env):
     runs = env["recruiter"].get(f"/applications/{env['app_id']}/workflow").json()["runs"]
     (run,) = [r for r in runs if r["workflow"] == "document"]
     assert run["status"] == "done"
-    assert [s["step"] for s in run["steps"]] == ["intake", "security_scan", "extraction"]
+    assert [s["step"] for s in run["steps"]] == ["intake", "security_scan", "extraction", "compliance"]  # AG-4
 
 
 def test_a_run_whose_document_is_erased_is_cancelled(env):

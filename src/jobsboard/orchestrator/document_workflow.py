@@ -1,8 +1,9 @@
 """The document workflow (S-8 D5; architecture.md §4.2): one run per uploaded document, whose
-subject is the document id. Built so far: Porter, Sentinel, Scribe. Importing this module
+subject is the document id. Built so far: Porter, Sentinel, Scribe, Warden. Importing this module
 registers the workflow; the API and the worker import it."""
 from __future__ import annotations
 
+from jobsboard.agents.compliance import ComplianceAgent, ComplianceInput
 from jobsboard.agents.extraction import ExtractionAgent
 from jobsboard.agents.intake import IntakeAgent, IntakeInput, StoredFile
 from jobsboard.agents.security_scan import ScanResult, SecurityScanAgent
@@ -22,12 +23,18 @@ def _extraction_input(subject_id: str, outputs: StepOutputs) -> ScanResult:
     return ScanResult(**outputs["security_scan"])
 
 
+def _compliance_input(subject_id: str, outputs: StepOutputs) -> ComplianceInput:
+    return ComplianceInput(document_id=subject_id, application_id=outputs["security_scan"]["application_id"],
+                           text=outputs["extraction"]["text"])
+
+
 DOCUMENT_WORKFLOW = register(Workflow(
     name=WorkflowKind.DOCUMENT.value,
     steps=(
         Step("intake", IntakeAgent(), _intake_input),
         Step("security_scan", SecurityScanAgent(), _scan_input),
         Step("extraction", ExtractionAgent(), _extraction_input),
+        Step("compliance", ComplianceAgent(), _compliance_input),
     ),
     subject_exists=document_exists,
 ))

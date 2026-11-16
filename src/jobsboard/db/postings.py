@@ -140,11 +140,21 @@ def list_open(s: Session) -> list[dict[str, Any]]:
 
 
 def close_posting(s: Session, posting_id: str, *, now: Clock) -> dict[str, Any]:
-    """R7: one conditional update, so the first close's time is kept."""
-    s.execute(
+    """R7: one conditional update, so the first close's time is kept. The first close also sets
+    each application's retention date (AG-4 R7, §5)."""
+    closed = s.execute(
         update(PostingRow)
         .where(PostingRow.id == posting_id, PostingRow.status == "open")
         .values(status="closed", closed_at=now())
-    )
+    ).rowcount
     s.expire_all()
+    if closed:
+        from jobsboard.agents.compliance import retention_until
+        from jobsboard.compliance.jurisdiction import Jurisdiction
+        from jobsboard.db.models import ApplicationRow
+
+        closed_at = s.get(PostingRow, posting_id).closed_at
+        for application in s.execute(select(ApplicationRow).where(ApplicationRow.posting_id == posting_id)).scalars():
+            application.retention_until = retention_until(closed_at, Jurisdiction(application.jurisdiction))
+        s.flush()
     return get_posting(s, posting_id)

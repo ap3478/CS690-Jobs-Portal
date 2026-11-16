@@ -1,11 +1,13 @@
 """Table models. Alembic migrations in `db/migrations/` are the source of the schema."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -58,3 +60,6 @@ class ApplicationRow(Base):
     notice_version: Mapped[str | None] = mapped_column(Text)
     notice_ack_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     lawful_basis: Mapped[str | None] = mapped_column(Text)
+    # AG-4 R7, R8: written by Warden (and S-6's close for retention_until).
+    retention_until: Mapped[date | None] = mapped_column(Date)
+    llm_allowed: Mapped[bool | None] = mapped_column(Boolean)

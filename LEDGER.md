@@ -1078,3 +1078,33 @@ risk:      Existing tests' setup changed as S-17 D6 planned. Two expected values
            approval: tests/test_auth.py seeded transfer basis (A-16 answers Q-11) and
            tests/test_s7_rules.py apply-response keys (+ jurisdiction). No LLM provider is
            allowed yet (Q-13 open), so the notice names none.
+
+## Entry 50
+artifact:  AG-4 Warden built: the compliance step (4th in the document workflow). New
+           src/jobsboard/compliance/detect.py (R4, R6, R5 rules per AG-4 §6.1, pure),
+           compliance/profiles.py (UK, EU, OTHER profiles for 2026-11-15 with source IDs; R5
+           keyword lists), agents/compliance.py (ComplianceAgent: R3 no_notice, R5 hold for UK/EU,
+           R7 retention, R8 llm_allowed, R10 re-run). Migration 0010 (documents.redacted_text,
+           compliance_findings, applications.retention_until and llm_allowed). Changes:
+           db/documents.py, db/models.py, db/postings.py (close sets retention_until),
+           orchestrator/document_workflow.py, settings.py (LLM_PROVIDERS = []), notice.py (R8 rule).
+           Tests: skips removed on AC-24, AC-25; new tests/agents/test_ag4_compliance.py (58
+           tests); conftest new_application gets a notice acknowledgement; test_s17_rules store
+           test calls the store directly; test_s8_rules step list. AG-4.md status and plan.
+           Branch build/ag4-warden.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15 to 2026-11-16.
+prompts:   Aditya: "yes" (plan, including skip removals and the step-list value); "yes" (commit
+           and merge).
+review:    Aditya approved the plan, the skip removals and the expected-value change. The R5
+           keyword lists are for Aditya's review in the PR (AG-4 §6.1). Merged at Aditya's request
+           after CI (personal clone).
+checks:    python -m pytest -q → 393 passed, 7 skipped, 1 warning (three runs). ruff check . →
+           clean. alembic 0010 up, down, up. Live in Docker (worker, ClamAV): a UK resume's
+           redacted text had [EMAIL], [PHONE], [DATE OF BIRTH], [SPECIAL CATEGORY]; findings
+           date_of_birth and health (redacted); run paused at compliance (special_category).
+evidence:  AG-4.md; A-15, A-17; compliance-sources.md; backlog AC-24, AC-25
+risk:      Rules-only detection: referees' names, free-form addresses and photos are not detected
+           (named gaps); keyword false positives (e.g. "Health informatics") are held for review.
+           Expected value changed with approval: tests/test_s8_rules.py step list (+ compliance).
+           Setup-only change to tests/test_s17_rules.py not named in the plan (assertion unchanged),
+           reported to Aditya. No LLM provider approved (Q-13 open).

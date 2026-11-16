@@ -1,11 +1,11 @@
 """S-8 documents in PostgreSQL (migration 0007). The portal creates a row; each agent writes only
 its own columns (S-8 §5): Porter the intake columns, Sentinel the scan columns, Scribe the
-extraction columns."""
+extraction columns, Warden `redacted_text` and `compliance_findings` (AG-4 §5)."""
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, func, select
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Integer, String, Text, delete, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 import jobsboard.db.models  # noqa: F401  (the applications table that documents point at)
@@ -36,6 +36,21 @@ class DocumentRow(Base):
     extraction_method: Mapped[str | None] = mapped_column(String(8))
     pages: Mapped[int | None] = mapped_column(Integer)
     extracted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    redacted_text: Mapped[str | None] = mapped_column(Text)
+
+
+class ComplianceFindingRow(Base):
+    """AG-4 §5: kind and action only; never the matched value, never a position."""
+
+    __tablename__ = "compliance_findings"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    action: Mapped[str] = mapped_column(String(12), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 # --- portal ---------------------------------------------------------------------------------
@@ -127,6 +142,22 @@ def mark_clean(s: Session, document_id: str, *, storage_key: str, engine_version
     row = _row(s, document_id)
     row.scan_status, row.storage_key, row.scan_engine_version, row.scanned_at = (
         "clean", storage_key, engine_version, now)
+
+
+def save_compliance(s: Session, document_id: str, *, redacted_text: str, findings: list[tuple[str, str]]) -> None:
+    """Warden (AG-4 §5): the redacted text, and the findings replacing any earlier ones."""
+    row = _row(s, document_id)
+    row.redacted_text = redacted_text
+    s.execute(delete(ComplianceFindingRow).where(ComplianceFindingRow.document_id == document_id))
+    s.add_all(ComplianceFindingRow(document_id=document_id, kind=k, action=a) for k, a in findings)
+    s.flush()
+
+
+def compliance_findings(s: Session, document_id: str) -> list[tuple[str, str]]:
+    rows = s.execute(select(ComplianceFindingRow.kind, ComplianceFindingRow.action)
+                     .where(ComplianceFindingRow.document_id == document_id)
+                     .order_by(ComplianceFindingRow.id)).all()
+    return [(k, a) for k, a in rows]
 
 
 def save_extraction(s: Session, document_id: str, *, text: str, method: str, pages: int, now: datetime) -> None:

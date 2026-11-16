@@ -81,7 +81,6 @@ def _redacted_text_and_findings(document_id: str) -> tuple[str, list[tuple[str, 
 # phone number, date of birth, and a health condition, When the compliance step runs, Then the text
 # used for skill extraction contains none of the four, the findings list `date_of_birth` and
 # `health` by kind only (no values), and the application is held for review.
-@pytest.mark.skip(reason="AC-24: Warden (AG-4) and S-17 not built yet")
 def test_ac24_uk_identifiers_and_health_redacted_and_held(sign_in, tmp_path, monkeypatch):
     recruiter, application_id, document_id, ctx = _setup(sign_in, tmp_path, monkeypatch,
                                                          "applicant.uk@example.com", "uk-lon")
@@ -98,7 +97,6 @@ def test_ac24_uk_identifiers_and_health_redacted_and_held(sign_in, tmp_path, mon
 # AC-25: Given a US-office employee applies to a US posting with the same resume, When the
 # compliance step runs, Then the text used for skill extraction contains no email, phone number or
 # date of birth, a `health` finding is recorded, and the application is not held for review.
-@pytest.mark.skip(reason="AC-25: Warden (AG-4) and S-17 not built yet")
 def test_ac25_us_identifiers_redacted_health_flagged_only(sign_in, tmp_path, monkeypatch):
     recruiter, application_id, document_id, ctx = _setup(sign_in, tmp_path, monkeypatch,
                                                          "applicant.us@example.com", "us-nyc")
