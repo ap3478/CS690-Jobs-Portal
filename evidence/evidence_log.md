@@ -56,6 +56,9 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-12 | We assume each uploaded file may be at most 10 MB (`MAX_UPLOAD_MB` = 10, counted as 10 MiB = 10,485,760 bytes), the limit in our proposal. A larger file is refused before it is stored. No interviewee gave a limit; decided by Aditya Pothuri on 2026-11-15. | Team (proposal) | Assumption | AP |
 | A-13 | We assume an employee may apply to a posting only once: a second application to the same posting is refused, whatever the first one's stage, including Rejected. No interviewee covered applying twice (S-1 OQ-4); decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 | A-14 | We assume uploads are refused while file storage is full (the 2 GiB total cap), and that one admin address (`ALERT_EMAIL_TO`) is emailed when storage reaches 80% (at most once a day) and when it is full (at most once an hour). No interviewee covered this; decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
+| A-15 | We assume applications are kept for 180 days after their posting closes, for UK, EU and other applicants alike (`RETENTION_DAYS_UK`, `_EU`, `_OTHER` = 180). The law sets no number; this answers Q-10. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
+| A-16 | We assume the fictional company transfers UK and EU applicants' data to its US headquarters under an intra-group agreement: EU Standard Contractual Clauses for the Dublin office and the UK International Data Transfer Agreement for the London office. A real company's Legal would decide; this answers Q-11 for the project. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
+| A-17 | We assume every special-category (Art 9) and criminal-offence (Art 10) finding holds a UK or EU application for a person's review, while age, photo and marital status are redacted and recorded only; applicants under the other profile are never held. This answers Q-15. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 
 ## Q entries
 
@@ -70,10 +73,10 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | Q-7 | At which stage, if any, should the system tell the applicant's current manager, and who triggers it? | INT-04:P12, INT-05:P10 | Open | AP |
 | Q-8 | Who approves a new hiring tool at our target companies, and is SSO required before go-live? | INT-02:P05 | Open | KV |
 | Q-9 | Should a skill synonym count as a match for a required skill (for example "Postgres" for "PostgreSQL", or "Word" for "Microsoft Word")? | INT-03:P03 | Open | KV |
-| Q-10 | How long is an application kept after its posting closes, for UK (`RETENTION_DAYS_UK`), EU (`RETENTION_DAYS_EU`) and other (`RETENTION_DAYS_OTHER`) candidates? | Team (A-8) | Open | AP |
-| Q-11 | Which transfer basis does each UK and EU office use for data reaching the US headquarters (EU-US Data Privacy Framework and UK Extension, EU SCCs, or UK IDTA/Addendum)? | Team (A-8) | Open | AP |
+| Q-10 | How long is an application kept after its posting closes, for UK (`RETENTION_DAYS_UK`), EU (`RETENTION_DAYS_EU`) and other (`RETENTION_DAYS_OTHER`) candidates? | Team (A-8) | Answered (A-15, 2026-11-15) | AP |
+| Q-11 | Which transfer basis does each UK and EU office use for data reaching the US headquarters (EU-US Data Privacy Framework and UK Extension, EU SCCs, or UK IDTA/Addendum)? | Team (A-8) | Answered (A-16, 2026-11-15) | AP |
 | Q-12 | May a recruiter or hiring manager outside the candidate's jurisdiction open the original resume file before the candidate reaches Interview? The plan's default is no (redacted text only). | Team (A-8) | Open | AP |
 | Q-13 | Which LLM provider, if any, counts as `uk_eu_approved` (has a data processing agreement and an accepted region or transfer basis)? The default is none, so UK and EU candidates use the rules extractor. | Team (A-8, A-9) | Open | KV |
 | Q-14 | When the security scan refuses a file, who is told: only the applicant, or the recruiter too? | Team (A-10) | Open | AE |
-| Q-15 | Which compliance findings must a person review, and which are redacted automatically without review? | Team (A-9) | Open | AP |
+| Q-15 | Which compliance findings must a person review, and which are redacted automatically without review? | Team (A-9) | Answered (A-17, 2026-11-15) | AP |
 | Q-16 | May recruiters and hiring managers apply to postings themselves, as employees, and if so who handles their application? (S-7 OQ-1; until answered, only the applicant role may apply.) | Team | Open | AP |

@@ -9,7 +9,7 @@ Named settings stand for values the interviews did not settle. No criterion pick
 | `ERASURE_MAX_MINUTES` | Longest time between an erasure request and full removal | Our proposal says 5; no interviewee or Legal contact has confirmed it |
 | `EXPLANATION_MAX_WORDS` | Maximum length of a fit explanation | A-7; no evidence |
 | `MAX_UPLOAD_MB` | Largest file an applicant may upload | Set to 10 (MiB) by the team, A-12 (2026-11-15); no interviewee gave a limit |
-| `RETENTION_DAYS_UK`, `RETENTION_DAYS_EU`, `RETENTION_DAYS_OTHER` | Days an application is kept after its posting closes, per jurisdiction | Q-10 |
+| `RETENTION_DAYS_UK`, `RETENTION_DAYS_EU`, `RETENTION_DAYS_OTHER` | Days an application is kept after its posting closes, per jurisdiction | Set to 180 each by the team, A-15 (answers Q-10) |
 | `DATA_REGION` | Region where the database and file storage run | Plan default is one EU region; Q-11 |
 | `LLM_PROVIDERS` (with a `uk_eu_approved` flag each) | Which LLM providers may receive redacted text for UK and EU candidates | Q-13 |
 | `W_REQ`, `W_PREF` | Weights of required and preferred skills in the fit score | A-11 |
