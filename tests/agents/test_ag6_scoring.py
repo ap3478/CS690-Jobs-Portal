@@ -177,6 +177,7 @@ def test_a_us_resume_runs_through_all_six_steps_to_a_score(sign_in, new_applicat
               if r["workflow"] == "document"]
     assert run["status"] == "done"
     assert [s["step"] for s in run["steps"]] == [
-        "intake", "security_scan", "extraction", "compliance", "skill_extraction", "scoring"]
+        "intake", "security_scan", "extraction", "compliance", "skill_extraction", "scoring",
+        "explanation"]  # AG-7 (S-12 D4) added the seventh step
     shown = recruiter.get(f"/applications/{application_id}").json()
     assert (shown["fit_score"], shown["matched_required"], shown["missing_preferred"]) == (70, ["Java"], ["Kubernetes"])

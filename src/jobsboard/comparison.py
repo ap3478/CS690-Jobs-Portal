@@ -53,13 +53,14 @@ def comparison(s: Session, posting_id: str, *, viewer_id: str, viewer_role: Role
             "fit_score": sc.fit_score, "meets_minimum": entry.meets_minimum, "flag": entry.flag,
             "matched_required": list(sc.matched_required), "missing_required": list(sc.missing_required),
             "matched_preferred": list(sc.matched_preferred), "missing_preferred": list(sc.missing_preferred),
+            "explanation": sc.explanation,  # S-12 D3
         })
     for a, u, _ in sorted(((a, u, sc) for a, u, sc in shown if sc is None),
                           key=lambda r: (r[0].applied_at, r[0].application_id)):
         candidates.append({
             "application_id": a.application_id, "display_name": u.display_name, "stage": a.stage,
             "fit_score": None, "meets_minimum": None, "flag": None, "matched_required": [],
-            "missing_required": [], "matched_preferred": [], "missing_preferred": [],
+            "missing_required": [], "matched_preferred": [], "missing_preferred": [], "explanation": None,
         })
 
     log.info("comparison viewed: posting %s by %s, %d shown, %d hidden",

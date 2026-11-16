@@ -35,6 +35,8 @@ class ScoreRow(Base):
     w_pref: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
     scorer_version: Mapped[str] = mapped_column(Text, nullable=False)
     scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    explanation: Mapped[str | None] = mapped_column(Text)  # AG-7 §5
+    explanation_source: Mapped[str | None] = mapped_column(Text)
 
 
 def _decimal(f: Fraction) -> Decimal:
@@ -64,6 +66,9 @@ def save_score(
         "w_pref": _decimal(w_pref),
         "scorer_version": SCORER_VERSION,
         "scored_at": now(),
+        # AG-7 §5: a new score never keeps the old explanation; Narrator writes the new one.
+        "explanation": None,
+        "explanation_source": None,
     }
     stmt = insert(ScoreRow).values(**values)
     session.execute(stmt.on_conflict_do_update(
@@ -79,7 +84,7 @@ def score_view(session: Session, application_id: str) -> dict[str, Any]:
         return {
             "fit_score": None, "matched_required": [], "missing_required": [], "matched_preferred": [],
             "missing_preferred": [], "meets_minimum": None, "weights": None, "scorer_version": None,
-            "scored_at": None,
+            "scored_at": None, "explanation": None,
         }
     return {
         "fit_score": row.fit_score,
@@ -91,4 +96,5 @@ def score_view(session: Session, application_id: str) -> dict[str, Any]:
         "weights": {"required": float(row.w_req), "preferred": float(row.w_pref)},
         "scorer_version": row.scorer_version,
         "scored_at": row.scored_at.astimezone(UTC).isoformat(),
+        "explanation": row.explanation,  # S-12 §4; the source is stored only
     }

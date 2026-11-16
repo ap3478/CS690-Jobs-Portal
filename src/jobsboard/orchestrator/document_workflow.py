@@ -1,9 +1,10 @@
 """The document workflow (S-8 D5; architecture.md §4.2): one run per uploaded document, whose
-subject is the document id. Built so far: Porter, Sentinel, Scribe, Warden, Scout, Gauge. Importing this module
-registers the workflow; the API and the worker import it."""
+subject is the document id. Built so far: Porter, Sentinel, Scribe, Warden, Scout, Gauge, Narrator.
+Importing this module registers the workflow; the API and the worker import it."""
 from __future__ import annotations
 
 from jobsboard.agents.compliance import ComplianceAgent, ComplianceInput
+from jobsboard.agents.explanation import ExplanationAgent, ExplanationInput
 from jobsboard.agents.extraction import ExtractionAgent
 from jobsboard.agents.intake import IntakeAgent, IntakeInput, StoredFile
 from jobsboard.agents.scoring import ScoringAgent, ScoringInput
@@ -42,6 +43,14 @@ def _scoring_input(subject_id: str, outputs: StepOutputs) -> ScoringInput:
                         skills=[skill["name"] for skill in found["skills"]])
 
 
+def _explanation_input(subject_id: str, outputs: StepOutputs) -> ExplanationInput:
+    scored = outputs["scoring"]
+    return ExplanationInput(
+        application_id=scored["application_id"], document_id=subject_id, scored=scored["scored"],
+        matched_required=scored["matched_required"], missing_required=scored["missing_required"],
+        matched_preferred=scored["matched_preferred"], missing_preferred=scored["missing_preferred"])
+
+
 DOCUMENT_WORKFLOW = register(Workflow(
     name=WorkflowKind.DOCUMENT.value,
     steps=(
@@ -51,6 +60,7 @@ DOCUMENT_WORKFLOW = register(Workflow(
         Step("compliance", ComplianceAgent(), _compliance_input),
         Step("skill_extraction", SkillExtractionAgent(), _skill_input),
         Step("scoring", ScoringAgent(), _scoring_input),
+        Step("explanation", ExplanationAgent(), _explanation_input),
     ),
     subject_exists=document_exists,
 ))

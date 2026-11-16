@@ -203,11 +203,12 @@ def test_fields_order_and_unscored_last(recruiter, manager):
     assert third == {
         "application_id": flagged, "display_name": "Flagged Person", "stage": "Interview", "fit_score": 65,
         "meets_minimum": False, "flag": "Does not meet minimum", "matched_required": ["Java"],
-        "missing_required": ["kdb+"], "matched_preferred": ["SQL"], "missing_preferred": []}
+        "missing_required": ["kdb+"], "matched_preferred": ["SQL"], "missing_preferred": [],
+        "explanation": None}  # S-12 D3; scores stored directly here, so Narrator has not run
     assert view["candidates"][3] == {
         "application_id": unscored_early, "display_name": "Pat Candidate", "stage": "Interview", "fit_score": None,
         "meets_minimum": None, "flag": None, "matched_required": [], "missing_required": [],
-        "matched_preferred": [], "missing_preferred": []}
+        "matched_preferred": [], "missing_preferred": [], "explanation": None}  # S-12 D3
 
 
 def test_the_view_writes_nothing(recruiter, manager):

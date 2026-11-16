@@ -1415,3 +1415,27 @@ evidence:  A-7 (assumption only; INT-04:P13); S-4; S-11; AG-4 R8; backlog AC-18
 risk:      S-12 rests on A-7 only and is reported as an assumption. The build will change
            expected values in tests that check exact comparison fields and the document step
            list (each listed for approval). Q-13 keeps the LLM path test-only.
+
+## Entry 64
+artifact:  S-12 and AG-7 Narrator built: a fit explanation for every scored application. New
+           src/jobsboard/explanation.py (template with shortening and last-resort rules, prompt,
+           reply check with S-4's whole-word test), agents/explanation.py (R4, R5 under a lock,
+           optional LLM, template fallback), migration 0015. document_workflow.py (7th step),
+           db/scores.py (columns; save_score clears them; score_view returns explanation),
+           comparison.py (explanation per candidate), settings.py (EXPLANATION_MAX_WORDS = 60).
+           Tests: skips removed on AC-18 and tests/agents/test_ag7_explanation.py; three approved
+           expected values (step lists in test_s8_rules.py and test_ag6_scoring.py;
+           "explanation": None in two comparison dicts in test_s11_rules.py); new
+           tests/test_s12_rules.py (5). S-12.md, AG-7.md, plan. Branch build/s12-narrator.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers" (with the three
+           expected-value changes); "yes" (commit and merge).
+review:    Aditya approved the plan, the skip removals and the three expected-value changes.
+           Merged at Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 523 passed, 1 warning (three runs; nothing skipped). ruff check .
+           → clean. alembic 0015 up, down, up. Live in Docker: a resume ran all seven steps; the
+           recruiter and the assigned hiring manager saw "Matches 1 of 2 required skills: Java;
+           missing kdb+. Matches 1 of 1 preferred skills: SQL."
+evidence:  S-12.md D1 to D4; A-7 (assumption only); backlog AC-18
+risk:      S-12 rests on A-7 only. The LLM path runs only against the test double (Q-13).
+           Applications scored before this build have no explanation until re-scored.
