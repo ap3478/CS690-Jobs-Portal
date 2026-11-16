@@ -917,3 +917,31 @@ checks:    test_ac9_application_shows_matched_missing_and_fit_score passes. pyth
 evidence:  docs/design/S-4.md; backlog AC-9; E-11, E-13; A-5, A-11
 risk:      Nothing scores applications automatically yet: Gauge (AG-6) and Scout (AG-5) come in
            Phase 1. The S-3 ranked list still waits on Q-6. Synonyms (Q-9) are not matched.
+
+## Entry 44
+artifact:  Gap checks for S-8, AG-1 (Porter), AG-2 (Sentinel) and AG-3 (Scribe), and their
+           acceptance tests. docs/design/S-8.md, AG-1.md, AG-2.md, AG-3.md revised;
+           *-gap-check-reply.md (verbatim) and *-gap-adjudication.md for each. New skipped tests:
+           tests/test_s8_upload.py (AC-14), tests/test_s15_security_scan.py (AC-21 to AC-23).
+           evidence/evidence_log.md: A-14 (refuse uploads when storage is full; email
+           ALERT_EMAIL_TO at 80% daily and when full hourly). docs/design/architecture.md:
+           document workflow subject and workflow page. traceability.csv rows filled; plan
+           updated. Branch design/s8-ag1-ag3-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by four fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim (session restarted
+           first so they had the current AGENTS.md).
+prompts:   Aditya: "yes" (plan the gap checks); "yes" after /restart; answers: email alert when
+           storage is full, any recruiter may download until Q-12, latest clean resume counts
+           (max 5), DOCX risks = macros, ActiveX, OLE, external links; refuse the upload and alert
+           one admin address; warn at 80%; "yes, commit and merge it with the ledger entry".
+review:    Decisions taken by Aditya in the session; adjudications marked for review by Aditya
+           Pothuri (not yet reviewed). Merged at Aditya's request after CI (personal clone).
+checks:    182 questions (S-8 50, AG-1 36, AG-2 53, AG-3 43): 171 real gaps decided, 11 answered;
+           Q-12 and Q-14 kept open. python -m pytest -q → 151 passed, 10 skipped, 1 warning.
+           ruff check . → clean.
+evidence:  E-18; A-10, A-12, A-14; backlog AC-14, AC-21 to AC-23
+risk:      Design change made during adjudication, for Aditya's review: type, encryption and
+           damage refusals moved from Porter to Sentinel, after the malware scan, so AC-21's
+           EICAR file is scanned. The download rule is interim until Q-12. Email alerts add SMTP
+           settings and a Mailpit container (built later). PDF decompression bombs rely on
+           pypdf's limits (known gap).

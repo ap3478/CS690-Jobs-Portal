@@ -55,6 +55,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-11 | We assume the fit score weights required skills 0.7 and preferred skills 0.3, tuned only on a separate 2 to 3 posting set and never on the accuracy test set. | Team | Assumption | KV |
 | A-12 | We assume each uploaded file may be at most 10 MB (`MAX_UPLOAD_MB` = 10, counted as 10 MiB = 10,485,760 bytes), the limit in our proposal. A larger file is refused before it is stored. No interviewee gave a limit; decided by Aditya Pothuri on 2026-11-15. | Team (proposal) | Assumption | AP |
 | A-13 | We assume an employee may apply to a posting only once: a second application to the same posting is refused, whatever the first one's stage, including Rejected. No interviewee covered applying twice (S-1 OQ-4); decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
+| A-14 | We assume uploads are refused while file storage is full (the 2 GiB total cap), and that one admin address (`ALERT_EMAIL_TO`) is emailed when storage reaches 80% (at most once a day) and when it is full (at most once an hour). No interviewee covered this; decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 
 ## Q entries
 

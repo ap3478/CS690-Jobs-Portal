@@ -12,16 +12,16 @@ E-8;E-9;E-10,S-5,AC-10,Not yet written
 E-10;E-16,S-6,AC-11,tests/test_s6_postings.py::test_ac11_recruiter_posts_job_board_lists_level_and_location
 E-10;E-16,S-6,AC-12,tests/test_s6_postings.py::test_ac12_posting_survives_server_restart
 E-16;E-17,S-7,AC-13,tests/test_s7_apply.py::test_ac13_employee_applies_with_own_account_and_sees_it_listed
-E-18;E-19,S-8,AC-14,Not yet written
+E-18;E-19,S-8,AC-14,tests/test_s8_upload.py::test_ac14_docx_upload_hash_matches
 E-20,S-9,AC-15,Not yet written
 E-6,S-10,AC-16,Not yet written
 E-15,S-11,AC-17,Not yet written
 A-7 (Assumption),S-12,AC-18,Not yet written
 E-3;E-4,S-13,AC-19,Not yet written
 E-19,S-14,AC-20,Not yet written
-A-10 (Assumption),S-15,AC-21,Not yet written
-A-10 (Assumption),S-15,AC-22,Not yet written
-A-10 (Assumption),S-15,AC-23,Not yet written
+A-10 (Assumption),S-15,AC-21,tests/test_s15_security_scan.py::test_ac21_eicar_refused
+A-10 (Assumption),S-15,AC-22,tests/test_s15_security_scan.py::test_ac22_macro_docx_refused
+A-10 (Assumption),S-15,AC-23,tests/test_s15_security_scan.py::test_ac23_clean_docx_accepted_and_hash_kept
 E-20;A-8;A-9,S-16,AC-24,Not yet written
 E-20;A-8;A-9,S-16,AC-25,Not yet written
 E-20;A-8;A-9,S-16,AC-26,Not yet written

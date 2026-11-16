@@ -31,6 +31,8 @@ Plain data, so adding or removing a stage is a one-line change.
 ```
 DOCUMENT_WORKFLOW = [intake, security_scan, extraction, compliance,
                      skill_extraction, scoring, notification]       # explanation added when S-12 is in
+                     # subject: the document id, one run per upload (S-8 D5); built so far:
+                     # [intake, security_scan, extraction]
 POSTING_CHANGE_WORKFLOW = [skill_extraction, scoring]               # per application on the posting
 ERASURE_WORKFLOW = [erasure]
 STAGE_CHANGED_WORKFLOW = [notification]
@@ -65,7 +67,7 @@ STAGE_CHANGED_WORKFLOW = [notification]
 
 ### 4.4 Portal
 - Sign-in (Phase 0 step 5): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; email and password (argon2), an HttpOnly session cookie, sessions stored as a hash and expiring after 8 hours. Roles: recruiter, applicant, hiring manager. No public sign-up: HR creates accounts (`python -m jobsboard.seed`, `python -m jobsboard.users`). Signed out → 401 `not_signed_in`; wrong role → 403 `forbidden`.
-- `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18).
+- `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18), for runs whose subject is the application or one of its documents (S-8 D5).
 - Applicant and recruiter views show a rejection reason ("file refused: failed security scan") and a "needs review" badge.
 
 ### 4.5 Deployment (Docker Compose)
