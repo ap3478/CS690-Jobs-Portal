@@ -97,7 +97,7 @@ flowchart LR
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
 | Posting change | A recruiter edits a posting's skills | Scout → Gauge for every application on that posting (stored text is reused; no re-scan) |
-| Stage change | A recruiter moves an applicant (S-1 rules answer 200 or 409 at once) | Herald tells the applicant the new stage (never the applicant's manager on apply, S-5) |
+| Stage change | A recruiter moves an applicant (S-1 rules answer 200 or 409 at once) | Herald will tell the applicant the new stage once Q-1 settles the labels; it never tells the applicant's manager anything about the application (S-5) |
 | Erasure | The applicant asks, or the retention date passes | Sweeper deletes everything, cancels running workflows, leaves an anonymized audit record |
 
 ## The agents
@@ -112,7 +112,7 @@ flowchart LR
 | AG-5 | **Scout** (skill extraction) | Finds the applicant's skills in the redacted text, using an LLM where allowed or keyword rules otherwise. Drops any skill not actually in the text. | Yes, with rules fallback | S-4 | [`AG-5.md`](docs/design/AG-5.md) |
 | AG-6 | **Gauge** (scoring) | Computes the 0–100 fit score and matched and missing skills, and flags anyone missing a required skill so they never rank above someone who meets the minimum. | No | S-4, S-3 | [`AG-6.md`](docs/design/AG-6.md) |
 | AG-7 | **Narrator** (explanation, stretch) | Writes a short explanation of the fit from the score lists only (no resume text). Never blocks the workflow. | Yes | S-12 | [`AG-7.md`](docs/design/AG-7.md) |
-| AG-8 | **Herald** (notification) | Sends in-app notices: stage changes, refused files, finished erasures. Never notifies the applicant's current manager about an application. | No | S-2, S-5 | [`AG-8.md`](docs/design/AG-8.md) |
+| AG-8 | **Herald** (notification) | Sends in-app notices: application received, new application (to the posting's recruiter), refused files, finished erasures; stage changes wait on Q-1. Never notifies the applicant's current manager about an application. | No | S-2, S-5 | [`AG-8.md`](docs/design/AG-8.md) |
 | AG-9 | **Sweeper** (erasure) | Deletes the application's rows, files and its documents' workflow history within `ERASURE_MAX_MINUTES`, cancels its unfinished workflows, and leaves one audit record with no personal data. | No | S-9 | [`AG-9.md`](docs/design/AG-9.md) |
 
 ## Offices and data protection
@@ -247,7 +247,7 @@ docker build -t jobsboard:ci . && docker run --rm -v /var/run/docker.sock:/var/r
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
 | `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-9.md`, `S-11.md`, `S-17.md`; gap-check replies and adjudication (S-1, S-3, S-4, S-6, S-7, S-8, S-9, S-11, S-17, AG-1 to AG-6, AG-9); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-17.md`; gap-check replies and adjudication (S-1, S-3, S-4, S-5, S-6, S-7, S-8, S-9, S-11, S-17, AG-1 to AG-6, AG-8, AG-9); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |

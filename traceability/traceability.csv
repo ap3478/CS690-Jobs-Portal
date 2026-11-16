@@ -8,7 +8,7 @@ E-11;E-12;E-13;E-14,S-3,AC-6,tests/test_s3_ranking.py::test_ac6_flagged_never_ab
 E-11;E-12;E-13;E-14,S-3,AC-7,tests/test_s3_ranking.py::test_ac7_qualified_ordered_by_fit_score
 E-11;E-12;E-13;E-14,S-3,AC-8,tests/test_s3_ranking.py::test_ac8_flagged_applicant_kept_and_stage_unchanged
 E-11;E-13,S-4,AC-9,tests/test_s4_fit_score.py::test_ac9_application_shows_matched_missing_and_fit_score
-E-8;E-9;E-10,S-5,AC-10,Not yet written
+E-8;E-9;E-10,S-5,AC-10,tests/test_s5_manager_not_notified.py::test_ac10_manager_not_notified_on_apply
 E-10;E-16,S-6,AC-11,tests/test_s6_postings.py::test_ac11_recruiter_posts_job_board_lists_level_and_location
 E-10;E-16,S-6,AC-12,tests/test_s6_postings.py::test_ac12_posting_survives_server_restart
 E-16;E-17,S-7,AC-13,tests/test_s7_apply.py::test_ac13_employee_applies_with_own_account_and_sees_it_listed
