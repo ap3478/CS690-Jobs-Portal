@@ -382,11 +382,7 @@ def my_notifications(user: CurrentUser) -> dict:
 def my_applications(user: CurrentUser) -> dict:
     with transaction() as session:
         mine = applications_of(session, user.id)
-    return {"applications": [
-        {"application_id": a.application_id, "posting_id": a.posting_id, "posting_title": a.posting_title,
-         "applied_at": a.applied_at.astimezone(UTC).isoformat()}
-        for a in mine
-    ]}
+    return {"applications": [a.as_json() for a in mine]}
 
 
 # --- S-9 right to erasure (docs/design/S-9.md) ---------------------------------------------

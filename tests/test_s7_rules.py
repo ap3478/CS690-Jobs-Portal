@@ -189,7 +189,8 @@ def test_my_applications_lists_only_mine_newest_first_including_closed(recruiter
     ours = [a for a in mine if a["posting_id"] in (older, newer)]
     assert [(a["posting_id"], a["posting_title"]) for a in ours] == [(newer, "Newer posting"), (older, "Older posting")]
     assert ours[0]["applied_at"] == "2026-11-16T10:00:00+00:00"
-    assert set(ours[0]) == {"application_id", "posting_id", "posting_title", "applied_at"}
+    assert set(ours[0]) == {"application_id", "posting_id", "posting_title", "applied_at",
+                            "status", "last_stage_reached", "feedback_contact"}  # S-2, S-13
     sams = [a["posting_id"] for a in sign_in(TestClient(app), SAM).get("/me/applications").json()["applications"]]
     assert older in sams and newer not in sams
 

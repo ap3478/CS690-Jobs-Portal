@@ -16,7 +16,7 @@ from jobsboard.compliance.notice import PROFILE_VERSION, Notice, llm_allowed_for
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.postings import PostingRow
 from jobsboard.db.stores import SqlApplicationStore
-from jobsboard.pipeline import Application
+from jobsboard.pipeline import Application, Stage
 from jobsboard.postings import PostingNotFound
 
 Clock = Callable[[], datetime]
@@ -55,6 +55,27 @@ class MyApplication:
     posting_id: str
     posting_title: str
     applied_at: datetime
+    stage: str
+    stage_before_rejection: str | None
+    contact_name: str
+    contact_email: str
+
+    def as_json(self) -> dict:
+        """S-2 §4, S-13 §4: the applicant's label; the stage reached and the contact once rejected."""
+        from datetime import UTC
+
+        from jobsboard import settings
+
+        labels = settings.APPLICANT_STAGE_LABELS
+        rejected = self.stage == Stage.REJECTED.value
+        return {
+            "application_id": self.application_id, "posting_id": self.posting_id,
+            "posting_title": self.posting_title, "applied_at": self.applied_at.astimezone(UTC).isoformat(),
+            "status": labels[self.stage],
+            "last_stage_reached": labels[self.stage_before_rejection]
+            if rejected and self.stage_before_rejection else None,
+            "feedback_contact": {"display_name": self.contact_name, "email": self.contact_email} if rejected else None,
+        }
 
 
 def _existing(session: Session, posting_id: str, applicant_id: str) -> str | None:
@@ -128,8 +149,10 @@ def applications_of(session: Session, applicant_id: str) -> list[MyApplication]:
     """R5: only this employee's applications; newest first, ties by id ascending (D5)."""
     rows = session.execute(
         select(ApplicationRow.application_id, ApplicationRow.posting_id, PostingRow.title,
-               ApplicationRow.applied_at)
+               ApplicationRow.applied_at, ApplicationRow.stage, ApplicationRow.stage_before_rejection,
+               UserRow.display_name, UserRow.email)
         .join(PostingRow, PostingRow.id == ApplicationRow.posting_id)
+        .join(UserRow, UserRow.id == PostingRow.created_by)  # S-13 D1: the posting's recruiter
         .where(ApplicationRow.applicant_id == applicant_id, ApplicationRow.erasure_requested_at.is_(None))  # S-9 D6
         .order_by(ApplicationRow.applied_at.desc(), ApplicationRow.application_id.asc())
     ).all()

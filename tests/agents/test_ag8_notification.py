@@ -145,9 +145,6 @@ def test_notifications_go_with_the_application(application):
 
 # --- stage_changed (S-2, S-13; AG-8 R1, R3), written in the S-2/S-13 design step ------------------
 
-STAGE_CHANGED_SKIP = pytest.mark.skip(reason="AG-8 stage_changed (S-2, S-13) not built yet")
-
-
 def _move(recruiter, application_id: str, *stages: str) -> None:
     for stage in stages:
         assert recruiter.post(f"/applications/{application_id}/stage", json={"to_stage": stage}).status_code == 200
@@ -167,7 +164,6 @@ def _run_notifications() -> None:
         run_inline(run_id)
 
 
-@STAGE_CHANGED_SKIP
 def test_every_move_tells_the_applicant_the_new_label(application, sign_in):
     from jobsboard.api import app
 
@@ -179,7 +175,6 @@ def test_every_move_tells_the_applicant_the_new_label(application, sign_in):
         assert f"Your application for {title} is now: {label}." in texts
 
 
-@STAGE_CHANGED_SKIP
 def test_a_rejection_names_the_stage_reached_and_the_contact(application, sign_in):
     from jobsboard.api import app
 
@@ -191,7 +186,6 @@ def test_a_rejection_names_the_stage_reached_and_the_contact(application, sign_i
     assert expected in _texts(_user("applicant.uk@example.com"))
 
 
-@STAGE_CHANGED_SKIP
 def test_a_stage_change_never_reaches_the_applicants_manager(application, sign_in):
     from jobsboard.api import app
 

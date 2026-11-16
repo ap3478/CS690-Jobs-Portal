@@ -16,7 +16,7 @@ from jobsboard.documents import REFUSAL_MESSAGES
 from jobsboard.orchestrator.runner import start_in
 from jobsboard.orchestrator.workflows import WorkflowKind
 
-KINDS = ("applied", "new_application", "file_refused", "erasure_done")
+KINDS = ("applied", "new_application", "file_refused", "erasure_done", "stage_changed")
 
 
 class NotificationEventRow(Base):
@@ -74,6 +74,13 @@ def text_for(kind: str, data: dict[str, str]) -> str:
     if kind == "file_refused":
         message = REFUSAL_MESSAGES.get(data.get("reason", ""), "file refused")
         return f"Your file {data['filename']} for {data['title']} was refused: {message}."
+    if kind == "stage_changed":
+        text = f"Your application for {data['title']} is now: {data['label']}."
+        if data["stage"] == "Rejected":  # by the stage, not the label (AG-8 R3)
+            if "last_label" in data:
+                text += f" You reached: {data['last_label']}."
+            text += f" For feedback, contact {data['contact_name']} ({data['contact_email']})."
+        return text
     return f"Your erasure request {data['request_id']} is complete."
 
 

@@ -6,14 +6,12 @@ built, with Aditya's approval.
 """
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 
 # AC-5: Given the recruiter has moved the applicant's application to Interview, When the applicant
 # opens their applications list, Then the application shows the label
 # APPLICANT_STAGE_LABELS["Interview"], not "Submitted".
-@pytest.mark.skip(reason="AC-5: S-2 not built yet")
 def test_ac5_applicant_sees_interviewing_not_submitted(sign_in):
     from conftest import acknowledged
     from jobsboard import settings

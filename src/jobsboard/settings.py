@@ -124,6 +124,15 @@ def clamd_settings() -> ClamdSettings:
 # Retention after a posting closes, per jurisdiction (A-15, answers Q-10; AG-4 R7, S-17 R4).
 RETENTION_DAYS = {"UK": 180, "EU": 180, "OTHER": 180}
 
+# S-2 D1 (A-19): the label an applicant sees for each stage. Covers every stage (a test checks it).
+APPLICANT_STAGE_LABELS = {
+    "Applied": "Received",
+    "Screened": "Under review",
+    "Interview": "Interviewing",
+    "Offer": "Offer stage",
+    "Rejected": "Not progressing",
+}
+
 # S-12 D2: the longest fit explanation, in words (AG-7 R2, R3).
 EXPLANATION_MAX_WORDS = 60
 
