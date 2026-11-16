@@ -91,3 +91,44 @@ def new_application() -> Callable[..., tuple[str, str]]:
             return posting["posting_id"], application.application_id
 
     return _new
+
+
+# --- agent contract tests (tests/agents/) -----------------------------------------------------
+
+
+@pytest.fixture
+def ctx(tmp_path):
+    """A test AgentContext: local-disk storage in a temporary folder and the EICAR-aware fake
+    scanner (AG-2 §9)."""
+    from jobsboard.adapters.clamav import FakeScanner
+    from jobsboard.adapters.context import fake_context
+
+    return fake_context(tmp_path, scanner=FakeScanner.eicar_aware())
+
+
+@pytest.fixture
+def received(ctx, new_application) -> Callable[..., str]:
+    """`received(content, filename="resume.docx")` -> document_id of a document as the portal
+    leaves it (S-8 §4: row `received`, bytes in `uploads/`)."""
+    import hashlib
+    import io
+    import uuid
+    from datetime import UTC, datetime
+
+    from jobsboard.db.documents import create_document
+    from jobsboard.db.engine import transaction
+
+    def _received(content: bytes, filename: str = "resume.docx") -> str:
+        _, application_id = new_application()
+        document_id = uuid.uuid4().hex
+        key = f"uploads/{application_id}/{document_id}"
+        ctx.storage.put(key, io.BytesIO(content))
+        with transaction() as s:
+            create_document(
+                s, document_id=document_id, application_id=application_id, filename=filename,
+                declared_content_type=None, upload_key=key, size=len(content),
+                sha256=hashlib.sha256(content).hexdigest(), uploaded_at=datetime.now(UTC),
+            )
+        return document_id
+
+    return _received

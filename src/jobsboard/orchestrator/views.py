@@ -19,9 +19,14 @@ def _ts(t: datetime | None) -> str | None:
 
 
 def runs_for_subject(s: Session, subject_id: str) -> list[dict[str, Any]]:
+    return runs_for_subjects(s, [subject_id])
+
+
+def runs_for_subjects(s: Session, subject_ids: list[str]) -> list[dict[str, Any]]:
+    """Runs of any of these subjects (an application and its documents, S-8 D5), oldest first."""
     runs = s.execute(
         select(WorkflowRunRow)
-        .where(WorkflowRunRow.subject_id == subject_id)
+        .where(WorkflowRunRow.subject_id.in_(subject_ids))
         .order_by(WorkflowRunRow.seq)
     ).scalars().all()
     out: list[dict[str, Any]] = []

@@ -52,15 +52,27 @@ class ClamdScanner:
         raise ScannerUnavailable(f"clamd could not scan the file: {status} {signature}")
 
 
+# The standard, harmless anti-virus test string (www.eicar.org).
+EICAR = b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+
+
 class FakeScanner:
-    """Test double: always clean, always infected, or always unreachable."""
+    """Test double: always clean, always infected, always unreachable, or EICAR-aware (reports a
+    file containing the EICAR test string as infected, like ClamAV; AG-2 §9)."""
 
     ENGINE = "fake-clamav 0"
 
-    def __init__(self, *, infected_with: str | None = None, unavailable: bool = False) -> None:
+    def __init__(
+        self, *, infected_with: str | None = None, unavailable: bool = False, eicar: bool = False
+    ) -> None:
         self.infected_with = infected_with
         self.unavailable = unavailable
+        self.eicar = eicar
         self.scanned: list[bytes] = []
+
+    @classmethod
+    def eicar_aware(cls) -> FakeScanner:
+        return cls(eicar=True)
 
     @classmethod
     def clean(cls) -> FakeScanner:
@@ -77,7 +89,10 @@ class FakeScanner:
     def scan(self, stream: BinaryIO) -> ScanVerdict:
         if self.unavailable:
             raise ScannerUnavailable("ConnectionError: fake scanner is unreachable")
-        self.scanned.append(stream.read())
+        data = stream.read()
+        self.scanned.append(data)
         if self.infected_with:
             return ScanVerdict(True, self.infected_with, self.ENGINE)
+        if self.eicar and EICAR in data:
+            return ScanVerdict(True, "Eicar-Test-Signature", self.ENGINE)
         return ScanVerdict(False, None, self.ENGINE)

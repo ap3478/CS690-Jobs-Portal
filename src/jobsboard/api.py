@@ -4,20 +4,26 @@ Applications are stored in PostgreSQL. Moving a stage, the pipeline view and the
 page are recruiter-only (Phase 0 step 5). S-7: an applicant applies as themselves and lists
 their own applications.
 S-6 postings: create and close (recruiter), the board and posting detail (any signed-in user).
-S-4: a recruiter reads an application's fit score and skill lists."""
+S-4: a recruiter reads an application's fit score and skill lists.
+S-8: an applicant uploads a resume; applicants and recruiters list documents; a recruiter downloads."""
 from __future__ import annotations
 
 import json
+import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, File, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StrictStr
+from sqlalchemy import select
 
+import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
+from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
 from jobsboard.applications import (
     AlreadyApplied,
     PostingNotOpen,
@@ -39,12 +45,25 @@ from jobsboard.auth.web import (
     require_role,
 )
 from jobsboard.auth.web import router as auth_router
+from jobsboard.db import documents as document_store
 from jobsboard.db import postings as posting_store
 from jobsboard.db.engine import transaction
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.scores import score_view
 from jobsboard.db.stores import SqlApplicationStore, application_exists
-from jobsboard.orchestrator.views import runs_for_subject
+from jobsboard.documents import (
+    CONTENT_TYPES,
+    MAX_DOCUMENTS,
+    REFUSAL_MESSAGES,
+    ApplicationClosed,
+    DocumentNotFound,
+    TooManyDocuments,
+    clean_filename,
+    derive_status,
+)
+from jobsboard.orchestrator.models import WorkflowRunRow
+from jobsboard.orchestrator.runner import start as start_workflow
+from jobsboard.orchestrator.views import runs_for_subjects
 from jobsboard.pipeline import (
     Application,
     ApplicationNotFound,
@@ -54,6 +73,7 @@ from jobsboard.pipeline import (
     move_stage,
 )
 from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingNotFound, make_draft
+from jobsboard.settings import storage_settings
 
 app = FastAPI(title="Internal Jobs Board")
 app.include_router(auth_router)
@@ -138,7 +158,8 @@ def workflow(application_id: str, _user: Recruiter) -> dict:
     with transaction() as session:
         if not application_exists(session, application_id):
             raise ApplicationNotFound(application_id)
-        return {"application_id": application_id, "runs": runs_for_subject(session, application_id)}
+        subjects = [application_id] + [d.id for d in document_store.documents_of(session, application_id)]
+        return {"application_id": application_id, "runs": runs_for_subjects(session, subjects)}
 
 
 # --- S-6 postings (docs/design/S-6.md) -------------------------------------------------------
@@ -290,3 +311,140 @@ def application_detail(application_id: str, _user: Recruiter) -> dict:
             "stage": row.stage,
             **score_view(session, application_id),
         }
+
+
+# --- S-8 resume upload (docs/design/S-8.md) ----------------------------------------------------
+
+
+def get_storage() -> LocalDiskStorage:
+    """File storage from settings, read per request (tests point JOBSBOARD_STORAGE_DIR elsewhere)."""
+    cfg = storage_settings()
+    return LocalDiskStorage(cfg.directory, cfg.max_bytes, cfg.max_file_bytes)
+
+
+StorageDep = Annotated[LocalDiskStorage, Depends(get_storage)]
+
+
+@app.exception_handler(ApplicationClosed)
+def _application_closed(_: Request, exc: ApplicationClosed) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {
+        "error": "application_closed", "application_id": exc.application_id}})
+
+
+@app.exception_handler(TooManyDocuments)
+def _too_many_documents(_: Request, exc: TooManyDocuments) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {
+        "error": "too_many_documents", "application_id": exc.application_id, "max": exc.maximum}})
+
+
+@app.exception_handler(FileTooLarge)
+def _too_large(_: Request, exc: FileTooLarge) -> JSONResponse:
+    return JSONResponse(status_code=413, content={"detail": {"error": "too_large", "max_bytes": exc.max_file_bytes}})
+
+
+@app.exception_handler(StorageFull)
+def _storage_full(_: Request, exc: StorageFull) -> JSONResponse:
+    return JSONResponse(status_code=507, content={"detail": {"error": "storage_full"}})
+
+
+@app.exception_handler(DocumentNotFound)
+def _document_not_found(_: Request, exc: DocumentNotFound) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": {
+        "error": "document_not_found", "document_id": exc.document_id}})
+
+
+def _visible_application(session, application_id: str, user: SignedInUser) -> ApplicationRow:
+    """R5: the application's own applicant, or any recruiter; anyone else gets the same 404."""
+    row = session.get(ApplicationRow, application_id)
+    allowed = row is not None and (user.role is Role.RECRUITER or row.applicant_id == user.id)
+    if not allowed:
+        raise ApplicationNotFound(application_id)
+    return row
+
+
+@app.post("/applications/{application_id}/documents", status_code=202)
+def upload_document(
+    application_id: str,
+    user: Applicant,
+    storage: StorageDep,
+    now: Clock,
+    file: Annotated[UploadFile | None, File()] = None,
+) -> dict:
+    """S-8 §4, checks in order: 401/403, 404, 422, 409 closed, 409 too many, 413, 507."""
+    with transaction() as session:
+        row = _visible_application(session, application_id, user)  # applicants: own only (R5)
+        if file is None:
+            raise RequestValidationError(
+                [{"type": "missing", "loc": ("body", "file"), "msg": "Field required", "input": None}]
+            )
+        if row.stage == Stage.REJECTED.value:
+            raise ApplicationClosed(application_id)
+        if document_store.count_for_application(session, application_id) >= MAX_DOCUMENTS:
+            raise TooManyDocuments(application_id)
+
+    document_id = uuid.uuid4().hex
+    upload_key = f"uploads/{application_id}/{document_id}"
+    stored = storage.put(upload_key, file.file)  # FileTooLarge -> 413, StorageFull -> 507 (R1)
+    with transaction() as session:
+        document_store.create_document(
+            session, document_id=document_id, application_id=application_id,
+            filename=clean_filename(file.filename), declared_content_type=file.content_type,
+            upload_key=upload_key, size=stored.size, sha256=stored.sha256, uploaded_at=now(),
+        )
+    start_workflow("document", document_id, now=now)
+    return {"document_id": document_id, "status": "processing"}
+
+
+@app.get("/applications/{application_id}/documents")
+def list_documents(application_id: str, user: CurrentUser) -> dict:
+    with transaction() as session:
+        _visible_application(session, application_id, user)
+        docs = document_store.documents_of(session, application_id)
+        latest_runs: dict[str, str] = {}
+        for run in session.execute(
+            select(WorkflowRunRow).where(WorkflowRunRow.subject_id.in_([d.id for d in docs]))
+            .order_by(WorkflowRunRow.seq)
+        ).scalars():
+            latest_runs[run.subject_id] = run.status
+        statuses = {d.id: derive_status(d.scan_status, latest_runs.get(d.id)) for d in docs}
+        clean = [d for d in docs if statuses[d.id] == "clean"]
+        current = max(clean, key=lambda d: (d.uploaded_at, d.id)).id if clean else None
+        return {"documents": [
+            {
+                "document_id": d.id,
+                "filename": d.filename,
+                "size": d.size,
+                "sha256": d.sha256,
+                "status": statuses[d.id],
+                "refused_reason": d.refused_reason,
+                "refused_message": REFUSAL_MESSAGES.get(d.refused_reason) if d.refused_reason else None,
+                "scan_engine_version": d.scan_engine_version,
+                "uploaded_at": d.uploaded_at.astimezone(UTC).isoformat(),
+                "current": d.id == current,
+            }
+            for d in docs
+        ]}
+
+
+@app.get("/documents/{document_id}/download")
+def download_document(document_id: str, _user: Recruiter, storage: StorageDep) -> Response:
+    """S-8 §4: clean files only; any recruiter until Q-12 (D3); one 404 for every other case."""
+    with transaction() as session:
+        doc = document_store.get_document(session, document_id)
+        if doc is None or doc.scan_status != "clean" or not doc.storage_key:
+            raise DocumentNotFound(document_id)
+        key, filename, kind = doc.storage_key, doc.filename, doc.detected_type
+    try:
+        with storage.open(key) as f:
+            content = f.read()
+    except ObjectNotFound:
+        raise DocumentNotFound(document_id) from None
+    ascii_name = filename.encode("ascii", "replace").decode().replace('"', "_").replace("?", "_")
+    return Response(
+        content=content,
+        media_type=CONTENT_TYPES.get(kind or "", "application/octet-stream"),
+        headers={
+            "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

@@ -10,6 +10,7 @@ import os
 import socket
 import time
 
+import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
 from jobsboard.adapters.context import build_context
 from jobsboard.agents.base import AgentContext
 from jobsboard.orchestrator.runner import claim_job, execute_job
@@ -40,8 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    # Workflows register themselves when their module is imported. None are defined yet;
-    # each is added here as its agents are built (Phase 1).
+    # Workflows register themselves when their module is imported (the document workflow above);
+    # each new one is imported at the top of this file as its agents are built.
     wid = worker_id()
     ctx = build_context()
     if args.once:
