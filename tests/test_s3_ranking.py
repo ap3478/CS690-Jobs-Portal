@@ -5,7 +5,6 @@ in Milestone 1, so each test is skipped with a reason naming its AC ID. Do not d
 weaken these tests; remove the skip only when S-3 is built.
 """
 
-import pytest
 
 FLAG = "Does not meet minimum"
 
@@ -13,7 +12,6 @@ FLAG = "Does not meet minimum"
 # AC-6: Given posting P requires {Java, kdb+}; applicant A has both with fit score 40;
 # applicant B has only Java with fit score 90. When the recruiter opens the ranked list for P,
 # Then A is listed above B, and B shows the flag "Does not meet minimum" while A shows no flag.
-@pytest.mark.skip(reason="AC-6: S-3 not built in Milestone 1")
 def test_ac6_flagged_never_above_qualified():
     from jobsboard.ranking import Candidate, rank_applicants
 
@@ -33,7 +31,6 @@ def test_ac6_flagged_never_above_qualified():
 # AC-7: Given posting P requires {Java}; applicants A, B, C all have Java, with fit scores
 # 55, 80, 70. When the recruiter opens the ranked list for P, Then the list shows B, C, A
 # in that order, with no flags.
-@pytest.mark.skip(reason="AC-7: S-3 not built in Milestone 1")
 def test_ac7_qualified_ordered_by_fit_score():
     from jobsboard.ranking import Candidate, rank_applicants
 
@@ -53,7 +50,6 @@ def test_ac7_qualified_ordered_by_fit_score():
 # AC-8: Given posting P requires {Java, kdb+}; applicant B (stage Applied) has only Java.
 # When the recruiter opens the ranked list for P, Then B still appears in the list, flagged
 # "Does not meet minimum", and B's stage is still Applied.
-@pytest.mark.skip(reason="AC-8: S-3 not built in Milestone 1")
 def test_ac8_flagged_applicant_kept_and_stage_unchanged(sign_in, new_application):
     from fastapi.testclient import TestClient
 
