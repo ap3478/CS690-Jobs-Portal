@@ -1377,3 +1377,17 @@ risk:      Expected value changed with approval: an erased application with no d
            reports rows_deleted 3 (its two notification events are deleted too). Two dev-only
            accounts (live.boss@, live.report@example.com) were added to the development database
            for the live check. Stage-change notices wait on Q-1; manager notices on Q-7.
+
+## Entry 62
+artifact:  Stale status lines fixed (docs only). docs/design/AG-1.md and AG-3.md: "designed only" →
+           built 2026-11-15 with S-8 task 1 (entry 45), with their passing ACs and contract test
+           files; AG-4.md: AC-27 passes since Scout (2026-11-16); S-1.md: new status line (built
+           2026-11-09 in Milestone 1, commits bb06aba, fe749ff, 6889508; PostgreSQL since plan v2
+           step 2; AC-1 to AC-4 pass). Branch docs/status-lines.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "fix the stale status lines"; "yes, go ahead" (plan); commit and merge as
+           planned.
+review:    Aditya approved the plan. Merged after CI (personal clone).
+checks:    python -m pytest -q → 502 passed, 1 warning. ruff check . → clean.
+evidence:  LEDGER entries 45, 50, 52; git log for S-1
+risk:      None: status text only.

@@ -1,7 +1,7 @@
 # Agent design doc AG-3: Scribe (extraction)
 
 **Stories:** S-8 (and S-14, stretch). **Owner:** Abraham. **LLM:** no.
-**Status:** designed only. Gap-checked 2026-11-15: `AG-3-gap-check-reply.md`, `AG-3-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-15 with S-8 task 1 (LEDGER entry 45); AC-14 passes; contract tests in `tests/agents/test_ag3_extraction.py`; OCR (S-14) not built. Gap-checked 2026-11-15: `AG-3-gap-check-reply.md`, `AG-3-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 Skill extraction needs the resume's text. PDF and DOCX resumes must give usable text without the applicant converting them (E-18).
