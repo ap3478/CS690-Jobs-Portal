@@ -1323,3 +1323,29 @@ evidence:  S-11.md D1 to D4; E-15 (INT-03:P08); S-5; backlog AC-17
 risk:      Two corrections to my own design at build time: the create response does not include
            hiring_manager (AC-12 compares it with the employee view; AC-12 unchanged), and the 422
            body uses S-6's "reason", not "message". No existing test changed.
+
+## Entry 60
+artifact:  S-5 (applying does not notify my current manager) and AG-8 Herald (notifications)
+           designed and gap-checked, with tests. New docs/design/S-5.md (GET /me/notifications;
+           the manager is never a recipient; list only), AG-8.md revised (four events through an
+           outbox whose run is queued in the same transaction via a new Conductor helper
+           start_in; texts; recipients; migration 0014 with notification_events, notifications,
+           erasure_requests.requester_id). S-9.md §5 amended (requester_id while pending).
+           S-5/AG-8-gap-check-reply.md (verbatim) and -gap-adjudication.md. Skipped tests:
+           tests/test_s5_manager_not_notified.py (AC-10), tests/agents/test_ag8_notification.py
+           (7). Traceability AC-10; README map and Herald rows; plan. Branch
+           design/s5-ag8-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "start with S-5"; answers: all four events; the manager never, for anything;
+           list only; "yes" (commit and merge).
+review:    S-5 D1 to D3 decided by Aditya in the session; adjudications marked for review by
+           Aditya Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    73 questions (AG-8 37, S-5 36): 69 real gaps decided, 4 answered; none needed a new
+           decision. Q-1, Q-7, Q-14 stay open. python -m pytest -q → 485 passed, 8 skipped,
+           1 warning. ruff check . → clean.
+evidence:  E-1, E-8, E-9, E-10; S-9 R5; S-11 D2; backlog AC-10
+risk:      S-9 changes: erasure_requests holds the requester's user id while pending (cleared
+           when done). Stage-change notices wait on Q-1; manager notices on Q-7; recruiter notice
+           of refused files on Q-14. Tests were written against designed interfaces and may need
+           setup fixes at build time (expected values stay).
