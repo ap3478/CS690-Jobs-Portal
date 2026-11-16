@@ -1349,3 +1349,31 @@ risk:      S-9 changes: erasure_requests holds the requester's user id while pen
            when done). Stage-change notices wait on Q-1; manager notices on Q-7; recruiter notice
            of refused files on Q-14. Tests were written against designed interfaces and may need
            setup fixes at build time (expected values stay).
+
+## Entry 61
+artifact:  S-5 and AG-8 Herald built: in-app notifications; the applicant's manager is never told.
+           New src/jobsboard/notifications.py (tables, emit with the run queued in the caller's
+           transaction, texts, notifications_for), agents/notification.py (recipients, manager
+           rule, idempotent insert), orchestrator/notification_workflow.py, migration 0014.
+           runner.py: start_in (start now uses it). Emitters: applications.apply (applied,
+           new_application), db/documents.mark_refused (file_refused, first refusal only),
+           erasure.request_erasure (requester_id), agents/erasure.py (erasure_done; clears
+           requester_id; counts notification rows). api.py GET /me/notifications; api.py and
+           worker.py register the workflow; workflows.py NOTIFICATION. Tests: skips removed on
+           AC-10 and tests/agents/test_ag8_notification.py; tests/agents/test_ag9_erasure.py
+           rows_deleted 1 → 3 (approved); new tests/test_s5_rules.py (9). S-5.md, AG-8.md, AG-9.md
+           §5 and R1, plan. Branch build/s5-herald.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers" (with the 1 → 3
+           change); "yes" (commit and merge).
+review:    Aditya approved the plan, the skip removals and the one expected-value change. Merged
+           at Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 502 passed, 1 warning (three runs; nothing skipped). ruff check .
+           → clean. alembic 0014 up, down, up. Live in Docker: a recruiter's direct report and
+           another employee applied to that recruiter's posting; both applicants got "received";
+           the recruiter got exactly one "new application" (the other employee's).
+evidence:  S-5.md D1 to D4; AG-8.md; E-1, E-8, E-9, E-10; backlog AC-10
+risk:      Expected value changed with approval: an erased application with no documents now
+           reports rows_deleted 3 (its two notification events are deleted too). Two dev-only
+           accounts (live.boss@, live.report@example.com) were added to the development database
+           for the live check. Stage-change notices wait on Q-1; manager notices on Q-7.

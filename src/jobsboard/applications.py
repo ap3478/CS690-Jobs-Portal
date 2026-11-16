@@ -103,7 +103,13 @@ def apply(
               "notice_version": notice.notice_version, "notice_ack_at": t, "lawful_basis": "legitimate_interests"}
     try:
         with session.begin_nested():  # a savepoint, so a lost race leaves the session usable
-            return SqlApplicationStore(session).create(posting_id, applicant_id, applied_at=t, frozen=frozen)
+            application = SqlApplicationStore(session).create(posting_id, applicant_id, applied_at=t, frozen=frozen)
+        # S-5 / AG-8 §4: two events, their notification runs queued in this same transaction.
+        from jobsboard.notifications import emit
+
+        emit(session, "applied", application_id=application.application_id, data={"title": posting.title})
+        emit(session, "new_application", application_id=application.application_id, data={"title": posting.title})
+        return application
     except IntegrityError:
         # R6: another request for the same employee and posting committed first.
         winner = _existing(session, posting_id, applicant_id)

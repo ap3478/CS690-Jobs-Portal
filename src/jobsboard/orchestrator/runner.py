@@ -72,23 +72,30 @@ class ClaimedJob:
 
 def start(workflow_name: str, subject_id: str, *, now: Clock = utcnow) -> str:
     """Create a run and queue its first step. Returns the run id."""
+    with transaction() as s:
+        return start_in(s, workflow_name, subject_id, now=now)
+
+
+def start_in(s: Session, workflow_name: str, subject_id: str, *, now: Clock = utcnow) -> str:
+    """`start`, but in the caller's transaction (AG-8 D1): the run exists exactly when the
+    caller's other writes commit. Returns the run id."""
     workflow = get_workflow(workflow_name)
     first = workflow.steps[0].name
     t = now()
     run_id = uuid.uuid4().hex
-    with transaction() as s:
-        s.add(
-            WorkflowRunRow(
-                id=run_id,
-                workflow=workflow.name,
-                subject_id=subject_id,
-                status=RunStatus.RUNNING.value,
-                current_step=first,
-                started_at=t,
-            )
+    s.add(
+        WorkflowRunRow(
+            id=run_id,
+            workflow=workflow.name,
+            subject_id=subject_id,
+            status=RunStatus.RUNNING.value,
+            current_step=first,
+            started_at=t,
         )
-        s.flush()
-        s.add(JobRow(run_id=run_id, step=first, run_after=t, attempts=0))
+    )
+    s.flush()
+    s.add(JobRow(run_id=run_id, step=first, run_after=t, attempts=0))
+    s.flush()
     return run_id
 
 

@@ -25,6 +25,7 @@ from starlette.background import BackgroundTask
 
 import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
 import jobsboard.orchestrator.erasure_workflow  # noqa: F401  (registers the erasure workflow)
+import jobsboard.orchestrator.notification_workflow  # noqa: F401  (registers the notification workflow)
 from jobsboard import storage_alerts
 from jobsboard.adapters.mail import Mailer, build_mailer
 from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
@@ -69,6 +70,7 @@ from jobsboard.documents import (
     derive_status,
 )
 from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
+from jobsboard.notifications import notifications_for
 from jobsboard.orchestrator.models import WorkflowRunRow
 from jobsboard.orchestrator.runner import start as start_workflow
 from jobsboard.orchestrator.views import runs_for_subjects
@@ -367,6 +369,13 @@ def apply(
         row = session.get(ApplicationRow, application.application_id)
         return {**_to_json(application), "applied_at": row.applied_at.astimezone(UTC).isoformat(),
                 "jurisdiction": row.jurisdiction}
+
+
+@app.get("/me/notifications")
+def my_notifications(user: CurrentUser) -> dict:
+    """S-5 §4: the caller's own notifications, newest first; list only (D3)."""
+    with transaction() as session:
+        return {"notifications": notifications_for(session, user.id)}
 
 
 @app.get("/me/applications")

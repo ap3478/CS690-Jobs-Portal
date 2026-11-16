@@ -30,6 +30,7 @@ class WorkflowKind(str, Enum):
     POSTING_CHANGE = "posting_change"
     ERASURE = "erasure"
     STAGE_CHANGED = "stage_changed"
+    NOTIFICATION = "notification"  # AG-8: one run per notification event
 
 
 class WorkflowError(Exception):

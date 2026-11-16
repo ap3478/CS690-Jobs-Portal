@@ -126,8 +126,17 @@ def mark_refused(
     signature: str | None = None,
     engine_version: str | None = None,
 ) -> None:
-    """Porter (AG-1 R2) or Sentinel (AG-2 R6): the bytes are already deleted."""
+    """Porter (AG-1 R2) or Sentinel (AG-2 R6): the bytes are already deleted. The first time a
+    document is refused, the applicant is told (AG-8 §4, `file_refused`)."""
     row = _row(s, document_id)
+    if row.scan_status != "refused":
+        from jobsboard.db.models import ApplicationRow
+        from jobsboard.db.postings import PostingRow
+        from jobsboard.notifications import emit
+
+        posting = s.get(PostingRow, s.get(ApplicationRow, row.application_id).posting_id)
+        emit(s, "file_refused", application_id=row.application_id,
+             data={"title": posting.title, "filename": row.filename, "reason": reason})
     row.scan_status, row.refused_reason, row.storage_key, row.scanned_at = "refused", reason, None, now
     if detected_type is not None:
         row.detected_type = detected_type

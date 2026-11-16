@@ -1,7 +1,7 @@
 # Agent design doc AG-8: Herald (notification)
 
 **Stories:** S-5 (and S-2, S-13 later). **Owner:** Aditya. **LLM:** no.
-**Status:** designed only; revised 2026-11-16 for S-5. Gap-checked 2026-11-16: `AG-8-gap-check-reply.md`, `AG-8-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-16 (four events; contract tests pass; migration 0014); revised 2026-11-16 for S-5. Gap-checked 2026-11-16: `AG-8-gap-check-reply.md`, `AG-8-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 Applicants want to know their application went through (E-1, E-8) and must never have their current manager told (E-8, E-10). Recruiters want to know a posting has a new applicant.
