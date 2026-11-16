@@ -16,13 +16,16 @@ from datetime import UTC, datetime
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, File, Request, Response, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StrictStr
 from sqlalchemy import select
+from starlette.background import BackgroundTask
 
 import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
+from jobsboard import storage_alerts
+from jobsboard.adapters.mail import Mailer, build_mailer
 from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
 from jobsboard.applications import (
     AlreadyApplied,
@@ -325,6 +328,14 @@ def get_storage() -> LocalDiskStorage:
 StorageDep = Annotated[LocalDiskStorage, Depends(get_storage)]
 
 
+def get_mailer() -> Mailer:
+    """The alert mailer (S-8 R6); tests override it with a FakeMailer."""
+    return build_mailer()
+
+
+MailerDep = Annotated[Mailer, Depends(get_mailer)]
+
+
 @app.exception_handler(ApplicationClosed)
 def _application_closed(_: Request, exc: ApplicationClosed) -> JSONResponse:
     return JSONResponse(status_code=409, content={"detail": {
@@ -362,15 +373,18 @@ def _visible_application(session, application_id: str, user: SignedInUser) -> Ap
     return row
 
 
-@app.post("/applications/{application_id}/documents", status_code=202)
+@app.post("/applications/{application_id}/documents", status_code=202, response_model=None)
 def upload_document(
     application_id: str,
     user: Applicant,
     storage: StorageDep,
     now: Clock,
+    mailer: MailerDep,
+    background: BackgroundTasks,
     file: Annotated[UploadFile | None, File()] = None,
-) -> dict:
-    """S-8 §4, checks in order: 401/403, 404, 422, 409 closed, 409 too many, 413, 507."""
+) -> dict | JSONResponse:
+    """S-8 §4, checks in order: 401/403, 404, 422, 409 closed, 409 too many, 413, 507. Storage
+    alerts (R6) are emailed after the response, so they never delay or change it."""
     with transaction() as session:
         row = _visible_application(session, application_id, user)  # applicants: own only (R5)
         if file is None:
@@ -384,7 +398,12 @@ def upload_document(
 
     document_id = uuid.uuid4().hex
     upload_key = f"uploads/{application_id}/{document_id}"
-    stored = storage.put(upload_key, file.file)  # FileTooLarge -> 413, StorageFull -> 507 (R1)
+    try:
+        stored = storage.put(upload_key, file.file)  # FileTooLarge -> 413 (R1)
+    except StorageFull as exc:  # 507, and the "full" alert after the response (R6)
+        return JSONResponse(status_code=507, content={"detail": {"error": "storage_full"}},
+                            background=BackgroundTask(storage_alerts.on_storage_full, exc.used_bytes,
+                                                      exc.max_bytes, mailer=mailer, now=now()))
     with transaction() as session:
         document_store.create_document(
             session, document_id=document_id, application_id=application_id,
@@ -392,6 +411,8 @@ def upload_document(
             upload_key=upload_key, size=stored.size, sha256=stored.sha256, uploaded_at=now(),
         )
     start_workflow("document", document_id, now=now)
+    background.add_task(storage_alerts.after_upload, storage.used_bytes(), storage.max_bytes,
+                        mailer=mailer, now=now())  # the 80% warning, if due (R6)
     return {"document_id": document_id, "status": "processing"}
 
 
