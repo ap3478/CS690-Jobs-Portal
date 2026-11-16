@@ -3,7 +3,7 @@ E-5;E-6;E-7,S-1,AC-1,tests/test_s1_pipeline.py::test_ac1_applied_to_screened_lis
 E-5;E-6;E-7,S-1,AC-2,tests/test_s1_pipeline.py::test_ac2_skip_applied_to_interview_refused
 E-5;E-6;E-7,S-1,AC-3,tests/test_s1_pipeline.py::test_ac3_interview_to_rejected_listed_under_rejected
 E-5;E-6;E-7,S-1,AC-4,tests/test_s1_pipeline.py::test_ac4_rejected_to_screened_refused
-E-1;E-2;E-3,S-2,AC-5,Not yet written
+E-1;E-2;E-3,S-2,AC-5,tests/test_s2_applicant_status.py::test_ac5_applicant_sees_interviewing_not_submitted
 E-11;E-12;E-13;E-14,S-3,AC-6,tests/test_s3_ranking.py::test_ac6_flagged_never_above_qualified
 E-11;E-12;E-13;E-14,S-3,AC-7,tests/test_s3_ranking.py::test_ac7_qualified_ordered_by_fit_score
 E-11;E-12;E-13;E-14,S-3,AC-8,tests/test_s3_ranking.py::test_ac8_flagged_applicant_kept_and_stage_unchanged
@@ -17,7 +17,7 @@ E-20,S-9,AC-15,tests/test_s9_erasure.py::test_ac15_erasure_within_limit
 E-6,S-10,AC-16,Not yet written
 E-15,S-11,AC-17,tests/test_s11_compare.py::test_ac17_comparison_shows_all_interview_candidates
 A-7 (Assumption),S-12,AC-18,tests/test_s12_explanation.py::test_ac18_explanation_names_matched_and_missing
-E-3;E-4,S-13,AC-19,Not yet written
+E-3;E-4,S-13,AC-19,tests/test_s13_rejection_notice.py::test_ac19_rejection_shows_stage_reached_and_contact
 E-19,S-14,AC-20,Not yet written
 A-10 (Assumption),S-15,AC-21,tests/test_s15_security_scan.py::test_ac21_eicar_refused
 A-10 (Assumption),S-15,AC-22,tests/test_s15_security_scan.py::test_ac22_macro_docx_refused

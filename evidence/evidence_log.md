@@ -60,13 +60,15 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-16 | We assume the fictional company transfers UK and EU applicants' data to its US headquarters under an intra-group agreement: EU Standard Contractual Clauses for the Dublin office and the UK International Data Transfer Agreement for the London office. A real company's Legal would decide; this answers Q-11 for the project. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 | A-17 | We assume every special-category (Art 9) and criminal-offence (Art 10) finding holds a UK or EU application for a person's review, while age, photo and marital status are redacted and recorded only; applicants under the other profile are never held. This answers Q-15. Decided by Aditya Pothuri on 2026-11-15. | Team | Assumption | AP |
 | A-18 | We assume applicants with equal fit scores in the ranked list are ordered by when they applied, earliest first, then by application id, so the order never changes between views. This answers Q-6. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
+| A-19 | We assume applicants see plain-language labels for their application's stage: Applied → Received, Screened → Under review, Interview → Interviewing, Offer → Offer stage, Rejected → Not progressing (`APPLICANT_STAGE_LABELS`). This answers Q-1's first part. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
+| A-20 | We assume a rejection is visible to the applicant as soon as the recruiter moves the application to Rejected, together with the last stage reached and the posting's recruiter (name and work email) as the contact for feedback; every stage move also sends the applicant an in-app notice. This answers Q-1's second part. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
 
 ## Q entries
 
 | ID | Claim | Source | Status | Owner |
 | --- | --- | --- | --- | --- |
-| Q-1 | Which stage names should an applicant see: every internal stage (Screened, Interview), or a coarser status? When does a rejection become visible to them? | INT-05:P08, INT-05:P11 | Open | AP |
-| Q-2 | **Disagreement:** INT-04:P10 says internal candidates can track progress in the system, but INT-05:P08 says the portal showed only "Submitted" the whole time. Which is typical, and what exactly can applicants see today? | INT-04:P10, INT-05:P08 | Open | AP |
+| Q-1 | Which stage names should an applicant see: every internal stage (Screened, Interview), or a coarser status? When does a rejection become visible to them? | INT-05:P08, INT-05:P11 | Answered (A-19, A-20, 2026-11-16) | AP |
+| Q-2 | **Disagreement:** INT-04:P10 says internal candidates can track progress in the system, but INT-05:P08 says the portal showed only "Submitted" the whole time. Which is typical, and what exactly can applicants see today? | INT-04:P10, INT-05:P08 | Answered by the design (A-19; the conflicting evidence stays recorded), 2026-11-16 | AP |
 | Q-3 | What happens to an application at Offer when the offer is declined or rescinded: does it move to Rejected, to a new stage, or stay at Offer? | Team | Open | AP |
 | Q-4 | Who can set an application to Withdrawn (the applicant, the recruiter, or both), and can a withdrawn application be reopened? | INT-02:P06, INT-05:P15 | Open | AE |
 | Q-5 | Can a recruiter override the "Does not meet minimum" flag for an applicant with transferable experience, and should an overridden applicant then rank with those who meet the minimum? | INT-04:P06, INT-04:P07 | Open | KV |
