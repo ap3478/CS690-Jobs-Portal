@@ -1,7 +1,7 @@
 # Agent design doc AG-9: Sweeper (erasure)
 
 **Story:** S-9. **Owner:** Aditya (this clone; originally Abraham). **LLM:** no.
-**Status:** designed only; revised 2026-11-16 to match what is built. Gap-checked 2026-11-16: `AG-9-gap-check-reply.md`, `AG-9-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1. See also `docs/design/S-9.md`.
+**Status:** built 2026-11-16; contract tests pass. Revised 2026-11-16 to match what is built. Gap-checked 2026-11-16: `AG-9-gap-check-reply.md`, `AG-9-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1. See also `docs/design/S-9.md`.
 
 ## 1. Problem
 Applicants wonder whether their resume stays on file (E-20), and right to erasure is a proposal scope item. An application's personal data now sits in many tables, three storage areas and in workflow runs that point at documents without a foreign key (architecture D5).

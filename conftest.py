@@ -35,6 +35,8 @@ def _test_database_url() -> str:
 def pytest_configure(config: pytest.Config) -> None:
     # Set before the app reads its settings, so tests never touch the development database.
     os.environ["JOBSBOARD_DATABASE_URL"] = _test_database_url()
+    # A fixed key for tests only (S-9 D2); the real one lives in the developer's .env.
+    os.environ["ERASURE_HASH_KEY"] = "test-only-erasure-hash-key"
 
 
 @pytest.fixture(scope="session", autouse=True)

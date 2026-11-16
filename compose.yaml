@@ -19,6 +19,8 @@ x-app-env: &app-env
   SMTP_FROM: ${SMTP_FROM:-jobsboard@example.com}
   SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
   JOBSBOARD_STORAGE_MAX_BYTES: ${JOBSBOARD_STORAGE_MAX_BYTES:-2147483648}
+  # Erasure (S-9 D2): the secret key for the keyed hashes. Required; generate it once.
+  ERASURE_HASH_KEY: ${ERASURE_HASH_KEY:?set ERASURE_HASH_KEY in .env (see .env.example)}
 
 services:
   db:
