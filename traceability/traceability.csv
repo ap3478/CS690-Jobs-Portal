@@ -22,13 +22,13 @@ E-19,S-14,AC-20,Not yet written
 A-10 (Assumption),S-15,AC-21,tests/test_s15_security_scan.py::test_ac21_eicar_refused
 A-10 (Assumption),S-15,AC-22,tests/test_s15_security_scan.py::test_ac22_macro_docx_refused
 A-10 (Assumption),S-15,AC-23,tests/test_s15_security_scan.py::test_ac23_clean_docx_accepted_and_hash_kept
-E-20;A-8;A-9,S-16,AC-24,Not yet written
-E-20;A-8;A-9,S-16,AC-25,Not yet written
-E-20;A-8;A-9,S-16,AC-26,Not yet written
-E-20;A-8;A-9,S-16,AC-27,Not yet written
-A-8 (Assumption),S-17,AC-28,Not yet written
-A-8 (Assumption),S-17,AC-29,Not yet written
-A-8 (Assumption),S-17,AC-30,Not yet written
+E-20;A-8;A-9,S-16,AC-24,tests/test_s16_compliance.py::test_ac24_uk_identifiers_and_health_redacted_and_held
+E-20;A-8;A-9,S-16,AC-25,tests/test_s16_compliance.py::test_ac25_us_identifiers_redacted_health_flagged_only
+E-20;A-8;A-9,S-16,AC-26,tests/test_s16_compliance.py::test_ac26_no_notice_not_submitted
+E-20;A-8;A-9,S-16,AC-27,tests/test_s16_compliance.py::test_ac27_uk_no_approved_llm_uses_rules
+A-8 (Assumption),S-17,AC-28,tests/test_s17_offices.py::test_ac28_us_employee_london_posting_is_uk
+A-8 (Assumption),S-17,AC-29,tests/test_s17_offices.py::test_ac29_moving_office_keeps_jurisdiction
+A-8 (Assumption),S-17,AC-30,tests/test_s17_offices.py::test_ac30_no_country_is_eu
 Team design need,S-18,AC-31,tests/test_s18_workflow.py::test_ac31_scan_unavailable_fails_after_three_attempts
 Team design need,S-18,AC-32,tests/test_s18_workflow.py::test_ac32_review_approved_continues_to_ranking
 Team design need,S-18,AC-33,tests/test_s18_workflow.py::test_ac33_erasure_cancels_running_workflow

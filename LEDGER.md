@@ -1023,3 +1023,30 @@ evidence:  A-14; docs/design/S-8.md R6, D4
 risk:      Real delivery needs SMTP settings in .env (not configured). A failed send keeps its
            time slot, so the next attempt waits for the window. The development database keeps the
            alert times from the live check (they expire within a day).
+
+## Entry 48
+artifact:  S-17 design doc (new) and gap checks for S-17 and AG-4 (Warden), with their acceptance
+           tests. docs/design/S-17.md (jurisdiction from offices, frozen at apply; privacy-notice
+           endpoint; apply requires acknowledging the current notice; recruiter view shows the
+           jurisdiction); AG-4.md revised (§6.1 detection rules, tokens, finding kinds and actions,
+           review policy, retention, data). S-17/AG-4-gap-check-reply.md (verbatim) and
+           -gap-adjudication.md. Skipped tests: tests/test_s17_offices.py (AC-28 to AC-30),
+           tests/test_s16_compliance.py (AC-24 to AC-27). evidence_log.md: A-15 (retention 180
+           days), A-16 (transfer basis: Dublin EU SCCs, London UK IDTA, intra-group), A-17 (review
+           policy); Q-10, Q-11, Q-15 answered. backlog.md retention setting; traceability rows
+           AC-24 to AC-30; plan; README map. Branch design/s17-ag4-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by two fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "yes" (plan); "yes, go ahead"; answers: retention 6 months for all regions;
+           Art 9 and 10 findings held for review, the rest recorded; intra-group SCCs/IDTA;
+           privacy@example.com; "yes, commit and merge it with the ledger entry".
+review:    Decisions taken by Aditya in the session; adjudications marked for review by Aditya
+           Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    89 questions (S-17 43, AG-4 46): 82 real gaps decided, 7 answered; only Q-13 stays
+           open (default: no approved LLM provider). python -m pytest -q → 254 passed, 13 skipped,
+           1 warning. ruff check . → clean.
+evidence:  A-8, A-9, A-15, A-16, A-17; docs/design/compliance-sources.md; backlog AC-24 to AC-30
+risk:      A-15 to A-17 are team decisions for a fictional company, not legal advice (A-9). When
+           S-17 is built, tests that apply without a notice acknowledgement change their setup
+           (S-17 D6; expected values unchanged). Known detection gaps: referees' names, free-form
+           addresses, photos.
