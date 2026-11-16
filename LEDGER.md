@@ -1391,3 +1391,27 @@ review:    Aditya approved the plan. Merged after CI (personal clone).
 checks:    python -m pytest -q → 502 passed, 1 warning. ruff check . → clean.
 evidence:  LEDGER entries 45, 50, 52; git log for S-1
 risk:      None: status text only.
+
+## Entry 63
+artifact:  S-12 (written fit explanation) and AG-7 Narrator designed and gap-checked, with tests.
+           New docs/design/S-12.md (explanation in the application view and the comparison;
+           null meanings; access inherited); AG-7.md revised (7th document step; exact template
+           with shortening; optional LLM rewrite with whole-word checks; current-score check
+           under a lock; migration 0015 for scores.explanation and explanation_source; Gauge
+           clears them on re-score). S-12/AG-7-gap-check-reply.md (verbatim) and
+           -gap-adjudication.md. Skipped tests: tests/test_s12_explanation.py (AC-18),
+           tests/agents/test_ag7_explanation.py (13). Traceability AC-18; README map; plan.
+           Branch design/s12-ag7-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "start with S-12"; answers: template with optional LLM; 60 words; application
+           and comparison views; a workflow step; "yes" (commit and merge).
+review:    S-12 D1 to D4 decided by Aditya in the session; adjudications marked for review by
+           Aditya Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    68 questions (AG-7 36, S-12 32): 65 real gaps decided, 3 answered; none needed a new
+           decision. python -m pytest -q → 502 passed, 16 skipped, 1 warning. ruff check . →
+           clean.
+evidence:  A-7 (assumption only; INT-04:P13); S-4; S-11; AG-4 R8; backlog AC-18
+risk:      S-12 rests on A-7 only and is reported as an assumption. The build will change
+           expected values in tests that check exact comparison fields and the document step
+           list (each listed for approval). Q-13 keeps the LLM path test-only.
