@@ -37,8 +37,14 @@ class Notice:
 
 
 def llm_allowed_for(jurisdiction: Jurisdiction) -> bool:
-    """AG-4 R8. No LLM provider is configured (Q-13), so no LLM is allowed for anyone yet."""
-    return False
+    """AG-4 R8: UK and EU need a provider marked `uk_eu_approved`; OTHER needs any provider. None
+    is configured yet (Q-13), so this is False for everyone."""
+    from jobsboard import settings
+
+    providers = settings.LLM_PROVIDERS
+    if jurisdiction is Jurisdiction.OTHER:
+        return bool(providers)
+    return any(p.get("uk_eu_approved") is True for p in providers)
 
 
 def notice_for(posting_office, applicant_office, *, llm_allowed: bool, retention_days: int,

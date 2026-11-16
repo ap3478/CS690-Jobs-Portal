@@ -124,6 +124,10 @@ def clamd_settings() -> ClamdSettings:
 # Retention after a posting closes, per jurisdiction (A-15, answers Q-10; AG-4 R7, S-17 R4).
 RETENTION_DAYS = {"UK": 180, "EU": 180, "OTHER": 180}
 
+# LLM providers (AG-4 R8). Each entry: {"name": str, "uk_eu_approved": bool}. None is configured,
+# and none may be marked uk_eu_approved until Q-13 is answered (stop and ask before changing it).
+LLM_PROVIDERS: list[dict[str, object]] = []
+
 
 def privacy_contact_email() -> str:
     """The privacy contact named in the notice (S-17 D5)."""

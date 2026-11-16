@@ -82,6 +82,7 @@ def new_application() -> Callable[..., tuple[str, str]]:
     from datetime import UTC, datetime
 
     from jobsboard.auth.admin import get_user_by_email
+    from jobsboard.compliance.notice import PROFILE_VERSION
     from jobsboard.db.engine import transaction
     from jobsboard.db.postings import create_posting
     from jobsboard.db.stores import SqlApplicationStore
@@ -93,7 +94,10 @@ def new_application() -> Callable[..., tuple[str, str]]:
             applicant = get_user_by_email(s, applicant_email)
             draft = make_draft("Test posting", "For tests.", "Mid", "New York", "us-nyc", ["Java"], [])
             posting = create_posting(s, draft, recruiter.id, now=lambda: datetime.now(UTC))
-            application = SqlApplicationStore(s).create(posting["posting_id"], applicant.id)
+            # A real application carries its privacy-notice acknowledgement (S-17); Warden needs it.
+            application = SqlApplicationStore(s).create(posting["posting_id"], applicant.id, frozen={
+                "compliance_profile_version": PROFILE_VERSION, "notice_version": f"{PROFILE_VERSION}:test",
+                "notice_ack_at": datetime.now(UTC), "lawful_basis": "legitimate_interests"})
             return posting["posting_id"], application.application_id
 
     return _new

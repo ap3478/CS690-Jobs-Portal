@@ -174,8 +174,14 @@ def test_the_frozen_columns_are_written_once(recruiter, sign_in):
     assert recruiter.get(f"/applications/{application_id}").json()["jurisdiction"] == "UK"
 
 
-def test_store_made_applications_get_their_jurisdiction_from_the_offices(new_application):
-    _, application_id = new_application("applicant.uk@example.com")  # a US posting, a UK applicant
+def test_store_made_applications_get_their_jurisdiction_from_the_offices(recruiter):
+    from jobsboard.auth.admin import get_user_by_email
+    from jobsboard.db.stores import SqlApplicationStore
+
+    posting_id = _posting(recruiter, "us-nyc")  # a US posting, a UK applicant, straight through the store
+    with transaction() as s:
+        application_id = SqlApplicationStore(s).create(
+            posting_id, get_user_by_email(s, "applicant.uk@example.com").id).application_id
     with transaction() as s:
         row = s.get(ApplicationRow, application_id)
         assert row.jurisdiction == "UK" and row.notice_ack_at is None
