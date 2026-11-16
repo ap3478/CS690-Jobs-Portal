@@ -65,3 +65,5 @@ class ApplicationRow(Base):
     llm_allowed: Mapped[bool | None] = mapped_column(Boolean)
     # S-9 D6: set by an erasure request; the application is hidden and frozen from then on.
     erasure_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # S-13 §5: the stage an application was rejected from (never returned to anyone).
+    stage_before_rejection: Mapped[str | None] = mapped_column(Text)

@@ -91,7 +91,24 @@ class SqlApplicationStore:
         row = self._session.get(ApplicationRow, app.application_id)
         if row is None:
             raise ApplicationNotFound(app.application_id)
+        moved_from = row.stage
         row.posting_id = app.posting_id
         row.applicant_id = app.applicant_id
         row.stage = app.stage.value
+        if moved_from != row.stage:  # S-13 §5, AG-8 §4: a move, in the move's transaction
+            self._stage_changed(row, moved_from)
         self._session.flush()
+
+    def _stage_changed(self, row: ApplicationRow, moved_from: str) -> None:
+        from jobsboard import settings
+        from jobsboard.notifications import emit
+
+        posting = self._session.get(PostingRow, row.posting_id)
+        data = {"title": posting.title, "stage": row.stage, "label": settings.APPLICANT_STAGE_LABELS[row.stage]}
+        if row.stage == Stage.REJECTED.value:
+            row.stage_before_rejection = moved_from
+            recruiter = self._session.get(UserRow, posting.created_by)
+            data |= {"last_label": settings.APPLICANT_STAGE_LABELS[moved_from],
+                     "contact_name": recruiter.display_name, "contact_email": recruiter.email}
+        self._session.flush()
+        emit(self._session, "stage_changed", application_id=row.application_id, data=data)

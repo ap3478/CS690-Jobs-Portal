@@ -39,7 +39,7 @@ class NotificationAgent:
                 application = s.get(ApplicationRow, event.application_id)
                 if application is None:
                     return AgentResult[Notified](status=AgentStatus.RETRY, reason="subject missing")
-                if event.kind in ("applied", "file_refused"):  # R1
+                if event.kind in ("applied", "file_refused", "stage_changed"):  # R1
                     recipients = [application.applicant_id]
                 elif event.kind == "new_application":
                     recipients = [s.get(PostingRow, application.posting_id).created_by]

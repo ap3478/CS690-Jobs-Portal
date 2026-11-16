@@ -114,7 +114,7 @@ def test_emit_rejects_an_unknown_kind():
     from jobsboard.notifications import emit
 
     with pytest.raises(ValueError), transaction() as s:
-        emit(s, "stage_changed", data={})
+        emit(s, "not_a_kind", data={})  # stage_changed became a real kind with S-2/S-13
 
 
 def test_a_refused_upload_tells_the_applicant_once(applied, tmp_path, monkeypatch):

@@ -1468,3 +1468,27 @@ risk:      A first revision said Offer → Rejected was allowed; S-1 refuses any
            (Q-3), and S-13 R5 now says so. The build will change one expected value
            (tests/test_s7_rules.py:192, the keys of a /me/applications entry), for approval.
            Q-3 stays open.
+
+## Entry 66
+artifact:  S-2, S-13 and Herald's stage_changed built. settings.py APPLICANT_STAGE_LABELS (A-19);
+           migration 0016 (applications.stage_before_rejection; stage_changed event kind);
+           db/models.py; db/stores.py (SqlApplicationStore.save records the stage before
+           rejection and emits stage_changed in the move's transaction); notifications.py (kind
+           and texts); agents/notification.py (recipient); applications.py and api.py (status,
+           last_stage_reached, feedback_contact in GET /me/applications). Tests: skips removed on
+           AC-5, AC-19 and three stage_changed tests; approved expected value in
+           tests/test_s7_rules.py (entry keys); approved example input in tests/test_s5_rules.py
+           ("stage_changed" → "not_a_kind"); new tests/test_s13_rules.py (8). S-2.md, S-13.md,
+           AG-8.md, README, plan. Branch build/s2-s13.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; approved changing
+           the unknown-kind example input mid-build; "yes" (commit and merge).
+review:    Aditya approved the plan, the skip removals, the expected-value change and the example
+           input change. Merged at Aditya's request after CI (personal clone).
+checks:    python -m pytest -q → 536 passed, 1 warning (three runs; nothing skipped). ruff check .
+           → clean. alembic 0016 up, down, up. Live in Docker: Received → Interviewing → Not
+           progressing (reached Interviewing; contact Riley Recruiter); four notices in order,
+           ending with the rejection text naming the stage reached and the contact.
+evidence:  S-2.md, S-13.md (A-19, A-20, D1 to D3); E-1 to E-4; backlog AC-5, AC-19
+risk:      Rejections before this build show no stage reached (no history to backfill). Q-3
+           (offers declined or rescinded) stays open: nothing leaves Offer.

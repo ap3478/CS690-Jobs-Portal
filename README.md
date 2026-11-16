@@ -97,7 +97,7 @@ flowchart LR
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
 | Posting change | A recruiter edits a posting's skills | Scout → Gauge for every application on that posting (stored text is reused; no re-scan) |
-| Stage change | A recruiter moves an applicant (S-1 rules answer 200 or 409 at once) | Herald will tell the applicant the new stage once Q-1 settles the labels; it never tells the applicant's manager anything about the application (S-5) |
+| Stage change | A recruiter moves an applicant (S-1 rules answer 200 or 409 at once) | The applicant's list shows the new label at once (S-2, A-19), and Herald sends them a notice; a rejection names the stage reached and the posting's recruiter to ask for feedback (S-13). It never tells the applicant's manager anything about the application (S-5) |
 | Erasure | The applicant asks, or the retention date passes | Sweeper deletes everything, cancels running workflows, leaves an anonymized audit record |
 
 ## The agents
@@ -112,7 +112,7 @@ flowchart LR
 | AG-5 | **Scout** (skill extraction) | Finds the applicant's skills in the redacted text, using an LLM where allowed or keyword rules otherwise. Drops any skill not actually in the text. | Yes, with rules fallback | S-4 | [`AG-5.md`](docs/design/AG-5.md) |
 | AG-6 | **Gauge** (scoring) | Computes the 0–100 fit score and matched and missing skills, and flags anyone missing a required skill so they never rank above someone who meets the minimum. | No | S-4, S-3 | [`AG-6.md`](docs/design/AG-6.md) |
 | AG-7 | **Narrator** (explanation, stretch) | Writes a short explanation of the fit from the score lists only (no resume text). Never blocks the workflow. | Yes | S-12 | [`AG-7.md`](docs/design/AG-7.md) |
-| AG-8 | **Herald** (notification) | Sends in-app notices: application received, new application (to the posting's recruiter), refused files, finished erasures; stage changes wait on Q-1. Never notifies the applicant's current manager about an application. | No | S-2, S-5 | [`AG-8.md`](docs/design/AG-8.md) |
+| AG-8 | **Herald** (notification) | Sends in-app notices: application received, new application (to the posting's recruiter), stage changes, refused files, finished erasures. Never notifies the applicant's current manager about an application. | No | S-2, S-5 | [`AG-8.md`](docs/design/AG-8.md) |
 | AG-9 | **Sweeper** (erasure) | Deletes the application's rows, files and its documents' workflow history within `ERASURE_MAX_MINUTES`, cancels its unfinished workflows, and leaves one audit record with no personal data. | No | S-9 | [`AG-9.md`](docs/design/AG-9.md) |
 
 ## Offices and data protection

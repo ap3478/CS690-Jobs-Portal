@@ -7,14 +7,12 @@ built, with Aditya's approval.
 """
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 
 # AC-19: Given an application is at Interview, When the recruiter moves it to Rejected, Then the
 # applicant's view shows the label APPLICANT_STAGE_LABELS["Interview"] as the last stage reached and a
 # named contact for feedback.
-@pytest.mark.skip(reason="AC-19: S-13 not built yet")
 def test_ac19_rejection_shows_stage_reached_and_contact(sign_in):
     from conftest import acknowledged
     from jobsboard import settings
