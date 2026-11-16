@@ -1278,3 +1278,24 @@ evidence:  S-9.md D1 to D8; AG-9.md; E-20; Art 17(1); G-3; A-15; backlog AC-15, 
 risk:      No setup fixes or expected-value changes were needed. My first deadline rule test used
            global counts and a millisecond boundary; it was rewritten to check its own request.
            No backups are erased (named limit). Key rotation is out of scope.
+
+## Entry 58
+artifact:  S-11 (compare shortlisted candidates) designed and gap-checked, with AC-17. New
+           docs/design/S-11.md (recruiter assigns one hiring manager per posting; GET
+           /postings/{id}/comparison for that manager and recruiters; own direct reports hidden
+           with hidden_count; Interview and Offer only; display names only; S-3 order;
+           migration 0013 for postings.hiring_manager_id). S-11-gap-check-reply.md (verbatim) and
+           S-11-gap-adjudication.md. tests/test_s11_compare.py: AC-17 written, skipped.
+           Traceability AC-17; README map; plan. Branch design/s11-compare.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh Claude
+           Opus 5.5 subagent with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "start with S-11"; "yes, ask the questions"; answers: assigned manager only;
+           hide own reports; Interview and Offer; show display name; "yes" (commit and merge).
+review:    S-11 D1 to D4 decided by Aditya in the session; adjudication marked for review by
+           Aditya Pothuri. Merged at Aditya's request after CI (personal clone).
+checks:    44 questions: 41 real gaps decided, 3 answered; none needed a new decision.
+           python -m pytest -q → 470 passed, 1 skipped, 1 warning. ruff check . → clean.
+evidence:  E-15 (INT-03:P08); S-5 (E-8 to E-10); S-3 D5 (A-18); backlog AC-17
+risk:      D2 keeps S-5's promise only for a manager's direct reports, as recorded in
+           users.manager_id. Display names are new exposure to hiring managers (D4, decided).
+           Q-5 (flag override) stays open.
