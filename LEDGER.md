@@ -1108,3 +1108,27 @@ risk:      Rules-only detection: referees' names, free-form addresses and photos
            Expected value changed with approval: tests/test_s8_rules.py step list (+ compliance).
            Setup-only change to tests/test_s17_rules.py not named in the plan (assertion unchanged),
            reported to Aditya. No LLM provider approved (Q-13 open).
+
+## Entry 51
+artifact:  AG-5 (Scout) and AG-6 (Gauge) design revised to match what is built, gap-checked and
+           adjudicated, with their contract tests. docs/design/AG-5.md (input from Warden's
+           output; rules extractor = S-4 find_skills; LLM extractor against ScriptedLLM only, two
+           tries then rules; grounding; latest clean resume re-checked under a row lock; new
+           skill_extractions table; migration 0011), AG-6.md (score() and save_score; not-current
+           stores nothing). AG-5/AG-6-gap-check-reply.md (verbatim) and -gap-adjudication.md.
+           Skipped tests: tests/agents/test_ag5_skill_extraction.py (14),
+           tests/agents/test_ag6_scoring.py (12). README map; plan. Branch design/ag5-ag6-gapcheck.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
+           Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
+prompts:   Aditya: "yes" (plan); "yes, go ahead" (both agents; LLM extractor against the test
+           double only); "yes" (commit and merge).
+review:    Adjudications marked for review by Aditya Pothuri; no new decision from Aditya was
+           needed. Merged at Aditya's request after CI (personal clone).
+checks:    61 questions (AG-5 33, AG-6 28): 57 real gaps decided, 4 answered. Q-6, Q-9, Q-13
+           stay open. python -m pytest -q → 393 passed, 33 skipped, 1 warning. ruff check . →
+           clean.
+evidence:  S-4.md R6 and §7; S-8.md D2; AG-4.md R8; A-5, A-11
+risk:      Two errors in the first revision were caught before commit: AG-5 said "C" is not found
+           in "C++" (S-4 R6 finds it; now recorded as a known false positive), and a Gauge test
+           expected 0 where S-4 §7 gives 30. Contract tests were written against designed
+           interfaces and may need setup fixes at build time (expected values stay).
