@@ -124,7 +124,7 @@ def applications_of(session: Session, applicant_id: str) -> list[MyApplication]:
         select(ApplicationRow.application_id, ApplicationRow.posting_id, PostingRow.title,
                ApplicationRow.applied_at)
         .join(PostingRow, PostingRow.id == ApplicationRow.posting_id)
-        .where(ApplicationRow.applicant_id == applicant_id)
+        .where(ApplicationRow.applicant_id == applicant_id, ApplicationRow.erasure_requested_at.is_(None))  # S-9 D6
         .order_by(ApplicationRow.applied_at.desc(), ApplicationRow.application_id.asc())
     ).all()
     return [MyApplication(*row) for row in rows]

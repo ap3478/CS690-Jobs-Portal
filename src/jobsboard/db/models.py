@@ -63,3 +63,5 @@ class ApplicationRow(Base):
     # AG-4 R7, R8: written by Warden (and S-6's close for retention_until).
     retention_until: Mapped[date | None] = mapped_column(Date)
     llm_allowed: Mapped[bool | None] = mapped_column(Boolean)
+    # S-9 D6: set by an erasure request; the application is hidden and frozen from then on.
+    erasure_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

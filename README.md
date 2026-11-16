@@ -138,6 +138,8 @@ python -m pip install -r requirements.txt
 cp .env.example .env               # database URLs and the Docker database password; git ignores it
 ```
 
+Then set `ERASURE_HASH_KEY` in `.env` to a long random value (`python3 -c "import secrets; print(secrets.token_hex(32))"`). The app and the worker need it for erasure's keyed hashes (S-9 D2), and `docker compose` refuses to start them without it. Tests use their own test key.
+
 ## Database setup (PostgreSQL in Docker)
 
 PostgreSQL runs only in Docker (`compose.yaml`, service `db`, image `postgres:18.4`). Its data lives in the Docker volume `pgdata`, and it is published on `127.0.0.1:5433` so tests and local tools can reach it.

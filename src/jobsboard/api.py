@@ -24,6 +24,7 @@ from sqlalchemy import select
 from starlette.background import BackgroundTask
 
 import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the document workflow)
+import jobsboard.orchestrator.erasure_workflow  # noqa: F401  (registers the erasure workflow)
 from jobsboard import storage_alerts
 from jobsboard.adapters.mail import Mailer, build_mailer
 from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
@@ -55,7 +56,7 @@ from jobsboard.db.engine import transaction
 from jobsboard.db.models import ApplicationRow
 from jobsboard.db.postings import PostingRow
 from jobsboard.db.scores import ScoreRow, score_view
-from jobsboard.db.stores import SqlApplicationStore, application_exists
+from jobsboard.db.stores import SqlApplicationStore
 from jobsboard.documents import (
     CONTENT_TYPES,
     MAX_DOCUMENTS,
@@ -66,6 +67,7 @@ from jobsboard.documents import (
     clean_filename,
     derive_status,
 )
+from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
 from jobsboard.orchestrator.models import WorkflowRunRow
 from jobsboard.orchestrator.runner import start as start_workflow
 from jobsboard.orchestrator.views import runs_for_subjects
@@ -146,6 +148,8 @@ def _to_json(a: Application) -> dict:
 def change_stage(
     application_id: str, body: MoveStageBody, store: Store, _user: Recruiter
 ) -> dict:
+    with transaction() as session:
+        _not_being_erased(session, application_id)  # S-9 D6
     return _to_json(move_stage(store, application_id, body.to_stage))
 
 
@@ -166,7 +170,8 @@ def ranked(posting_id: str, _user: Recruiter) -> list[dict[str, Any]]:
         rows = session.execute(
             select(ApplicationRow, ScoreRow)
             .outerjoin(ScoreRow, ScoreRow.application_id == ApplicationRow.application_id)
-            .where(ApplicationRow.posting_id == posting_id, ApplicationRow.stage != Stage.REJECTED.value)
+            .where(ApplicationRow.posting_id == posting_id, ApplicationRow.stage != Stage.REJECTED.value,
+                   ApplicationRow.erasure_requested_at.is_(None))  # S-9 D6
         ).all()
     scored = [Candidate(application_id=a.application_id,
                         skills=frozenset(s.matched_required) | frozenset(s.matched_preferred),
@@ -185,7 +190,8 @@ def workflow(application_id: str, _user: Recruiter) -> dict:
     """S-18 workflow page data: every run for the application with each step attempt's
     status, attempt number, error and timings (architecture.md §4.4). Recruiter-only."""
     with transaction() as session:
-        if not application_exists(session, application_id):
+        row = session.get(ApplicationRow, application_id)
+        if row is None or row.erasure_requested_at is not None:  # S-9 D6
             raise ApplicationNotFound(application_id)
         subjects = [application_id] + [d.id for d in document_store.documents_of(session, application_id)]
         return {"application_id": application_id, "runs": runs_for_subjects(session, subjects)}
@@ -346,6 +352,38 @@ def my_applications(user: CurrentUser) -> dict:
     ]}
 
 
+# --- S-9 right to erasure (docs/design/S-9.md) ---------------------------------------------
+
+
+@app.exception_handler(ErasurePending)
+def _erasure_pending(_: Request, exc: ErasurePending) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {
+        "error": "erasure_pending", "application_id": exc.application_id}})
+
+
+@app.exception_handler(ErasureRequestNotFound)
+def _erasure_request_not_found(_: Request, exc: ErasureRequestNotFound) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": {
+        "error": "erasure_request_not_found", "request_id": exc.request_id}})
+
+
+@app.post("/applications/{application_id}/erasure", status_code=202)
+def request_application_erasure(application_id: str, user: Applicant, now: Clock) -> dict:
+    """S-9 §4, D3: the applicant's own application, at any stage (D5). A pending request is
+    returned as it is (R6)."""
+    with transaction() as session:
+        row = session.get(ApplicationRow, application_id)
+        if row is None or row.applicant_id != user.id:
+            raise ApplicationNotFound(application_id)
+    return request_erasure(application_id, user_id=user.id, origin="applicant", now=now).as_json()
+
+
+@app.get("/erasure-requests/{request_id}")
+def erasure_request(request_id: str, user: Applicant) -> dict:
+    """S-9 §4: only the applicant who asked; it works after the application is gone."""
+    return request_for(request_id, user.id).as_json()
+
+
 # --- S-4 fit score (docs/design/S-4.md) ------------------------------------------------------
 
 
@@ -354,7 +392,7 @@ def application_detail(application_id: str, _user: Recruiter) -> dict:
     """S-4 §4: an application with its fit score and skill lists; recruiter only (R7)."""
     with transaction() as session:
         row = session.get(ApplicationRow, application_id)
-        if row is None:
+        if row is None or row.erasure_requested_at is not None:  # S-9 D6
             raise ApplicationNotFound(application_id)
         return {
             "application_id": row.application_id,
@@ -414,13 +452,23 @@ def _document_not_found(_: Request, exc: DocumentNotFound) -> JSONResponse:
         "error": "document_not_found", "document_id": exc.document_id}})
 
 
-def _visible_application(session, application_id: str, user: SignedInUser) -> ApplicationRow:
-    """R5: the application's own applicant, or any recruiter; anyone else gets the same 404."""
+def _visible_application(
+    session, application_id: str, user: SignedInUser, *, frozen_ok: bool = False
+) -> ApplicationRow:
+    """R5: the application's own applicant, or any recruiter; anyone else gets the same 404. An
+    application being erased is gone (S-9 D6), unless the caller answers 409 itself (`frozen_ok`)."""
     row = session.get(ApplicationRow, application_id)
     allowed = row is not None and (user.role is Role.RECRUITER or row.applicant_id == user.id)
-    if not allowed:
+    if not allowed or (row.erasure_requested_at is not None and not frozen_ok):
         raise ApplicationNotFound(application_id)
     return row
+
+
+def _not_being_erased(session, application_id: str) -> None:
+    """S-9 D6: uploads and stage changes are refused while an erasure request is pending."""
+    row = session.get(ApplicationRow, application_id)
+    if row is not None and row.erasure_requested_at is not None:
+        raise ErasurePending(application_id)
 
 
 @app.post("/applications/{application_id}/documents", status_code=202, response_model=None)
@@ -436,7 +484,8 @@ def upload_document(
     """S-8 §4, checks in order: 401/403, 404, 422, 409 closed, 409 too many, 413, 507. Storage
     alerts (R6) are emailed after the response, so they never delay or change it."""
     with transaction() as session:
-        row = _visible_application(session, application_id, user)  # applicants: own only (R5)
+        row = _visible_application(session, application_id, user, frozen_ok=True)  # applicants: own only (R5)
+        _not_being_erased(session, application_id)  # S-9 D6: 409
         if file is None:
             raise RequestValidationError(
                 [{"type": "missing", "loc": ("body", "file"), "msg": "Field required", "input": None}]
@@ -503,6 +552,8 @@ def download_document(document_id: str, _user: Recruiter, storage: StorageDep) -
     with transaction() as session:
         doc = document_store.get_document(session, document_id)
         if doc is None or doc.scan_status != "clean" or not doc.storage_key:
+            raise DocumentNotFound(document_id)
+        if session.get(ApplicationRow, doc.application_id).erasure_requested_at is not None:  # S-9 D6
             raise DocumentNotFound(document_id)
         key, filename, kind = doc.storage_key, doc.filename, doc.detected_type
     try:

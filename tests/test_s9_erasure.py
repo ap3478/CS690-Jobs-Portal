@@ -12,8 +12,6 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
-pytestmark = pytest.mark.skip(reason="AC-15, AC-34: S-9 and AG-9 Sweeper not built yet")
-
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 # (applicant, posting office, expected jurisdiction)

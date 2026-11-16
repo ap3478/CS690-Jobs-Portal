@@ -124,6 +124,21 @@ def clamd_settings() -> ClamdSettings:
 # Retention after a posting closes, per jurisdiction (A-15, answers Q-10; AG-4 R7, S-17 R4).
 RETENTION_DAYS = {"UK": 180, "EU": 180, "OTHER": 180}
 
+# Erasure (S-9 D1, D7, D8; AG-9).
+ERASURE_MAX_MINUTES = 5
+ERASURE_RETRY_MINUTES = 10
+RETENTION_CHECK_SECONDS = 3600
+
+
+def erasure_hash_key() -> bytes:
+    """The secret key for S-9's keyed hashes (D2). From the environment or `.env` only; never
+    committed. Missing → SettingsError, so nothing is stored."""
+    value = get_value("ERASURE_HASH_KEY")
+    if not value:
+        raise SettingsError("ERASURE_HASH_KEY is not set (see .env.example)")
+    return value.encode("utf-8")
+
+
 # LLM providers (AG-4 R8). Each entry: {"name": str, "uk_eu_approved": bool}. None is configured,
 # and none may be marked uk_eu_approved until Q-13 is answered (stop and ask before changing it).
 LLM_PROVIDERS: list[dict[str, object]] = []

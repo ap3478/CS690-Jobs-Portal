@@ -1246,3 +1246,35 @@ risk:      The build needs a new secret ERASURE_HASH_KEY in Aditya's own git-ign
            committed). Contract and acceptance tests were written against designed interfaces
            and may need setup fixes at build time (expected values stay). No backups are erased
            (named limit).
+
+## Entry 57
+artifact:  S-9 right to erasure and AG-9 Sweeper built. New src/jobsboard/erasure.py (keyed
+           hashes, request_erasure with hide and freeze and run cancellation, request_for,
+           check_retention, check_deadlines), src/jobsboard/agents/erasure.py (ErasureAgent:
+           cancel runs, delete uploads/, quarantine/, clean/ prefixes, one locked transaction
+           deleting document runs and the application, one anonymous audit record),
+           orchestrator/erasure_workflow.py, db/erasure.py, migration 0012. api.py: POST
+           /applications/{id}/erasure, GET /erasure-requests/{id}, 409 erasure_pending, hide and
+           freeze in pipeline, ranked list, application view, workflow page, documents, downloads,
+           uploads, stage changes; applications.py and stores.py filters. worker.py: hourly
+           retention and per-minute deadline checks. settings.py, compose.yaml (ERASURE_HASH_KEY
+           required), .env.example, README setup line, conftest test key. Tests: skips removed on
+           AC-15, AC-34 (UK, EU, OTHER), AC-33 and tests/agents/test_ag9_erasure.py; new
+           tests/test_s9_rules.py (14). S-9.md, AG-9.md, architecture.md §9, plan. Branch
+           build/s9-erasure.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; added
+           ERASURE_HASH_KEY to their own .env (name corrected from ERASURE_HASH_Key); "yes"
+           (commit and merge).
+review:    Aditya approved the plan and the skip removals. The key value lives only in Aditya's
+           git-ignored .env; it was never read, shown or committed. Merged at Aditya's request
+           after CI (personal clone).
+checks:    python -m pytest -q → 470 passed, 1 warning (three runs; nothing skipped). ruff check .
+           → clean. alembic 0012 up, down, up. Live in Docker (worker): a UK applicant's processed
+           resume; erasure 202; application view and download 404 at once; request done within
+           seconds; 0 rows and 0 files left; one audit record (applicant, UK, Example Group UK
+           Limited, 12 rows, 1 file, 0.1 s).
+evidence:  S-9.md D1 to D8; AG-9.md; E-20; Art 17(1); G-3; A-15; backlog AC-15, AC-33, AC-34
+risk:      No setup fixes or expected-value changes were needed. My first deadline rule test used
+           global counts and a millisecond boundary; it was rewritten to check its own request.
+           No backups are erased (named limit). Key rotation is out of scope.

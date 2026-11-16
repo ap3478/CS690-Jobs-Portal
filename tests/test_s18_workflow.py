@@ -10,8 +10,6 @@ everything it names is built.
 """
 from __future__ import annotations
 
-import pytest
-
 
 def _given_mid_workflow(sign_in, new_application, tmp_path, monkeypatch) -> dict:
     """AC-33 Given: an application whose document workflow has finished extraction but not
@@ -151,7 +149,6 @@ def test_ac32_review_approved_continues_to_ranking(sign_in, tmp_path, monkeypatc
 # AC-33: Given an application's document workflow has not finished, When the applicant
 # requests erasure, Then the run is cancelled and no later step writes any data for that
 # application.
-@pytest.mark.skip(reason="AC-33: needs AG-1 to AG-6, AG-9 Sweeper and the S-9 erasure endpoint")
 def test_ac33_erasure_cancels_running_workflow(sign_in, new_application, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 

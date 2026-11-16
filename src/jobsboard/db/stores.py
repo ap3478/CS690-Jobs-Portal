@@ -82,7 +82,7 @@ class SqlApplicationStore:
     def list_for_posting(self, posting_id: str) -> list[Application]:
         rows = self._session.execute(
             select(ApplicationRow)
-            .where(ApplicationRow.posting_id == posting_id)
+            .where(ApplicationRow.posting_id == posting_id, ApplicationRow.erasure_requested_at.is_(None))  # S-9 D6
             .order_by(ApplicationRow.seq)
         ).scalars()
         return [_to_domain(r) for r in rows]
