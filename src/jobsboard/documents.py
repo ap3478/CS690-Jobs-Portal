@@ -11,7 +11,8 @@ REFUSAL_MESSAGES = {
     "empty": "file refused: the file is empty",
     "malware": "file refused: failed security scan",
     "zip_bomb": "file refused: failed security scan",
-    "unsupported_type": "file refused: not a PDF or DOCX file",
+    "unsupported_type": "file refused: not a PDF, DOCX, JPEG or PNG file",
+    "image_too_large": "file refused: the image is too large",
     "encrypted": "file refused: the file is password-protected",
     "corrupt": "file refused: the file is damaged",
     "active_content": "file refused: active content (macros, scripts or embedded objects)",
@@ -20,6 +21,8 @@ REFUSAL_MESSAGES = {
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "jpeg": "image/jpeg",
+    "png": "image/png",
 }
 
 

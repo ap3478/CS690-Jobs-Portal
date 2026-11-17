@@ -313,3 +313,62 @@ def test_a_clean_docx_still_passes(ctx, received):
     _, _, result = _through_sentinel(ctx, received, docx())
     assert result.status is AgentStatus.OK
     assert result.output.storage_key.startswith("clean/")
+
+
+# --- R5d images (S-14 R2, D3), added by the S-14 build --------------------------------------------
+
+
+def _image(fmt: str, size=(40, 30), **save) -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", size, (255, 255, 255)).save(buf, fmt, **save)
+    return buf.getvalue()
+
+
+def test_a_clean_jpeg_and_png_pass():
+    assert file_checks.check(_image("JPEG"), "jpeg") is None
+    assert file_checks.check(_image("PNG"), "png") is None
+
+
+def test_an_image_over_40_megapixels_is_too_large():
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("1", (8000, 5001)).save(buf, "PNG")  # 40,008,000 pixels, tiny on disk
+    assert file_checks.check(buf.getvalue(), "png") == "image_too_large"
+
+
+def test_an_image_over_twice_the_limit_is_too_large_not_corrupt():
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("1", (9000, 9000)).save(buf, "PNG")  # 81,000,000: Pillow refuses it while opening
+    assert file_checks.check(buf.getvalue(), "png") == "image_too_large"
+
+
+def test_exactly_40_megapixels_passes():
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("1", (8000, 5000)).save(buf, "PNG")  # 40,000,000
+    assert file_checks.check(buf.getvalue(), "png") is None
+
+
+def test_an_animated_png_is_unsupported():
+    from PIL import Image
+
+    frames = [Image.new("RGB", (20, 20), c) for c in ("red", "blue")]
+    buf = io.BytesIO()
+    frames[0].save(buf, "PNG", save_all=True, append_images=frames[1:])
+    assert file_checks.check(buf.getvalue(), "png") == "unsupported_type"
+
+
+@pytest.mark.parametrize(("data", "kind"), [
+    (_image("JPEG", (400, 300))[:300], "jpeg"),  # truncated
+    (_image("PNG"), "jpeg"),  # Porter said jpeg, Pillow reads PNG
+    (b"\xff\xd8\xff" + b"not really a jpeg" * 10, "jpeg"),
+    (b"\x89PNG\r\n\x1a\n" + b"\x00" * 50, "png"),
+])
+def test_broken_or_mismatched_images_are_corrupt(data, kind):
+    assert file_checks.check(data, kind) == "corrupt"

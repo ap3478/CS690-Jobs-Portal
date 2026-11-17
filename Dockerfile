@@ -9,8 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 # Install Debian security updates the base image does not have yet (Trivy found fixable
 # HIGH vulnerabilities in apt and zlib1g on 2026-11-15).
+# OCR (S-14 D5): Tesseract with English data, and the DejaVu font the accuracy test draws with.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 app
 

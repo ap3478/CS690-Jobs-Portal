@@ -201,3 +201,87 @@ def test_text_is_saved_and_a_second_run_returns_it_without_reading(ctx, clean_do
         assert (row.extracted_text, row.extraction_method, row.pages) == ("Java developer", "pdf", 1)
     ctx.storage.delete(scan.storage_key)  # a second run must not need the file
     assert _run(ctx, scan).output == first.output
+
+
+# --- R8 to R11 OCR (S-14), added by the S-14 build -------------------------------------------------
+
+
+def _png(size=(200, 100)) -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGBA", size, (255, 255, 255, 0)).save(buf, "PNG")  # transparent: flattened (R8)
+    return buf.getvalue()
+
+
+def test_ocr_words_counts_tokens_with_three_letters():
+    from jobsboard.agents.extraction import ocr_words
+
+    assert ocr_words("Python3 C++ kdb+ SQL Go Java a1b2c3 --- ab") == 5  # Python3, kdb+, SQL, Java, a1b2c3
+
+
+def test_image_ocr_text_is_stored_with_method_ocr(ctx, clean_doc, monkeypatch):
+    from jobsboard.agents import extraction
+
+    words = " ".join(f"Skillword{i}" for i in range(25))
+    monkeypatch.setattr(extraction, "_tesseract", lambda image: f"Jordan Applicant\n{words}\n")
+    result = _run(ctx, clean_doc(_png(), "png"))
+    assert result.status is AgentStatus.OK
+    assert (result.output.method, result.output.pages) == ("ocr", 1)
+    assert result.output.text.startswith("Jordan Applicant")
+
+
+def test_too_little_ocr_text_needs_review(ctx, clean_doc, monkeypatch):
+    from jobsboard.agents import extraction
+
+    monkeypatch.setattr(extraction, "_tesseract", lambda image: " ".join(["word"] * 19))
+    result = _run(ctx, clean_doc(_png(), "png"))
+    assert (result.status, result.reason) == (AgentStatus.NEEDS_REVIEW, "no_text")
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_a_tesseract_failure_on_an_image_is_retried(ctx, clean_doc, monkeypatch, missing):
+    from jobsboard.agents import extraction
+
+    def fail(image):
+        raise extraction.OcrFailed("boom", missing=missing)
+
+    monkeypatch.setattr(extraction, "_tesseract", fail)
+    result = _run(ctx, clean_doc(_png(), "png"))
+    assert result.status is AgentStatus.RETRY and result.reason.startswith("ocr failed")
+
+
+def test_an_empty_pdf_is_ocrd_and_a_missing_tesseract_keeps_r2(ctx, clean_doc, monkeypatch):
+    from jobsboard.agents import extraction
+
+    words = " ".join(f"Scanned{i}" for i in range(30))
+    monkeypatch.setattr(extraction, "_tesseract", lambda image: words)
+    ok = _run(ctx, clean_doc(make_pdf(["", ""]), "pdf"))
+    assert (ok.status, ok.output.method, ok.output.pages) == (AgentStatus.OK, "pdf_ocr", 2)
+
+    def missing(image):
+        raise extraction.OcrFailed("tesseract missing", missing=True)
+
+    monkeypatch.setattr(extraction, "_tesseract", missing)
+    review = _run(ctx, clean_doc(make_pdf(["", ""]), "pdf"))
+    assert (review.status, review.reason) == (AgentStatus.NEEDS_REVIEW, "no_text")
+
+
+def test_a_pdf_with_a_text_layer_is_never_ocrd(ctx, clean_doc, monkeypatch):
+    from jobsboard.agents import extraction
+
+    def never(image):
+        raise AssertionError("OCR must not run")
+
+    monkeypatch.setattr(extraction, "_tesseract", never)
+    result = _run(ctx, clean_doc(make_pdf(["Java developer"]), "pdf"))
+    assert (result.status, result.output.method) == (AgentStatus.OK, "pdf")
+
+
+def test_only_the_first_ten_pages_are_ocrd(ctx, clean_doc, monkeypatch):
+    from jobsboard.agents import extraction
+
+    calls: list[int] = []
+    monkeypatch.setattr(extraction, "_tesseract", lambda image: calls.append(1) or " ".join(["Scanned"] * 3))
+    result = _run(ctx, clean_doc(make_pdf([""] * 12), "pdf"))
+    assert len(calls) == 10 and result.output.pages == 12

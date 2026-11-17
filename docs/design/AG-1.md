@@ -1,7 +1,7 @@
 # Agent design doc AG-1: Porter (intake)
 
 **Stories:** S-8 (upload), S-15 (no unscanned file reaches anyone). **Owner:** Abraham. **LLM:** no.
-**Status:** built 2026-11-15 with S-8 task 1 (LEDGER entry 45); AC-14 and AC-21 to AC-23 pass; contract tests in `tests/agents/test_ag1_intake.py`. Gap-checked 2026-11-15: `AG-1-gap-check-reply.md`, `AG-1-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
+**Status:** built 2026-11-15 with S-8 task 1 (JPEG and PNG detection added 2026-11-16, S-14) (LEDGER entry 45); AC-14 and AC-21 to AC-23 pass; contract tests in `tests/agents/test_ag1_intake.py`. Gap-checked 2026-11-15: `AG-1-gap-check-reply.md`, `AG-1-gap-adjudication.md`. Contract: `docs/design/architecture.md` §4.1.
 
 ## 1. Problem
 An upload must be stored exactly as sent (proposal upload-reliability measure, AC-14), but must not be readable by a person or a later stage until AG-2 has scanned it (A-10).

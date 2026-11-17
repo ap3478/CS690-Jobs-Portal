@@ -159,7 +159,7 @@ def test_refusals_show_reason_and_message(env):
     _process(env)
     got = {d["filename"]: (d["status"], d["refused_reason"], d["refused_message"]) for d in _docs(env)}
     assert got["resume.pdf"] == ("refused", "malware", "file refused: failed security scan")
-    assert got["notes.txt"] == ("refused", "unsupported_type", "file refused: not a PDF or DOCX file")
+    assert got["notes.txt"] == ("refused", "unsupported_type", "file refused: not a PDF, DOCX, JPEG or PNG file")
 
 
 def test_an_empty_file_is_refused_as_empty(env):

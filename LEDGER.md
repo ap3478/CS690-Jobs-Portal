@@ -1522,3 +1522,34 @@ risk:      Accuracy on real phone photos is unknown (synthetic images only, OQ-1
            corrected the draft: a migration is needed (detected_type CHECK), and the Tesseract
            timeout is 20 s per page to fit the 300 s job lock. The build will change one expected
            value (the unsupported_type message in tests/test_s8_rules.py), for approval.
+
+## Entry 68
+artifact:  S-14 built: OCR of scanned resumes. requirements.txt (Pillow 13.0.0, pytesseract 0.3.13,
+           pypdfium2 4.30.0); Dockerfile and CI test job (tesseract-ocr, tesseract-ocr-eng,
+           fonts-dejavu-core); migration 0017 (detected_type jpeg, png); new
+           src/jobsboard/images.py; agents/intake.py (JPEG/PNG detection), file_checks.py
+           (Sentinel R5d), security_scan.py, extraction.py (OCR R8 to R11, OcrFailed, word count,
+           page cap, timeouts), documents.py (image_too_large, new unsupported_type message, image
+           content types), notifications.py (emit registers its workflow), worker.py (logs the
+           Tesseract version). Tests: AC-20 design skip removed; approved message change in
+           tests/test_s8_rules.py; new tests/test_s14_ocr_accuracy.py and tests/test_s14_rules.py;
+           image contract tests in tests/agents/test_ag2_security_scan.py and
+           test_ag3_extraction.py. S-14.md (D5 Pillow version, D6), AG-1/2/3.md, S-8.md, README,
+           adjudication rows 21 and 22, plan. Branch build/s14-ocr.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "Pin Pillow 13.0.0"
+           after the Trivy finding; "yes" (commit and merge).
+review:    Aditya approved the plan, the skip removal, the message change and the Pillow 13.0.0
+           pin. Merged at Aditya's request after CI (personal clone).
+checks:    In the Docker image (Tesseract 5.5.0, ClamAV): python -m pytest -q → 561 passed, nothing
+           skipped; OCR accuracy clean 79/79 = 100%, typical 78/79 = 99%. Locally (no Tesseract):
+           556 passed, 5 skipped. ruff clean. Trivy image scan: 0 fixable HIGH/CRITICAL (41 with
+           Pillow 11.3.0). alembic 0017 up, down, up. Live: a PNG scan ran all seven steps to a
+           score of 100 (detected png, method ocr).
+evidence:  S-14.md D1 to D6; E-19; A-6; backlog AC-20
+risk:      Build-time corrections (S-14 D6, by Claude Code): PDFs are OCR'd only with no text layer
+           at all; without Tesseract an empty PDF keeps review. Fixed bugs found while building: an
+           image over twice the limit was 'corrupt' not 'image_too_large'; refusals in isolation
+           raised 'unknown workflow: notification' (since S-5). Real phone-photo accuracy unknown
+           (OQ-1). The worker configures no logging, so agents' INFO lines (including the Tesseract
+           version) are not shown; not changed here.

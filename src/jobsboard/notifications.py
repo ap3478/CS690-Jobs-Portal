@@ -57,6 +57,7 @@ def emit(
     Returns the event id."""
     if kind not in KINDS:
         raise ValueError(f"unknown notification kind: {kind!r}")
+    import jobsboard.orchestrator.notification_workflow  # noqa: F401  (registers it, whoever emits)
     event_id = uuid.uuid4().hex
     s.add(NotificationEventRow(id=event_id, kind=kind, application_id=application_id, user_id=user_id,
                                data=dict(data)))
