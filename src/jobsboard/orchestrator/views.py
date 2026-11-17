@@ -29,34 +29,39 @@ def runs_for_subjects(s: Session, subject_ids: list[str]) -> list[dict[str, Any]
         .where(WorkflowRunRow.subject_id.in_(subject_ids))
         .order_by(WorkflowRunRow.seq)
     ).scalars().all()
-    out: list[dict[str, Any]] = []
-    for run in runs:
-        steps = s.execute(
-            select(WorkflowStepRow)
-            .where(WorkflowStepRow.run_id == run.id)
-            .order_by(WorkflowStepRow.id)
-        ).scalars()
-        out.append(
+    return [_run_view(s, run) for run in runs]
+
+
+def run_view(s: Session, run_id: str) -> dict[str, Any] | None:
+    """One run as the workflow page shows it (the review endpoints' response), or None."""
+    run = s.get(WorkflowRunRow, run_id)
+    return None if run is None else _run_view(s, run)
+
+
+def _run_view(s: Session, run: WorkflowRunRow) -> dict[str, Any]:
+    steps = s.execute(
+        select(WorkflowStepRow)
+        .where(WorkflowStepRow.run_id == run.id)
+        .order_by(WorkflowStepRow.id)
+    ).scalars()
+    return {
+        "run_id": run.id,
+        "workflow": run.workflow,
+        "status": run.status,
+        "current_step": run.current_step,
+        "reason": run.reason,
+        "started_at": _ts(run.started_at),
+        "finished_at": _ts(run.finished_at),
+        "steps": [
             {
-                "run_id": run.id,
-                "workflow": run.workflow,
-                "status": run.status,
-                "current_step": run.current_step,
-                "reason": run.reason,
-                "started_at": _ts(run.started_at),
-                "finished_at": _ts(run.finished_at),
-                "steps": [
-                    {
-                        "step": st.step,
-                        "attempt": st.attempt,
-                        "status": st.status,
-                        "error": st.error,
-                        "reviewed_by": st.reviewed_by,
-                        "started_at": _ts(st.started_at),
-                        "finished_at": _ts(st.finished_at),
-                    }
-                    for st in steps
-                ],
+                "step": st.step,
+                "attempt": st.attempt,
+                "status": st.status,
+                "error": st.error,
+                "reviewed_by": st.reviewed_by,
+                "started_at": _ts(st.started_at),
+                "finished_at": _ts(st.finished_at),
             }
-        )
-    return out
+            for st in steps
+        ],
+    }
