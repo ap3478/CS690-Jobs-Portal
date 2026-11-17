@@ -11,7 +11,7 @@ The first step of the document workflow: take the bytes the portal stored, confi
 
 ## 3. Non-goals
 - No malware scan, no type, encryption or damage refusals (AG-2), no text extraction (AG-3).
-- No size check beyond confirming the portal's (the portal refuses over 10 MiB, S-8 R1). No JPEG or PNG (S-14 is out; images get `detected_type = "unknown"`).
+- No size check beyond confirming the portal's (the portal refuses over 10 MiB, S-8 R1). JPEG and PNG are detected since S-14 (designed 2026-11-16); other images stay `"unknown"`.
 - No notification about a refusal (OQ-1).
 
 ## 4. Interface
@@ -26,7 +26,7 @@ The first step of the document workflow: take the bytes the portal stored, confi
 Reads `application_id`, `upload_key`, `size`, `sha256`. Writes `detected_type`, `storage_key`, `scan_status` (`"quarantined"`, or `"refused"` with `refused_reason = "empty"`). `filename` and `declared_content_type` are never used to decide anything.
 
 ## 6. Rules
-- **R1 (type, by content only).** `detected_type` is `"pdf"` when the bytes start with `%PDF-` at offset 0; `"docx"` when they are a ZIP (`zipfile.is_zipfile`) whose entry list holds exactly-named `[Content_Types].xml` and `word/document.xml`; `"ole"` when they start with the OLE compound-file signature `D0 CF 11 E0 A1 B1 1A E1` (password-protected Office files and old `.doc`); otherwise `"unknown"`. Porter reads only the first bytes and the ZIP's entry list, never the entries' contents (zip bombs are AG-2's, R3 there).
+- **R1 (type, by content only).** `detected_type` is `"pdf"` when the bytes start with `%PDF-` at offset 0; `"docx"` when they are a ZIP (`zipfile.is_zipfile`) whose entry list holds exactly-named `[Content_Types].xml` and `word/document.xml`; `"ole"` when they start with the OLE compound-file signature `D0 CF 11 E0 A1 B1 1A E1` (password-protected Office files and old `.doc`); `"jpeg"` when they start with `FF D8 FF`; `"png"` when they start with the 8-byte PNG signature `89 50 4E 47 0D 0A 1A 0A` (S-14 R1); otherwise `"unknown"`. Porter reads only the first bytes and the ZIP's entry list, never the entries' contents (zip bombs are AG-2's, R3 there).
 - **R2 (empty).** A 0-byte upload is `reject`, reason `"empty"`. Checked first.
 - **R3 (byte identity).** Porter re-reads the upload and recomputes its SHA-256 and size. If they differ from the portal's values, the step returns `retry` (storage trouble), and after the Conductor's last attempt the run fails.
 - **R4 (quarantine).** On `ok` the file is moved (`Storage.move`, an atomic rename) from `uploads/` to `quarantine/`, and only then is the row updated. Only AG-2 reads `quarantine/` (enforced by convention and a contract test that no other module opens a `quarantine/` key).

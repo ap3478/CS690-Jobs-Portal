@@ -1492,3 +1492,33 @@ checks:    python -m pytest -q → 536 passed, 1 warning (three runs; nothing sk
 evidence:  S-2.md, S-13.md (A-19, A-20, D1 to D3); E-1 to E-4; backlog AC-5, AC-19
 risk:      Rejections before this build show no stage reached (no history to backfill). Q-3
            (offers declined or rescinded) stays open: nothing leaves Offer.
+
+## Entry 67
+artifact:  OCR dependency approved; S-14 (text from scanned resumes) designed and gap-checked, with
+           AC-20. New docs/design/S-14.md (JPEG and PNG; image safety; Tesseract OCR of images and
+           thin-text PDFs; too-little-text review; accuracy pass marks; migration 0017 for the
+           detected_type CHECK; dependencies; §10 the accuracy measure). AG-1.md (R1 detects JPEG
+           and PNG), AG-2.md (R5d image checks), AG-3.md (R8 to R11 OCR). Gap-check replies
+           (verbatim) and adjudications: S-14, AG-2-images, AG-3-ocr. tests/test_s14_ocr.py
+           (AC-20, skipped). Traceability AC-20; README map; plan. Branch design/s14-ocr.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by three fresh
+           Claude Opus 5.5 subagents, each reading one file with prompts/gap_check_prompt.md
+           verbatim and the doc. Accuracy measured with Tesseract 5.5.0 in a throwaway container
+           built from the project's base image (removed afterwards; nothing installed on the
+           host).
+prompts:   Aditya: "approve ocr dependency"; "yes, go ahead"; answers: pass marks ≥95% clean,
+           ≥90% typical; OCR scanned PDFs (approving pypdfium2); 40 megapixels; "yes" (commit and
+           merge).
+review:    S-14 D1 to D3 and D5 decided or approved by Aditya in the session; D4 proposed by Claude
+           Code and adjudicated; adjudications marked for review by Aditya Pothuri. Merged at
+           Aditya's request after CI (personal clone).
+checks:    Accuracy (synthetic, 12 resumes): clean 100%, typical phone photo 100%, very poor 0%;
+           pre-processing lowered typical to 83%. 118 questions (S-14 47, AG-3 34, AG-2 37): 90 real
+           gaps decided, 3 answered, 25 answered by the built and 2026-11-15-adjudicated AG-2 rules;
+           none needed a new decision. python -m pytest -q → 536 passed, 1 skipped, 1 warning.
+           ruff check . → clean.
+evidence:  E-19; A-6; backlog AC-20
+risk:      Accuracy on real phone photos is unknown (synthetic images only, OQ-1). Adjudication
+           corrected the draft: a migration is needed (detected_type CHECK), and the Tesseract
+           timeout is 20 s per page to fit the 300 s job lock. The build will change one expected
+           value (the unsupported_type message in tests/test_s8_rules.py), for approval.
