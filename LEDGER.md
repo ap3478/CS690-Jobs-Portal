@@ -1619,3 +1619,25 @@ checks:    python -m pytest -q → 581 passed, 5 skipped (local OCR), 1 warning;
 evidence:  architecture.md R4; S-18; backlog AC-32
 risk:      S-18's "approve or refuse" had no HTTP endpoint until now (AC-32 called the Conductor
            directly). There is still no web front end; the API (and Swagger UI) is the interface.
+
+## Entry 72
+artifact:  Portal design (web pages for all three roles). New docs/design/portal.md (routes and
+           pages per role, sign-in on the API's session, CSRF, redirects and messages, security
+           headers, R1–R8, D1–D8, acceptance checks UI-1 to UI-12, §4.7 gap answers);
+           portal-gap-check-reply.md (verbatim, 78 questions) and portal-gap-adjudication.md. New
+           tests/test_portal.py (12 tests, skipped until the build). architecture.md, README and
+           plan: "Jinja2 + HTMX" → plain Jinja2 forms (D1). Branch design/portal.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh
+           subagent (Claude Opus 5.5) given only the gap-check prompt and the doc.
+prompts:   Aditya: "do the review-approval endpoint. Once done, built the frontend"; AskUserQuestion
+           answers (server-rendered HTML; all three roles; one own stylesheet); "yes" (design
+           plan); AskUserQuestion answers (recruiters see display names; managers get a "Hiring
+           for" list).
+review:    Aditya decided D1–D5. Gap check adjudicated against the code; no question needed a new
+           decision. Merged as the approved plan said (personal clone).
+checks:    python -m pytest -q → 581 passed, 17 skipped (12 portal, 5 local OCR), 1 warning; no
+           existing test changed. ruff check . → clean.
+evidence:  backlog (every story built through the API only); Phase 1 choice "JSON API now, pages
+           later"; S-5, S-11 D4, S-17
+risk:      No login rate limit, in the portal or the API (a known gap). Recruiters will see
+           applicant display names (D4), which the API's recruiter views never showed.
