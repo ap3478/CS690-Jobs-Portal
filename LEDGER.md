@@ -1553,3 +1553,25 @@ risk:      Build-time corrections (S-14 D6, by Claude Code): PDFs are OCR'd only
            raised 'unknown workflow: notification' (since S-5). Real phone-photo accuracy unknown
            (OQ-1). The worker configures no logging, so agents' INFO lines (including the Tesseract
            version) are not shown; not changed here.
+
+## Entry 69
+artifact:  Q-4 answered; S-10 (Withdrawn) designed and gap-checked, with AC-16. evidence_log.md: A-21
+           (applicant or recruiter may withdraw; never reopened; from any open stage including Offer;
+           "Withdrawn" label and notice); Q-4 answered; Q-3 updated (declined half answered by A-21,
+           rescinded half open). New docs/design/S-10.md (Stage.WITHDRAWN, CLOSED_STAGES, POST
+           /applications/{id}/withdraw, migration 0018 with a refusing downgrade); notes in S-1.md,
+           S-2.md, S-3.md, AG-8.md and backlog.md. S-10-gap-check-reply.md (verbatim) and
+           S-10-gap-adjudication.md. tests/test_s10_withdrawn.py (AC-16, both paths, skipped).
+           Traceability AC-16; README map; plan. Branch design/s10-withdrawn.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh Claude Opus
+           5.5 subagent reading one file with prompts/gap_check_prompt.md verbatim and the doc.
+prompts:   Aditya: "yes" (ask the Q-4 questions); answers: both may withdraw; never reopen; any open
+           stage including Offer; "Withdrawn" with a notice; "yes" (design step); "yes" (commit and
+           merge).
+review:    A-21 decided by Aditya in the session; adjudication marked for review by Aditya Pothuri.
+           Merged at Aditya's request after CI (personal clone).
+checks:    25 questions: 24 real gaps decided, 1 answered; none needed a new decision. python -m pytest
+           -q → 556 passed, 7 skipped, 1 warning (5 local OCR skips, AC-16 x2). ruff check . → clean.
+evidence:  E-6 (INT-02:P06); INT-05:P15; backlog AC-16
+risk:      Who withdrew is not stored (no stage history; logged only). Q-3's rescinded-offer half
+           stays open. No existing expected value is expected to change at build time.

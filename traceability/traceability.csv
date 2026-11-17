@@ -14,7 +14,7 @@ E-10;E-16,S-6,AC-12,tests/test_s6_postings.py::test_ac12_posting_survives_server
 E-16;E-17,S-7,AC-13,tests/test_s7_apply.py::test_ac13_employee_applies_with_own_account_and_sees_it_listed
 E-18;E-19,S-8,AC-14,tests/test_s8_upload.py::test_ac14_docx_upload_hash_matches
 E-20,S-9,AC-15,tests/test_s9_erasure.py::test_ac15_erasure_within_limit
-E-6,S-10,AC-16,Not yet written
+E-6,S-10,AC-16,tests/test_s10_withdrawn.py::test_ac16_withdrawn_listed_separately_from_rejected
 E-15,S-11,AC-17,tests/test_s11_compare.py::test_ac17_comparison_shows_all_interview_candidates
 A-7 (Assumption),S-12,AC-18,tests/test_s12_explanation.py::test_ac18_explanation_names_matched_and_missing
 E-3;E-4,S-13,AC-19,tests/test_s13_rejection_notice.py::test_ac19_rejection_shows_stage_reached_and_contact

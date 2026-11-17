@@ -5,7 +5,7 @@ Named settings stand for values the interviews did not settle. No criterion pick
 
 | Setting | Meaning | Open because |
 | --- | --- | --- |
-| `APPLICANT_STAGE_LABELS` | Map from each internal stage to the label an applicant sees | Set by the team, A-19 (answers Q-1) |
+| `APPLICANT_STAGE_LABELS` | Map from each internal stage to the label an applicant sees | Set by the team, A-19 (answers Q-1); Withdrawn added by A-21 |
 | `ERASURE_MAX_MINUTES` | Longest time between an erasure request and full removal | Our proposal says 5; no interviewee or Legal contact has confirmed it |
 | `EXPLANATION_MAX_WORDS` | Maximum length of a fit explanation | A-7; no evidence |
 | `MAX_UPLOAD_MB` | Largest file an applicant may upload | Set to 10 (MiB) by the team, A-12 (2026-11-15); no interviewee gave a limit |
