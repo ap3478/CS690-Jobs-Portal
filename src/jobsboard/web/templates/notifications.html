@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{% if notifications %}
+<ul class="list">
+  {% for n in notifications %}<li><time>{{ n.created_at|when }}</time> {{ n.text }}</li>{% endfor %}
+</ul>
+{% else %}
+<p>No notifications yet.</p>
+{% endif %}
+{% endblock %}

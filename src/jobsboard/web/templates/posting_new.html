@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}New posting{% endblock %}
+{% block content %}
+<form method="post" action="/recruiter/postings/new" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ values.title }}" maxlength="200">
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="6">{{ values.description }}</textarea>
+  <label for="level">Level</label>
+  <input id="level" name="level" value="{{ values.level }}" maxlength="50">
+  <label for="location">Location</label>
+  <input id="location" name="location" value="{{ values.location }}" maxlength="100">
+  <label for="office_id">Office</label>
+  <select id="office_id" name="office_id">
+    {% for id, name in offices %}<option value="{{ id }}"{% if values.office_id == id %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <label for="required_skills">Required skills <small>(separate with commas)</small></label>
+  <input id="required_skills" name="required_skills" value="{{ values.required_skills }}">
+  <label for="preferred_skills">Preferred skills <small>(separate with commas)</small></label>
+  <input id="preferred_skills" name="preferred_skills" value="{{ values.preferred_skills }}">
+  <label for="hiring_manager_email">Hiring manager's email <small>(optional)</small></label>
+  <input id="hiring_manager_email" name="hiring_manager_email" type="email" value="{{ values.hiring_manager_email }}">
+  <button type="submit">Create posting</button>
+</form>
+{% endblock %}

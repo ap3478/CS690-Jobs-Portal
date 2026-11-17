@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Postings{% endblock %}
+{% block content %}
+<p><a class="button" href="/recruiter/postings/new">New posting</a></p>
+{% if postings %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Posting</th><th scope="col">Status</th>{% for s in Stage %}<th scope="col">{{ s.value }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for p in postings %}
+  <tr><td><a href="/recruiter/postings/{{ p.posting_id }}">{{ p.title }}</a><br><small>{{ p.office_name }} · {{ p.created_at|when }}</small></td><td>{{ p.status|cap }}</td>
+    {% for s in Stage %}<td>{{ counts.get(p.posting_id, {}).get(s.value, 0) }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No postings yet.</p>
+{% endif %}
+{% endblock %}

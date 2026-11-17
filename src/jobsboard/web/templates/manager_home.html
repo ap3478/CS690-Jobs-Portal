@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Hiring for{% endblock %}
+{% block content %}
+{% if postings %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Posting</th><th scope="col">Status</th><th scope="col">Office</th></tr></thead>
+  <tbody>
+  {% for p in postings %}
+  <tr><td><a href="/manager/postings/{{ p.posting_id }}/compare">{{ p.title }}</a></td><td>{{ p.status|cap }}</td><td>{{ p.office_name }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>You are not the hiring manager for any posting.</p>
+{% endif %}
+{% endblock %}

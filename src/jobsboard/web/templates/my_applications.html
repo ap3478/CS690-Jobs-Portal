@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+{% if applications %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Job</th><th scope="col">Applied</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
+  <tbody>
+  {% for a in applications %}
+  <tr>
+    <td><a href="/my/applications/{{ a.application_id }}">{{ a.posting_title }}</a></td>
+    <td>{{ a.applied_at|when }}</td>
+    <td>{{ a.status }}</td>
+    <td>{% if a.feedback_contact %}{% if a.last_stage_reached %}You reached: {{ a.last_stage_reached }}. {% endif %}For feedback, contact {{ a.feedback_contact.display_name }} ({{ a.feedback_contact.email }}).{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>You have no applications. <a href="/jobs">See open jobs</a></p>
+{% endif %}
+{% endblock %}

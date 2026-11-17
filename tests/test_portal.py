@@ -17,8 +17,6 @@ from fastapi.testclient import TestClient
 
 from conftest import TEST_PASSWORD, acknowledged
 
-pytestmark = pytest.mark.skip(reason="portal not built yet (docs/design/portal.md)")
-
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 

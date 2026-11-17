@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+{% if postings %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Job</th><th scope="col">Level</th><th scope="col">Location</th><th scope="col">Office</th><th scope="col">Posted</th></tr></thead>
+  <tbody>
+  {% for p in postings %}
+  <tr><td><a href="/jobs/{{ p.posting_id }}">{{ p.title }}</a></td><td>{{ p.level }}</td><td>{{ p.location }}</td><td>{{ p.office_name }}</td><td>{{ p.created_at|when }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No jobs are open right now.</p>
+{% endif %}
+{% endblock %}

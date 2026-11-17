@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ posting.title }}{% endblock %}
+{% block content %}
+<dl class="facts">
+  <dt>Status</dt><dd>{{ posting.status|cap }}</dd>
+  <dt>Office</dt><dd>{{ posting.office_name }} · {{ posting.location }} · {{ posting.level }}</dd>
+  <dt>Required skills</dt><dd>{{ posting.required_skills|join(", ") or "None" }}</dd>
+  <dt>Preferred skills</dt><dd>{{ posting.preferred_skills|join(", ") or "None" }}</dd>
+</dl>
+<p><a href="/jobs/{{ posting.posting_id }}">See it as employees do</a> · <a href="/manager/postings/{{ posting.posting_id }}/compare">Compare candidates</a></p>
+
+<h2>Ranked list</h2>
+{% if ranked %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">#</th><th scope="col">Applicant</th><th scope="col">Fit</th><th scope="col">Flag</th><th scope="col">Missing required</th></tr></thead>
+  <tbody>
+  {% for e in ranked %}
+  <tr><td>{{ loop.index }}</td><td><a href="/recruiter/applications/{{ e.application_id }}">{{ names.get(e.application_id, "") }}</a></td>
+    <td>{% if e.fit_score is none %}Not scored yet{% else %}{{ e.fit_score }}{% endif %}</td>
+    <td>{{ e.flag or "" }}</td><td>{{ e.missing_required|join(", ") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No open applications.</p>
+{% endif %}
+
+<h2>Pipeline</h2>
+{% for stage, ids in stages.items() %}
+<section class="stage">
+  <h3>{{ stage }} <small>({{ ids|length }})</small></h3>
+  {% if ids %}
+  <ul class="list">
+    {% for a in ids %}<li><a href="/recruiter/applications/{{ a }}">{{ names.get(a, "") }}</a> {% with app_id=a, opts=options[a], back="posting" %}{% include "_stage_form.html" %}{% endwith %}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="hint">None</p>{% endif %}
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>Hiring manager</h2>
+  <p>{% if posting.hiring_manager %}{{ posting.hiring_manager.display_name }} ({{ posting.hiring_manager.email }}){% else %}None assigned.{% endif %}</p>
+  <form method="post" action="/recruiter/postings/{{ posting.posting_id }}/hiring-manager">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="hm">Hiring manager's email <small>(leave empty to clear)</small></label>
+    <input id="hm" name="hiring_manager_email" type="email" value="{{ posting.hiring_manager.email if posting.hiring_manager else '' }}">
+    <button type="submit">Save</button>
+  </form>
+</section>
+
+{% if posting.status == "open" %}
+<section class="card">
+  <h2>Close posting</h2>
+  <form method="post" action="/recruiter/postings/{{ posting.posting_id }}/close">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> Close this posting to new applications</label>
+    <button type="submit" class="warn">Close posting</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

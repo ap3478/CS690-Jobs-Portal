@@ -5,7 +5,7 @@
 # 2. Starts everything (database, ClamAV, Mailpit, migrations, app, worker) and waits until ready.
 # 3. Seeds the demo accounts (@example.com only).
 # 4. Runs a narrated walkthrough against the running API (scripts/demo.py), in a throwaway container.
-# 5. Leaves the system running and says where to look and how to stop.
+# 5. Leaves the system running and says where to look (the portal, the API, Mailpit) and how to stop.
 #
 # It never deletes data or volumes; each run adds new "Demo" postings.
 set -euo pipefail
@@ -54,10 +54,14 @@ docker compose run --rm --no-deps -T -v "$PWD/scripts:/scripts:ro" -e JOBSBOARD_
 cat <<'EOF'
 
 Look around yourself:
+  Portal:          http://localhost:8000/
+                   Sign in with a demo account and the JOBSBOARD_SEED_PASSWORD from your .env:
+                     recruiter.us@example.com   (postings, ranked list, review, stage moves)
+                     applicant.us@example.com   (jobs, apply, upload, withdraw, erase)
+                     applicant.uk@example.com   (UK rules: health details are held for review)
+                     manager.us@example.com     (Hiring for, compare candidates)
+                   The walkthrough's "Demo: Backend Engineer" posting is there to explore.
   API, clickable:  http://localhost:8000/docs
-                   Use POST /auth/login with a demo account, e.g. recruiter.us@example.com,
-                   applicant.us@example.com or manager.us@example.com, and the
-                   JOBSBOARD_SEED_PASSWORD from your .env; your browser keeps the session.
   Alert emails:    http://localhost:8025 (Mailpit)
 Stop everything:   docker compose down        (data is kept in Docker volumes)
 EOF
