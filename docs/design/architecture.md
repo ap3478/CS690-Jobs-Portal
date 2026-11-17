@@ -68,6 +68,7 @@ STAGE_CHANGED_WORKFLOW = [notification]
 ### 4.4 Portal
 - Sign-in (Phase 0 step 5): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; email and password (argon2), an HttpOnly session cookie, sessions stored as a hash and expiring after 8 hours. Roles: recruiter, applicant, hiring manager. No public sign-up: HR creates accounts (`python -m jobsboard.seed`, `python -m jobsboard.users`). Signed out → 401 `not_signed_in`; wrong role → 403 `forbidden`.
 - `GET /applications/{id}/workflow` (recruiter only): each step's name, status, attempts, last error and timings (S-18), for runs whose subject is the application or one of its documents (S-8 D5).
+- `POST /workflow-runs/{run_id}/approve` and `POST /workflow-runs/{run_id}/refuse` (recruiter only; added 2026-11-16, S-18): approve or refuse a run held for review (R4). Signed out 401; other roles 403; an unknown run, or a document run whose application is being erased (S-9 D6), 404 `run_not_found`; a run that is not paused 409 `{"error": "run_not_paused", "run_id", "status"}`. Any body is ignored. 200 returns the run as the workflow page shows it (after approve `running`, and the worker carries on; after refuse `rejected`); the step records the recruiter's account id as `reviewed_by`. Two reviewers at once: the Conductor locks the run, so the second gets 409. Tests: `tests/test_s18_review.py`.
 - Applicant and recruiter views show a rejection reason ("file refused: failed security scan") and a "needs review" badge.
 
 ### 4.5 Deployment (Docker Compose)

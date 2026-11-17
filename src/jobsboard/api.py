@@ -73,8 +73,11 @@ from jobsboard.documents import (
 from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
 from jobsboard.notifications import notifications_for
 from jobsboard.orchestrator.models import WorkflowRunRow
+from jobsboard.orchestrator.runner import RunNotFound, RunNotPaused
+from jobsboard.orchestrator.runner import approve as approve_held
+from jobsboard.orchestrator.runner import refuse as refuse_held
 from jobsboard.orchestrator.runner import start as start_workflow
-from jobsboard.orchestrator.views import runs_for_subjects
+from jobsboard.orchestrator.views import run_view, runs_for_subjects
 from jobsboard.pipeline import (
     CLOSED_STAGES,
     Application,
@@ -222,6 +225,49 @@ def workflow(application_id: str, _user: Recruiter) -> dict:
             raise ApplicationNotFound(application_id)
         subjects = [application_id] + [d.id for d in document_store.documents_of(session, application_id)]
         return {"application_id": application_id, "runs": runs_for_subjects(session, subjects)}
+
+
+@app.exception_handler(RunNotFound)
+def _run_not_found(_: Request, exc: RunNotFound) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": {"error": "run_not_found", "run_id": exc.run_id}})
+
+
+@app.exception_handler(RunNotPaused)
+def _run_not_paused(_: Request, exc: RunNotPaused) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {
+        "error": "run_not_paused", "run_id": exc.run_id, "status": exc.status}})
+
+
+def _reviewable(run_id: str) -> None:
+    """S-18 review: 404 for an unknown run, or one whose document's application is being erased."""
+    with transaction() as session:
+        run = session.get(WorkflowRunRow, run_id)
+        if run is None:
+            raise RunNotFound(run_id)
+        document = document_store.get_document(session, run.subject_id)
+        if document is not None:
+            application = session.get(ApplicationRow, document.application_id)
+            if application is None or application.erasure_requested_at is not None:  # S-9 D6
+                raise RunNotFound(run_id)
+
+
+@app.post("/workflow-runs/{run_id}/approve")
+def approve_run(run_id: str, user: Recruiter) -> dict:
+    """S-18, architecture R4: a recruiter approves a run held for review; it continues with the
+    next step (the worker runs it). 404 unknown or being erased; 409 not paused."""
+    _reviewable(run_id)
+    approve_held(run_id, reviewer=user.id)
+    with transaction() as session:
+        return run_view(session, run_id)
+
+
+@app.post("/workflow-runs/{run_id}/refuse")
+def refuse_run(run_id: str, user: Recruiter) -> dict:
+    """S-18, architecture R4: a recruiter refuses a held run; it ends as rejected."""
+    _reviewable(run_id)
+    refuse_held(run_id, reviewer=user.id)
+    with transaction() as session:
+        return run_view(session, run_id)
 
 
 # --- S-6 postings (docs/design/S-6.md) -------------------------------------------------------

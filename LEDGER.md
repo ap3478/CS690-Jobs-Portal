@@ -1596,3 +1596,26 @@ checks:    python -m pytest -q → 575 passed, 5 skipped (local OCR), 1 warning 
 evidence:  S-10.md (A-21); E-6; INT-05:P15; backlog AC-16
 risk:      Who withdrew is logged, not stored. Q-3's rescinded-offer half stays open. With this,
            every backlog story (S-1 to S-18) is built and every AC has a test.
+
+## Entry 71
+artifact:  S-18 review endpoints and the one-command demo. api.py: POST /workflow-runs/{run_id}/approve
+           and /refuse (recruiter only; 404 run_not_found, also for a document run whose application
+           is being erased; 409 run_not_paused with the status), error handlers; orchestrator/
+           views.py run_view. architecture.md §4.4 documents them. New tests/test_s18_review.py (6).
+           New demo.sh and scripts/demo.sh, scripts/demo.py (starts the system in Docker, seeds,
+           runs a narrated walkthrough against the live API, leaves it running); README "See it in
+           action". Branch build/s18-review-endpoint.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "before submission I would like to run this and see it in action myself. Can you
+           create a single command to do that?"; "yes, go ahead. So this system doesnt have a front
+           end…"; "stop"; "do the review-approval endpoint. Once done, built the frontend"; "yes, go
+           ahead" (plan).
+review:    Aditya approved the plan. Merged after CI (personal clone), as the plan said.
+checks:    python -m pytest -q → 581 passed, 5 skipped (local OCR), 1 warning; no existing test
+           changed. ruff check . → clean. ./demo.sh ran end to end in Docker: a UK resume held at
+           compliance was approved through the new endpoint and scored; OCR'd scan scored; ranked
+           list, comparison (manager's report hidden), rejection, withdrawal, erasure and notices as
+           designed.
+evidence:  architecture.md R4; S-18; backlog AC-32
+risk:      S-18's "approve or refuse" had no HTTP endpoint until now (AC-32 called the Conductor
+           directly). There is still no web front end; the API (and Swagger UI) is the interface.

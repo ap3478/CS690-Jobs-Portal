@@ -13,6 +13,16 @@ This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the fina
 | Milestone 1 (commit `bb755b7`) | S-1 status pipeline built and tested; S-3 ranking designed with skipped tests. |
 | Final phase (planned) | The stage-agent workflow below. Designed in `docs/design/` and planned in `docs/plans/implementation_plan_v2.md`; not built yet. |
 
+## See it in action (one command)
+
+With Docker running and `.env` filled in (`cp .env.example .env`; set `COMPOSE_DB_PASSWORD`, `JOBSBOARD_SEED_PASSWORD` and `ERASURE_HASH_KEY`, see [Install](#install)):
+
+```bash
+./demo.sh
+```
+
+It starts everything in Docker (database, ClamAV, Mailpit, migrations, app, worker), seeds the `@example.com` demo accounts, and runs a narrated walkthrough against the live API: a posting with an assigned hiring manager; three employees (US, UK, Ireland) applying after the privacy notice; a Word resume, an OCR'd PNG scan, and a UK resume held for review and approved through `POST /workflow-runs/{run_id}/approve`; scores, explanations and the ranked list; the manager's comparison with their own report hidden; a rejection with the stage reached and a feedback contact, a withdrawal, and an erasure; and the applicants' notices. The first run takes a few minutes (building the image and downloading ClamAV signatures). Afterwards the system keeps running: explore the API at <http://localhost:8000/docs> (sign in with `POST /auth/login`), read alert emails at <http://localhost:8025>, and stop with `docker compose down`. There is no web front end yet; the API is the interface.
+
 ## End-to-end architecture
 
 The portal is one FastAPI app. Anything slow or risky (scanning, reading files, LLM calls, erasure) runs as **agents** in a background worker, coordinated by the **Conductor** (the orchestrator). PostgreSQL holds the data and is also the job queue, so there is no message broker. Everything runs in Docker Compose: the database, ClamAV, the app and the worker are containers, and the database is not installed on the host. Full design: [`docs/design/architecture.md`](docs/design/architecture.md).
