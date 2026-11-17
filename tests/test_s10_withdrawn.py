@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 
 # AC-16: Given an application is at Interview, When it is recorded as withdrawn, Then the pipeline
 # export lists it as Withdrawn and not as Rejected.
-@pytest.mark.skip(reason="AC-16: S-10 not built yet")
 @pytest.mark.parametrize("who", ["applicant", "recruiter"])  # A-21: either may record it
 def test_ac16_withdrawn_listed_separately_from_rejected(sign_in, who):
     from conftest import acknowledged

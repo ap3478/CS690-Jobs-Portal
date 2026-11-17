@@ -13,6 +13,7 @@ class Stage(str, Enum):
     INTERVIEW = "Interview"
     OFFER = "Offer"
     REJECTED = "Rejected"
+    WITHDRAWN = "Withdrawn"  # S-10 (A-21): final, like Rejected
 
 
 @dataclass(frozen=True)
@@ -42,12 +43,16 @@ class InvalidTransition(PipelineError):
 
 # R1 transition table (S-1.md §6). Moves out of Offer are a non-goal until OQ-1 (Q-3) is answered.
 _ALLOWED: dict[Stage, frozenset[Stage]] = {
-    Stage.APPLIED: frozenset({Stage.SCREENED, Stage.REJECTED}),
-    Stage.SCREENED: frozenset({Stage.INTERVIEW, Stage.REJECTED}),
-    Stage.INTERVIEW: frozenset({Stage.OFFER, Stage.REJECTED}),
-    Stage.OFFER: frozenset(),
+    Stage.APPLIED: frozenset({Stage.SCREENED, Stage.REJECTED, Stage.WITHDRAWN}),
+    Stage.SCREENED: frozenset({Stage.INTERVIEW, Stage.REJECTED, Stage.WITHDRAWN}),
+    Stage.INTERVIEW: frozenset({Stage.OFFER, Stage.REJECTED, Stage.WITHDRAWN}),
+    Stage.OFFER: frozenset({Stage.WITHDRAWN}),  # a declined offer (A-21); a rescinded one is Q-3
     Stage.REJECTED: frozenset(),
+    Stage.WITHDRAWN: frozenset(),
 }
+
+# S-10 §4: closed applications take no uploads and are left out of the ranked list.
+CLOSED_STAGES = frozenset({Stage.REJECTED, Stage.WITHDRAWN})
 
 
 def allowed_next(stage: Stage) -> frozenset[Stage]:
