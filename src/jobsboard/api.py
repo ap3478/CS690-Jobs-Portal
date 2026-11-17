@@ -9,6 +9,7 @@ S-8: an applicant uploads a resume; applicants and recruiters list documents; a 
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import asdict
@@ -75,6 +76,7 @@ from jobsboard.orchestrator.models import WorkflowRunRow
 from jobsboard.orchestrator.runner import start as start_workflow
 from jobsboard.orchestrator.views import runs_for_subjects
 from jobsboard.pipeline import (
+    CLOSED_STAGES,
     Application,
     ApplicationNotFound,
     ApplicationRepository,
@@ -85,6 +87,8 @@ from jobsboard.pipeline import (
 from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingNotFound, make_draft
 from jobsboard.ranking import Candidate, rank_applicants
 from jobsboard.settings import storage_settings
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(title="Internal Jobs Board")
 app.include_router(auth_router)
@@ -113,6 +117,7 @@ def get_store() -> Iterator[ApplicationRepository]:
 
 
 Store = Annotated[ApplicationRepository, Depends(get_store)]
+Applicant = Annotated[SignedInUser, Depends(require_role(Role.APPLICANT))]
 # S-11: the comparison view is for recruiters and the posting's assigned hiring manager.
 RecruiterOrManager = Annotated[SignedInUser, Depends(require_role(Role.RECRUITER, Role.HIRING_MANAGER))]
 
@@ -155,7 +160,23 @@ def change_stage(
 ) -> dict:
     with transaction() as session:
         _not_being_erased(session, application_id)  # S-9 D6
-    return _to_json(move_stage(store, application_id, body.to_stage))
+    moved = move_stage(store, application_id, body.to_stage)
+    if moved.stage is Stage.WITHDRAWN:  # S-10 §5: who withdrew is logged, not stored
+        log.info("application %s withdrawn by a recruiter", application_id)
+    return _to_json(moved)
+
+
+@app.post("/applications/{application_id}/withdraw")
+def withdraw_application(application_id: str, store: Store, user: Applicant) -> dict:
+    """S-10 §4: the applicant withdraws their own application. 401, 403, 404 (missing, not theirs,
+    or being erased: one body), then 409 from a final stage. Any body is ignored."""
+    with transaction() as session:
+        row = session.get(ApplicationRow, application_id)
+        if row is None or row.applicant_id != user.id or row.erasure_requested_at is not None:
+            raise ApplicationNotFound(application_id)
+    moved = move_stage(store, application_id, Stage.WITHDRAWN)
+    log.info("application %s withdrawn by its applicant", application_id)
+    return _to_json(moved)
 
 
 @app.get("/postings/{posting_id}/pipeline")
@@ -175,7 +196,8 @@ def ranked(posting_id: str, _user: Recruiter) -> list[dict[str, Any]]:
         rows = session.execute(
             select(ApplicationRow, ScoreRow)
             .outerjoin(ScoreRow, ScoreRow.application_id == ApplicationRow.application_id)
-            .where(ApplicationRow.posting_id == posting_id, ApplicationRow.stage != Stage.REJECTED.value,
+            .where(ApplicationRow.posting_id == posting_id,
+                   ApplicationRow.stage.notin_([s.value for s in CLOSED_STAGES]),  # S-3 D6, S-10 R5
                    ApplicationRow.erasure_requested_at.is_(None))  # S-9 D6
         ).all()
     scored = [Candidate(application_id=a.application_id,
@@ -300,7 +322,6 @@ def close_posting(posting_id: str, _user: Recruiter, now: Clock) -> dict:
 
 # --- S-7 apply (docs/design/S-7.md) ----------------------------------------------------------
 
-Applicant = Annotated[SignedInUser, Depends(require_role(Role.APPLICANT))]
 
 
 async def apply_body(request: Request) -> dict[str, Any]:
@@ -523,7 +544,7 @@ def upload_document(
             raise RequestValidationError(
                 [{"type": "missing", "loc": ("body", "file"), "msg": "Field required", "input": None}]
             )
-        if row.stage == Stage.REJECTED.value:
+        if Stage(row.stage) in CLOSED_STAGES:  # S-8; S-10 R8
             raise ApplicationClosed(application_id)
         if document_store.count_for_application(session, application_id) >= MAX_DOCUMENTS:
             raise TooManyDocuments(application_id)

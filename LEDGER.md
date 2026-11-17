@@ -1575,3 +1575,24 @@ checks:    25 questions: 24 real gaps decided, 1 answered; none needed a new dec
 evidence:  E-6 (INT-02:P06); INT-05:P15; backlog AC-16
 risk:      Who withdrew is not stored (no stage history; logged only). Q-3's rescinded-offer half
            stays open. No existing expected value is expected to change at build time.
+
+## Entry 70
+artifact:  S-10 built: Withdrawn recorded separately from Rejected. pipeline.py (Stage.WITHDRAWN,
+           moves from Applied, Screened, Interview and Offer, CLOSED_STAGES); settings.py
+           ("Withdrawn" label); api.py (POST /applications/{id}/withdraw for applicants; recruiter
+           withdrawals logged; CLOSED_STAGES in the upload check and the ranked list; Applicant alias
+           moved above its first use); migration 0018 (stage CHECK; refusing downgrade). Tests: skip
+           removed on AC-16; new tests/test_s10_rules.py (17). S-10.md, S-1.md, plan. Branch
+           build/s10-withdrawn.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
+prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
+           merge).
+review:    Aditya approved the plan and the skip removal. Merged at Aditya's request after CI
+           (personal clone).
+checks:    python -m pytest -q → 575 passed, 5 skipped (local OCR), 1 warning (three runs); no
+           existing test changed. ruff check . → clean. alembic 0018 up, down, up. Live in Docker:
+           an applicant withdrew from Interview (200; again 409); the pipeline listed it under
+           Withdrawn, Rejected empty; the applicant saw "Withdrawn" and the notice.
+evidence:  S-10.md (A-21); E-6; INT-05:P15; backlog AC-16
+risk:      Who withdrew is logged, not stored. Q-3's rescinded-offer half stays open. With this,
+           every backlog story (S-1 to S-18) is built and every AC has a test.

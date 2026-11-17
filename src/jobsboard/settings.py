@@ -131,6 +131,7 @@ APPLICANT_STAGE_LABELS = {
     "Interview": "Interviewing",
     "Offer": "Offer stage",
     "Rejected": "Not progressing",
+    "Withdrawn": "Withdrawn",  # S-10 (A-21)
 }
 
 # S-12 D2: the longest fit explanation, in words (AG-7 R2, R3).
