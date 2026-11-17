@@ -119,7 +119,7 @@ Kept small on purpose. There is no Celery, Temporal, Airflow or message broker. 
 | Concern | Choice | Why |
 | --- | --- | --- |
 | Web framework | FastAPI (already in use) | Keeps M1 code and tests. |
-| UI | Jinja2 templates + HTMX | One language, no frontend build. |
+| UI | Jinja2 templates + HTMX | One language, no frontend build. (2026-11-16: built without HTMX, plain forms only; `docs/design/portal.md` D1.) |
 | Database | PostgreSQL 18 via SQLAlchemy 2.0 + Alembic, **hosted in Docker** (Compose service `db`, never installed on the host) | Named in the proposal. It also serves as the job queue. |
 | Workflow | Own small orchestrator (§3.4) | A few hundred lines that the team can test fully. A framework would be more to learn than to write. |
 | Agent contracts | Pydantic models | Typed handoffs, and the LLM output is checked against a schema (proposal §5). |

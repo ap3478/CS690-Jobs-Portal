@@ -8,7 +8,7 @@ Milestone 1 handles an application in one request with an in-memory store. The f
 ## 2. Scope
 - A small **orchestrator**, named the **Conductor**, that runs **stage agents** in a fixed order, records every step, retries temporary failures, stops on a rejection, and pauses for a person's review.
 - Three workflows: the document workflow, the posting-change workflow and the erasure workflow (§4).
-- The portal (FastAPI, Jinja2 + HTMX) that starts workflows and reads their results, and a recruiter-only workflow page (S-18).
+- The portal (FastAPI, Jinja2 server-rendered pages with plain forms, no JavaScript; `docs/design/portal.md`, D1 decided 2026-11-16) that starts workflows and reads their results, and a recruiter-only workflow page (S-18).
 
 ## 3. Non-goals
 - No workflow framework or message broker (Celery, Temporal, Airflow, Kafka). PostgreSQL is the queue.

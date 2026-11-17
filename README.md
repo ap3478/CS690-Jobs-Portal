@@ -35,7 +35,7 @@ flowchart TB
         H[Hiring manager]
     end
 
-    subgraph Portal["Portal (FastAPI + Jinja2/HTMX)"]
+    subgraph Portal["Portal (FastAPI + Jinja2)"]
         UI[Web UI and JSON API<br/>auth and roles, postings,<br/>S-1 pipeline rules, ranked list,<br/>workflow page, erasure request]
     end
 
