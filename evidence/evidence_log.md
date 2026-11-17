@@ -62,6 +62,7 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | A-18 | We assume applicants with equal fit scores in the ranked list are ordered by when they applied, earliest first, then by application id, so the order never changes between views. This answers Q-6. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
 | A-19 | We assume applicants see plain-language labels for their application's stage: Applied → Received, Screened → Under review, Interview → Interviewing, Offer → Offer stage, Rejected → Not progressing (`APPLICANT_STAGE_LABELS`). This answers Q-1's first part. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
 | A-20 | We assume a rejection is visible to the applicant as soon as the recruiter moves the application to Rejected, together with the last stage reached and the posting's recruiter (name and work email) as the contact for feedback; every stage move also sends the applicant an in-app notice. This answers Q-1's second part. Decided by Aditya Pothuri on 2026-11-16. | Team | Assumption | AP |
+| A-21 | We assume an application can be withdrawn by the applicant (their own) or by a recruiter, from Applied, Screened, Interview or Offer; Withdrawn is final and never reopened; the applicant sees the label "Withdrawn" and gets an in-app notice. A declined offer is recorded as Withdrawn. This answers Q-4 and the "declined" half of Q-3. Decided by Aditya Pothuri on 2026-11-16. | INT-02:P06, INT-05:P15 | Assumption | AP |
 
 ## Q entries
 
@@ -69,8 +70,8 @@ Owners: **AP** = Aditya Pothuri (Project Lead), **KV** = Ketan Verma (Tech Lead)
 | --- | --- | --- | --- | --- |
 | Q-1 | Which stage names should an applicant see: every internal stage (Screened, Interview), or a coarser status? When does a rejection become visible to them? | INT-05:P08, INT-05:P11 | Answered (A-19, A-20, 2026-11-16) | AP |
 | Q-2 | **Disagreement:** INT-04:P10 says internal candidates can track progress in the system, but INT-05:P08 says the portal showed only "Submitted" the whole time. Which is typical, and what exactly can applicants see today? | INT-04:P10, INT-05:P08 | Answered by the design (A-19; the conflicting evidence stays recorded), 2026-11-16 | AP |
-| Q-3 | What happens to an application at Offer when the offer is declined or rescinded: does it move to Rejected, to a new stage, or stay at Offer? | Team | Open | AP |
-| Q-4 | Who can set an application to Withdrawn (the applicant, the recruiter, or both), and can a withdrawn application be reopened? | INT-02:P06, INT-05:P15 | Open | AE |
+| Q-3 | What happens to an application at Offer when the offer is declined or rescinded: does it move to Rejected, to a new stage, or stay at Offer? | Team | Open for a rescinded offer; a declined offer is answered by A-21 (2026-11-16) | AP |
+| Q-4 | Who can set an application to Withdrawn (the applicant, the recruiter, or both), and can a withdrawn application be reopened? | INT-02:P06, INT-05:P15 | Answered (A-21, 2026-11-16) | AE |
 | Q-5 | Can a recruiter override the "Does not meet minimum" flag for an applicant with transferable experience, and should an overridden applicant then rank with those who meet the minimum? | INT-04:P06, INT-04:P07 | Open | KV |
 | Q-6 | How should applicants with equal fit scores be ordered in the ranked list? | Team | Answered (A-18, 2026-11-16) | KV |
 | Q-7 | At which stage, if any, should the system tell the applicant's current manager, and who triggers it? | INT-04:P12, INT-05:P10 | Open | AP |
