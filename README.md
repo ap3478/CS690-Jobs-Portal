@@ -247,7 +247,7 @@ docker build -t jobsboard:ci . && docker run --rm -v /var/run/docker.sock:/var/r
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
 | `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-12.md`, `S-13.md`, `S-17.md`; gap-check replies and adjudication (S-1 to S-9, S-11 to S-13, S-17, AG-1 to AG-9); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-12.md`, `S-13.md`, `S-14.md`, `S-17.md`; gap-check replies and adjudication (S-1 to S-9, S-11 to S-14, S-17, AG-1 to AG-9); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |

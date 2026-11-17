@@ -18,7 +18,7 @@ E-6,S-10,AC-16,Not yet written
 E-15,S-11,AC-17,tests/test_s11_compare.py::test_ac17_comparison_shows_all_interview_candidates
 A-7 (Assumption),S-12,AC-18,tests/test_s12_explanation.py::test_ac18_explanation_names_matched_and_missing
 E-3;E-4,S-13,AC-19,tests/test_s13_rejection_notice.py::test_ac19_rejection_shows_stage_reached_and_contact
-E-19,S-14,AC-20,Not yet written
+E-19,S-14,AC-20,tests/test_s14_ocr.py::test_ac20_png_scan_text_extracted
 A-10 (Assumption),S-15,AC-21,tests/test_s15_security_scan.py::test_ac21_eicar_refused
 A-10 (Assumption),S-15,AC-22,tests/test_s15_security_scan.py::test_ac22_macro_docx_refused
 A-10 (Assumption),S-15,AC-23,tests/test_s15_security_scan.py::test_ac23_clean_docx_accepted_and_hash_kept
