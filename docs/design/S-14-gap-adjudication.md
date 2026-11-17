@@ -24,8 +24,8 @@ Each question from `S-14-gap-check-reply.md` is marked **Real gap** (then decide
 | 18 | Real gap | AG-3 R10: `retry`, logged at ERROR; then the run fails. |
 | 19 | Real gap | AG-3 R9: 200 dpi. |
 | 20 | Real gap | AG-3 R9: 40,000,000 pixels. |
-| 21 | Real gap | AG-3 R9: fewer than 20 words after normalization. |
-| 22 | Real gap | AG-3 R9: a too-thin layer is OCR'd. |
+| 21 | Real gap | AG-3 R9: empty after normalization (corrected at build time from "fewer than 20 words", S-14 D6). |
+| 22 | Real gap | AG-3 R9: any text layer blocks OCR (a known gap; corrected at build time, S-14 D6). |
 | 23 | Real gap | AG-3 R9: an empty line. |
 | 24 | Real gap | R6: a log line; the recruiter is not told (known gap). |
 | 25 | Real gap | §8 D4: the 300 s job lock; 10 pages × 20 s. |

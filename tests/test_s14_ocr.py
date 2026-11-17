@@ -36,7 +36,6 @@ def _png_scan(lines: list[str]) -> bytes:
 
 # AC-20: Given an applicant uploads a PNG scan of a resume whose text includes "PostgreSQL", When the
 # recruiter opens the application, Then the application's extracted text includes "PostgreSQL".
-@pytest.mark.skip(reason="AC-20: S-14 not built yet")
 @NEEDS_TESSERACT
 def test_ac20_png_scan_text_extracted(sign_in, tmp_path, monkeypatch):
     from sqlalchemy import text

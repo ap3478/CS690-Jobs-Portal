@@ -21,5 +21,10 @@ argon2-cffi==25.1.0
 pypdf==6.21.4
 python-docx==1.2.0
 clamd==1.0.2
+# OCR of scanned resumes (S-14 D5, approved by Aditya Pothuri 2026-11-16); the tesseract binary
+# itself comes from the system package (Dockerfile, CI)
+Pillow==13.0.0
+pytesseract==0.3.13
+pypdfium2==4.30.0
 # Lint (CI)
 ruff==0.17.3

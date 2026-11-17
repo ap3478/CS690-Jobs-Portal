@@ -81,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     # each new one is imported at the top of this file as its agents are built.
     wid = worker_id()
     ctx = build_context()
+    from jobsboard.agents.extraction import log_tesseract_version
+
+    log_tesseract_version()  # S-14, AG-3 R11
     if args.once:
         run_once(wid, ctx)
         return 0

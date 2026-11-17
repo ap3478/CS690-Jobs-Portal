@@ -17,7 +17,7 @@ from jobsboard.db.engine import transaction
 
 log = logging.getLogger(__name__)
 
-DetectedType = Literal["pdf", "docx", "ole", "unknown"]
+DetectedType = Literal["pdf", "docx", "ole", "jpeg", "png", "unknown"]
 OLE_SIGNATURE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 CHUNK = 1024 * 1024
 
@@ -41,6 +41,10 @@ def detect_type(head: bytes, stream: Any) -> DetectedType:
         return "pdf"
     if head.startswith(OLE_SIGNATURE):
         return "ole"
+    if head.startswith(b"\xff\xd8\xff"):  # S-14 R1
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
     stream.seek(0)
     if zipfile.is_zipfile(stream):
         stream.seek(0)

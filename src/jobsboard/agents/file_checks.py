@@ -45,9 +45,50 @@ def check(data: bytes, detected_type: str) -> str | None:
             _check_pdf(data)
         elif detected_type == "docx":
             _check_docx(data)
+        elif detected_type in ("jpeg", "png"):
+            _check_image(data, detected_type)
     except _Refuse as r:
         return r.reason
     return None
+
+
+# --- images: R5d (S-14 R2) ----------------------------------------------------------------------
+
+
+def _check_image(data: bytes, detected_type: str) -> None:
+    """In order: open (header only) and agree on the format; size before any decoding; one frame
+    for PNG; then decode every pixel of the first frame."""
+    import warnings
+
+    from PIL import Image, ImageFile
+
+    from jobsboard.images import MAX_PIXELS, PILLOW_FORMATS
+
+    try:
+        with warnings.catch_warnings():
+            # Our own size check below decides; Pillow's warning (1x to 2x its limit) is not needed.
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            img = Image.open(io.BytesIO(data))
+    except Image.DecompressionBombError:  # over twice the limit: Pillow refuses while opening
+        raise _Refuse("image_too_large") from None
+    except Exception:  # noqa: BLE001 - anything Pillow cannot open is damaged
+        raise _Refuse("corrupt") from None
+    if img.format not in PILLOW_FORMATS[detected_type]:
+        raise _Refuse("corrupt")
+    width, height = img.size
+    if width <= 0 or height <= 0:
+        raise _Refuse("corrupt")
+    if width * height > MAX_PIXELS:
+        raise _Refuse("image_too_large")
+    if detected_type == "png" and getattr(img, "n_frames", 1) > 1:
+        raise _Refuse("unsupported_type")  # animated PNG
+    ImageFile.LOAD_TRUNCATED_IMAGES = False
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            img.load()
+    except Exception:  # noqa: BLE001 - truncated, broken, or a bomb: damaged either way
+        raise _Refuse("corrupt") from None
 
 
 # --- DOCX: R4, R5a, R5b -------------------------------------------------------------------------

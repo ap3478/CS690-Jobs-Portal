@@ -27,7 +27,7 @@ class ScanResult(BaseModel):
     application_id: str
     storage_key: str
     sha256: str
-    detected_type: Literal["pdf", "docx"]
+    detected_type: Literal["pdf", "docx", "jpeg", "png"]
     engine_version: str
 
 
