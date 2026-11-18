@@ -1,6 +1,6 @@
 # Internal Jobs Board Portal — CS 690 Project
 
-An internal jobs board for a global company with a US headquarters and UK and EU offices. HR recruiters post roles, employees apply with a resume, and recruiters move each applicant through a status pipeline (Applied → Screened → Interview → Offer, or Rejected). Each application is processed by a chain of small **stage agents** that store the file, scan it, read it, protect personal data under UK or EU GDPR, score the applicant's fit and keep everyone informed. A recruiter makes every decision.
+An internal jobs board for a global company with a US headquarters and UK and EU offices. HR recruiters post roles, employees apply with a resume, and recruiters move each applicant through a status pipeline (Applied → Screened → Interview → Offer, or Rejected or Withdrawn), and a hiring manager compares the shortlisted candidates. Each application is processed by a chain of small **stage agents** that store the file, scan it, read it, protect personal data under UK or EU GDPR, score the applicant's fit and keep everyone informed. A recruiter makes every decision.
 
 Team: Ketan Verma, Aditya Pothuri, Abraham Eapen.
 
@@ -11,7 +11,7 @@ This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the fina
 | Phase | What exists |
 | --- | --- |
 | Milestone 1 (commit `bb755b7`) | S-1 status pipeline built and tested; S-3 ranking designed with skipped tests. |
-| Final phase (planned) | The stage-agent workflow below. Designed in `docs/design/` and planned in `docs/plans/implementation_plan_v2.md`; not built yet. |
+| Final phase | Built: all 18 backlog stories (AC-1 to AC-34 pass), the stage-agent workflow below, the portal (web pages for applicants, recruiters and hiring managers), and the sign-in limit (A-22). Designed in `docs/design/`, planned in `docs/plans/implementation_plan_v2.md`; tests and CI as below. |
 
 ## See it in action (one command)
 
@@ -133,7 +133,7 @@ Each employee and posting belongs to an office: the US headquarters, a UK office
 
 ## Milestone 1
 
-**Milestone 1 builds one story, S-1 (status pipeline).** Story S-3 (ranked applicants) is designed and tested, but its tests are skipped because it is not built yet.
+At Milestone 1, one story was built, S-1 (status pipeline), and story S-3 (ranked applicants) was designed with skipped tests. Both, and every other backlog story, are built now (see Status).
 
 ## Requirements
 
@@ -221,7 +221,7 @@ docker compose up -d db clamd      # the database (required) and ClamAV (for the
 python -m pytest -q
 ```
 
-Expected now: all tests pass except the S-3 and S-18 acceptance tests, which are skipped, each with a reason that names its AC ID and what it waits for. Without `clamd` running, the live ClamAV test is skipped too.
+Expected now: all tests pass. Without the `tesseract` program (installed in the Docker image and in CI) the 5 OCR tests are skipped, and without `clamd` running the live ClamAV test is skipped; each skip prints its reason.
 
 ## Run the API outside Docker (optional)
 
@@ -261,10 +261,11 @@ docker build -t jobsboard:ci . && docker run --rm -v /var/run/docker.sock:/var/r
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
 | `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-10.md`, `S-12.md`, `S-13.md`, `S-14.md`, `S-17.md`; gap-check replies and adjudication (S-1 to S-14, S-17, AG-1 to AG-9); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-10.md`, `S-12.md`, `S-13.md`, `S-14.md`, `S-17.md`, `portal.md` (web pages), `login-limit.md` (sign-in limit); gap-check replies and adjudication (S-1 to S-14, S-17, AG-1 to AG-9, portal, login limit); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
-| `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations | 6d |
+| `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations; `web/` the portal (routes, templates, stylesheet) | 6d |
+| `demo.sh`, `scripts/` | One-command demo: starts the system in Docker, seeds demo accounts, runs a narrated walkthrough | final |
 | `compose.yaml`, `Dockerfile`, `docker/` | The system in Docker: PostgreSQL, ClamAV, migrate, app and worker | final |
 | `.github/`, `ruff.toml`, `.trivyignore` | CI: lint, tests and Trivy security checks | final |
 | `scanresults.md`, `acceptedrisk.md` | CI scan results after each merge; vulnerabilities with no fix and their approval | final |

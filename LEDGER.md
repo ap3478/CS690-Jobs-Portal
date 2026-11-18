@@ -1750,3 +1750,20 @@ checks:    python -m pytest -q → 645 passed, 5 skipped (local OCR). ruff check
            all five fixes visible.
 evidence:  portal.md §4.4, §4.5; S-11 §4 (manager shown to recruiters)
 risk:      Checked in headless Chromium only, not in Safari/Firefox or on a real phone.
+
+## Entry 78
+artifact:  Records pass before submission. traceability/traceability.csv: 18 rows added (portal
+           UI-1 to UI-12; login limit LL-R2, R3, R4, R7 under A-22; S-18 review approve and
+           refuse), 52 rows in all. README: stage list includes Withdrawn and the manager's
+           comparison; Status says the final phase is built; the Milestone 1 section reads as
+           history; the expected test result names the OCR and ClamAV skips; repository map lists
+           portal.md, login-limit.md, src/jobsboard/web/, demo.sh and scripts/.
+           implementation_plan_v2.md: one status line for PRs #47 to #53. report/REPORT.md left
+           unchanged: it is the Milestone 1 report (built from e02c5ea). Branch docs/records-pass.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-18.
+prompts:   Aditya: "yes" (records pass); "yes" (the listed changes).
+review:    Aditya approved the list of changes. Merged after CI (personal clone).
+checks:    Every traceability row's test exists (script check, 52 rows). python -m pytest -q →
+           645 passed, 5 skipped (local OCR). ruff check . → clean. No code or test changed.
+evidence:  backlog AC-1 to AC-34; portal.md §9; login-limit.md §6; architecture.md §4.4
+risk:      The final report, if one is needed beyond REPORT.md (Milestone 1), is not written.
