@@ -1728,3 +1728,25 @@ checks:    docker compose config shows LOG_LEVEL: INFO for the app and worker; i
            default. No code or test changed.
 evidence:  LEDGER entry 75
 risk:      None known.
+
+## Entry 77
+artifact:  Portal fixes from a browser review. Headless Chromium (Playwright, installed only in
+           the session scratchpad, not a project dependency) took 31 screenshots of every page as
+           each role at 1280 and 375 px and checked sideways scrolling, labels, headings, focus
+           and console errors. Fixed: (1) the recruiter's posting page showed "Morgan Manager ()"
+           and an empty email box, so Save would have cleared the manager: web/routes.py now adds
+           the manager's email for recruiter pages; (2) the privacy notice ran together:
+           each line is now its own paragraph; (3) the recruiter's Postings table squeezed titles
+           letter by letter on a phone: it keeps a minimum width and scrolls in its box; (4) card
+           and pipeline spacing, mid-word breaks in tables; (5) workflow column "Error" renamed
+           "Error or reason". Two regression tests in tests/test_portal_rules.py. Branch
+           fix/portal-review.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-18.
+prompts:   Aditya: "yes" (browser check); "2" (headless instead of Claude in Chrome, which was not
+           connected); "yes" (fix plan).
+review:    Aditya approved the review and the fix plan. Merged after CI (personal clone).
+checks:    python -m pytest -q → 645 passed, 5 skipped (local OCR). ruff check . → clean. The
+           screenshot check re-run against the rebuilt Docker app: 31 screenshots, no findings;
+           all five fixes visible.
+evidence:  portal.md §4.4, §4.5; S-11 §4 (manager shown to recruiters)
+risk:      Checked in headless Chromium only, not in Safari/Firefox or on a real phone.

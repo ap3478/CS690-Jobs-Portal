@@ -295,6 +295,16 @@ def _names(s: Any, application_ids: list[str]) -> dict[str, str]:
     return {a: (n or e) for a, n, e in rows}
 
 
+def _with_manager_email(s: Any, posting: dict[str, Any]) -> dict[str, Any]:
+    """Recruiter pages show the hiring manager's email and prefill it in the form; S-11's posting view
+    gives only the name and id, so the email is read here (recruiters only, as the view is)."""
+    manager = posting.get("hiring_manager")
+    if manager:
+        user = s.get(UserRow, manager["user_id"])
+        posting = {**posting, "hiring_manager": {**manager, "email": user.email if user else ""}}
+    return posting
+
+
 def _options(stage: str) -> list[str]:
     nxt = allowed_next(Stage(stage))
     return [s.value for s in Stage if s in nxt]
@@ -396,6 +406,7 @@ def _posting_page(request: Request, user: SignedInUser, posting_id: str, *, stat
                   error: PageError | None = None) -> Response:
     with transaction() as s, found():
         posting = posting_store.get_posting(s, posting_id, with_manager=user.role is Role.RECRUITER)
+        posting = _with_manager_email(s, posting)
         row = s.get(PostingRow, posting_id)
         is_manager = user.role is Role.HIRING_MANAGER and row.hiring_manager_id == user.id
         mine = notice = None
@@ -408,7 +419,7 @@ def _posting_page(request: Request, user: SignedInUser, posting_id: str, *, stat
             erasing = app is not None and app.erasure_requested_at is not None
             if app is None and row.status == "open":
                 notice = current_notice(s, row, user.id)
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", notice.text)] if notice else []
+    paragraphs = [line.strip() for line in notice.text.splitlines()] if notice else []  # one per line (S-17)
     return render(request, user, "posting.html", status=status, error=error, posting=posting, mine=mine,
                   erasing=erasing, notice=notice, paragraphs=[p for p in paragraphs if p], is_manager=is_manager)
 
@@ -594,7 +605,7 @@ def _recruiter_posting_page(request: Request, user: SignedInUser, posting_id: st
                             error: PageError | None = None) -> Response:
     with found():
         with transaction() as s:
-            posting = posting_store.get_posting(s, posting_id, with_manager=True)
+            posting = _with_manager_email(s, posting_store.get_posting(s, posting_id, with_manager=True))
         ranked = api.ranked(posting_id, user)
         with transaction() as s:
             stages = api.pipeline(posting_id, SqlApplicationStore(s), user)["stages"]

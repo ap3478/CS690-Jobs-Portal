@@ -328,3 +328,23 @@ def test_hiring_for_lists_open_before_closed(world):
     _, open_title = world["posting"](manager="manager.us@example.com")
     text = page(world["client"]("manager.us@example.com").get("/manager")).text
     assert text.index(open_title) < text.index(closed_title)
+
+
+# --- browser review fixes (LEDGER entry 77) ----------------------------------------------------
+
+
+def test_the_hiring_managers_email_is_shown_and_prefilled(world):
+    posting_id, _ = world["posting"](manager="manager.us@example.com")
+    shown = page(world["recruiter"].get(f"/recruiter/postings/{posting_id}"))
+    assert "Morgan Manager (manager.us@example.com)" in shown.text
+    assert shown.form("/hiring-manager")["fields"]["hiring_manager_email"] == "manager.us@example.com"
+    assert "Morgan Manager (manager.us@example.com)" in page(world["recruiter"].get(f"/jobs/{posting_id}")).text
+
+
+def test_each_line_of_the_privacy_notice_is_its_own_paragraph(world):
+    posting_id, _ = world["posting"]()
+    applicant = world["client"]("applicant.us@example.com")
+    html = applicant.get(f"/jobs/{posting_id}").text
+    notice = applicant.get(f"/postings/{posting_id}/privacy-notice").json()["text"]
+    for line in (ln.strip() for ln in notice.splitlines() if ln.strip()):
+        assert f"<p>{line}</p>" in html.replace("&#39;", "'")

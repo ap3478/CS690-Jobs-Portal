@@ -3,7 +3,7 @@
 {% block content %}
 <p><a class="button" href="/recruiter/postings/new">New posting</a></p>
 {% if postings %}
-<div class="scroll"><table>
+<div class="scroll"><table class="wide">
   <thead><tr><th scope="col">Posting</th><th scope="col">Status</th>{% for s in Stage %}<th scope="col">{{ s.value }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for p in postings %}
