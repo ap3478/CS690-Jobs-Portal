@@ -21,6 +21,8 @@ x-app-env: &app-env
   JOBSBOARD_STORAGE_MAX_BYTES: ${JOBSBOARD_STORAGE_MAX_BYTES:-2147483648}
   # Erasure (S-9 D2): the secret key for the keyed hashes. Required; generate it once.
   ERASURE_HASH_KEY: ${ERASURE_HASH_KEY:?set ERASURE_HASH_KEY in .env (see .env.example)}
+  # Logging: level of the app's and worker's own lines (jobsboard.*), INFO by default.
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
 services:
   db:

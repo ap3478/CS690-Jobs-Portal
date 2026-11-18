@@ -191,6 +191,8 @@ docker compose down                # stop; data stays in the volumes
 docker compose down -v             # stop and delete all data (database, files, signatures)
 ```
 
+The app and the worker write their own lines (`jobsboard.*`: sign-in locks, stage changes, each agent's step) to `docker compose logs`, at INFO unless `LOG_LEVEL` in `.env` says otherwise (DEBUG, INFO, WARNING or ERROR). They hold ids and counts, never names, emails or file contents.
+
 | Service | What it runs | Reachable from your machine |
 | --- | --- | --- |
 | `db` | PostgreSQL 18.4, data in volume `pgdata` | `127.0.0.1:5433` |
