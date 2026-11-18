@@ -8,7 +8,7 @@ endpoints.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -144,3 +144,21 @@ def received(ctx, new_application) -> Callable[..., str]:
         return document_id
 
     return _received
+
+
+@pytest.fixture(autouse=True)
+def _no_sign_in_locks() -> Iterator[None]:
+    """login-limit.md §9 (approved by Aditya 2026-11-17): tests use wrong passwords on purpose for
+    the same seed accounts, so failed sign-in counts are emptied before and after each test."""
+    from sqlalchemy import delete
+
+    from jobsboard.auth.models import LoginAttemptRow
+    from jobsboard.db.engine import transaction
+
+    def clear() -> None:
+        with transaction() as s:
+            s.execute(delete(LoginAttemptRow))
+
+    clear()
+    yield
+    clear()

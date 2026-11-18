@@ -35,7 +35,7 @@ from jobsboard.applications import (
     current_notice,
 )
 from jobsboard.auth.models import OfficeRow, Role, UserRow
-from jobsboard.auth.service import authenticate, create_session, end_session
+from jobsboard.auth.service import create_session, end_session, sign_in
 from jobsboard.auth.web import SignedInUser
 from jobsboard.db import documents as document_store
 from jobsboard.db import postings as posting_store
@@ -80,6 +80,7 @@ DONE = {
 ERRORS = {
     "invalid_credentials": "Email or password is wrong.",
     "csrf_login": "Your sign-in form expired. Please try again.",
+    "too_many_attempts": "Too many attempts. Try again in {minutes}.",
     "notice_not_acknowledged": "Please read the privacy notice and tick the box to apply.",
     "notice_changed": "The privacy notice has changed. Please read it again and tick the box.",
     "already_applied": "You have already applied for this job.",
@@ -308,10 +309,18 @@ def _set_session(response: Response, token: str) -> None:
 
 
 def _login_page(request: Request, *, status: int = 200, error: str | None = None, email: str = "",
-                next_path: str | None = None) -> Response:
+                next_path: str | None = None, retry_after: int | None = None) -> Response:
     token = security.login_csrf(request)
+    message = None
+    if error == "too_many_attempts":
+        minutes = -(-retry_after // 60)
+        message = ERRORS[error].format(minutes="1 minute" if minutes == 1 else f"{minutes} minutes")
+    elif error:
+        message = ERRORS[error]
     resp = render(request, None, "login.html", status=status, done=("signed_out", "signed_in_again"),
-                  error=ERRORS[error] if error else None, login_csrf=token, email=email, next_path=next_path)
+                  error=message, login_csrf=token, email=email, next_path=next_path)
+    if retry_after is not None:
+        resp.headers["Retry-After"] = str(retry_after)
     resp.set_cookie(security.LOGIN_CSRF_COOKIE, token, max_age=security.LOGIN_CSRF_SECONDS, httponly=True,
                     samesite="strict", secure=settings.session_cookie_secure(), path="/login")
     return resp
@@ -343,12 +352,15 @@ def login(request: Request, form: Annotated[FormData, Depends(form_of)]) -> Resp
     next_path = security.safe_next(field(form, "next"))
     if not security.login_csrf_ok(request, form.get("csrf_token")):
         return _login_page(request, status=403, error="csrf_login", email=email, next_path=next_path)
-    with transaction() as s:
-        row = authenticate(s, email, password) if email and password else None
-        if row is None:
-            token = None
-        else:
-            token, role = create_session(s, row), Role(row.role)
+    if not email.strip() or not password.strip():  # §4.7: empty fields are not checked or counted
+        return _login_page(request, status=401, error="invalid_credentials", email=email, next_path=next_path)
+    with transaction() as s:  # the count commits; refusals are answered after (login-limit.md §4.1)
+        result = sign_in(s, email, password)
+        token = create_session(s, result.user) if result.user is not None else None
+        role = Role(result.user.role) if result.user is not None else None
+    if result.locked_for_seconds is not None:
+        return _login_page(request, status=429, error="too_many_attempts", email=email, next_path=next_path,
+                           retry_after=result.locked_for_seconds)
     if token is None:
         return _login_page(request, status=401, error="invalid_credentials", email=email, next_path=next_path)
     resp = see_other(next_path or HOMES[role])

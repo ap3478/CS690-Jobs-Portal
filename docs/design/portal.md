@@ -99,7 +99,7 @@ Numbers in brackets are the gap check's questions.
 - **Logout [14, 15].** Redirects to `/login?done=signed_out`. With no or an expired session it just clears the cookie and redirects the same way. A bad CSRF token gets 403 "Not allowed" and the session stays.
 - **Empty login fields [16].** 401 with "Email or password is wrong.", as for a wrong password; the authenticate call is skipped.
 - **Stale cookie [17].** On the redirect to `/login`, a cookie that names no live session is deleted.
-- **Login attempts [18].** No limit, as in the API today. A known gap, not added here.
+- **Login attempts [18].** No limit when this was designed; since 2026-11-17, 3 failures in a row lock an address for 15 minutes on both paths (`login-limit.md`, A-22): the portal answers 429 "Too many attempts. Try again in N minutes."
 - **CSRF key [19].** The raw cookie value the browser sends (the token itself; the database stores only its hash, and is not used).
 - **Check order [20].** Session (redirect), then CSRF on posts (403), then role (403), then the thing exists and is theirs (404), then the action's own checks in the API's order. So an applicant opening `/recruiter/applications/999` gets 403.
 - **Unmatched paths and 405 [22].** Paths starting with a portal prefix (`/login`, `/logout`, `/jobs`, `/my`, `/notifications`, `/recruiter`, `/manager`, and `/` itself) that match no portal route get the HTML "Not found" page (404); a wrong method on a portal route gets an HTML page "Not allowed" with status 405. Any other path keeps Starlette's JSON responses (the API).

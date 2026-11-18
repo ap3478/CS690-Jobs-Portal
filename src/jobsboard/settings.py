@@ -63,6 +63,10 @@ def get_value(name: str) -> str | None:
 SESSION_COOKIE_NAME = "jobsboard_session"
 SESSION_HOURS = 8
 
+# login-limit.md (A-22): 3 failed sign-ins in a row for one address block it for 15 minutes.
+LOGIN_MAX_FAILURES = 3
+LOGIN_LOCK_MINUTES = 15
+
 
 def session_cookie_secure() -> bool:
     """Send the session cookie over HTTPS only. Off by default for local http; turn on

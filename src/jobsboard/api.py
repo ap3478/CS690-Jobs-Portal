@@ -46,10 +46,12 @@ from jobsboard.auth.web import (
     NotSignedIn,
     Recruiter,
     SignedInUser,
+    TooManyAttempts,
     forbidden_response,
     invalid_credentials_response,
     not_signed_in_response,
     require_role,
+    too_many_attempts_response,
 )
 from jobsboard.auth.web import router as auth_router
 from jobsboard.comparison import comparison
@@ -110,6 +112,11 @@ def _forbidden(_: Request, __: Forbidden) -> JSONResponse:
 @app.exception_handler(InvalidCredentials)
 def _invalid_credentials(_: Request, __: InvalidCredentials) -> JSONResponse:
     return invalid_credentials_response()
+
+
+@app.exception_handler(TooManyAttempts)
+def _too_many_attempts(_: Request, exc: TooManyAttempts) -> JSONResponse:
+    return too_many_attempts_response(exc.retry_after_seconds)  # login-limit.md §4
 
 
 def get_store() -> Iterator[ApplicationRepository]:
