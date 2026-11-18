@@ -1691,3 +1691,24 @@ evidence:  A-22; portal.md §4.7 [18] (the gap)
 risk:      Anyone can lock a colleague out for 15 minutes by guessing their email (accepted with
            "per account"). The app's INFO log lines (including "sign-in locked") are not shown in
            Docker logs until logging is configured (next task).
+
+## Entry 75
+artifact:  Logging for the app and the worker, and the test warning. New
+           src/jobsboard/logging_setup.py (configure(): jobsboard.* to stderr, level from
+           LOG_LEVEL, INFO by default, idempotent); called when the app starts (FastAPI lifespan in
+           api.py) and in worker.main(), not at import, so tests keep their default levels.
+           pytest.ini filters Starlette's "Using httpx with starlette.testclient is deprecated"
+           warning until a dependency upgrade is approved. .env.example and README document
+           LOG_LEVEL. Branch build/logging.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
+prompts:   Aditya: "yes" (plan: logging and the warning filter, LEDGER 75).
+review:    Aditya approved the plan. Merged after CI (personal clone).
+checks:    python -m pytest -q → 643 passed, 5 skipped (local OCR), no warnings (two runs); no test
+           changed. ruff check . → clean. A first attempt configured logging at import; that let
+           set-up INFO lines into caplog and failed AG-9's "logs hold no personal data" test (it
+           reads the whole test's log), so it moved to start-up. Live in Docker: docker compose logs
+           shows the app's withdrawal and sign-in lock lines and the worker's agent lines (intake,
+           scan, OCR extraction, notifications), with ids and counts only.
+evidence:  login-limit.md §4.1 (the lock log line); S-9 R7, AG-9 (log privacy)
+risk:      Lines written before erasure keep application ids in the container logs (ids only, as
+           the modules were designed); log retention is outside the app.
