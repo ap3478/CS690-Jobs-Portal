@@ -1641,3 +1641,26 @@ evidence:  backlog (every story built through the API only); Phase 1 choice "JSO
            later"; S-5, S-11 D4, S-17
 risk:      No login rate limit, in the portal or the API (a known gap). Recruiters will see
            applicant display names (D4), which the API's recruiter views never showed.
+
+## Entry 73
+artifact:  Portal built (docs/design/portal.md). New src/jobsboard/web/: routes.py (every page and
+           form for applicants, recruiters and hiring managers, calling the API's endpoint
+           functions in process; domain errors shown as HTML), security.py (session lookup, CSRF
+           tokens, safe next paths, headers), 16 Jinja templates, static/portal.css. api.py
+           installs the portal last. db/postings.py: all_postings, postings_managed_by. Tests: skip
+           removed on tests/test_portal.py (UI-1 to UI-12); new tests/test_portal_rules.py (36).
+           demo.sh prints the portal address and accounts; README, architecture.md, portal.md
+           (built). Branch build/portal.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
+prompts:   Aditya: "yes" (build plan, including removing the UI tests' skip); "whats next";
+           "yes" (commit and merge).
+review:    Aditya approved the build plan and the skip removal. Merged at Aditya's request after
+           CI (personal clone).
+checks:    python -m pytest -q → 629 passed, 5 skipped (local OCR), 1 warning (three runs); no
+           existing test changed. ruff check . → clean. Live in Docker (./demo.sh, then a scripted
+           run through the portal's forms as recruiter, UK applicant and hiring manager): posting
+           created, applied, held resume approved on the page and scored 70, stage moves,
+           comparison, notice, headers, sign-out.
+evidence:  portal.md D1–D8, UI-1 to UI-12
+risk:      No login rate limit (portal or API). Narrow-screen layout checked by CSS rules only, not
+           on a device. Trivy runs in CI only (no dependency added).

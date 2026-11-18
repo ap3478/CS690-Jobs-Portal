@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ application.posting_title }}{% endblock %}
+{% block content %}
+<dl class="facts">
+  <dt>Status</dt><dd>{{ application.status }}</dd>
+  <dt>Applied</dt><dd>{{ application.applied_at|when }}</dd>
+  {% if application.last_stage_reached %}<dt>You reached</dt><dd>{{ application.last_stage_reached }}</dd>{% endif %}
+  {% if application.feedback_contact %}<dt>For feedback</dt><dd>{{ application.feedback_contact.display_name }} ({{ application.feedback_contact.email }})</dd>{% endif %}
+</dl>
+<p><a href="/jobs/{{ application.posting_id }}">See the job</a></p>
+
+<h2>Documents</h2>
+{% include "_documents.html" %}
+
+{% if can_upload %}
+<section class="card">
+  <h2>Upload a resume</h2>
+  <p class="hint">PDF, Word (DOCX), PNG or JPEG, up to {{ max_mb }} MB; at most {{ max_documents }} files.</p>
+  <form method="post" action="/my/applications/{{ application.application_id }}/documents" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="file">File</label>
+    <input id="file" name="file" type="file" accept=".pdf,.docx,.png,.jpg,.jpeg">
+    <button type="submit">Upload</button>
+  </form>
+</section>
+{% elif full and not closed %}
+<p class="note">You have uploaded {{ max_documents }} of {{ max_documents }} files.</p>
+{% endif %}
+
+{% if can_withdraw %}
+<section class="card">
+  <h2>Withdraw</h2>
+  <form method="post" action="/my/applications/{{ application.application_id }}/withdraw">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand this cannot be undone</label>
+    <button type="submit" class="warn">Withdraw my application</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Delete my application data</h2>
+  <form method="post" action="/my/applications/{{ application.application_id }}/erase">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand my application and documents will be erased</label>
+    <button type="submit" class="warn">Delete my application data</button>
+  </form>
+</section>
+{% endblock %}

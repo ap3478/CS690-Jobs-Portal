@@ -1,0 +1,9 @@
+{% if opts %}
+<form method="post" action="/recruiter/applications/{{ app_id }}/stage" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="back" value="{{ back }}">
+  <label class="sr" for="to-{{ app_id }}">New stage</label>
+  <select id="to-{{ app_id }}" name="to_stage">{% for o in opts %}<option value="{{ o }}">{{ o }}</option>{% endfor %}</select>
+  <button type="submit">Move</button>
+</form>
+{% endif %}

@@ -191,3 +191,23 @@ def close_posting(s: Session, posting_id: str, *, now: Clock) -> dict[str, Any]:
             application.retention_until = retention_until(closed_at, Jurisdiction(application.jurisdiction))
         s.flush()
     return get_posting(s, posting_id)
+
+
+def _open_first(s: Session, where: Any = None) -> list[dict[str, Any]]:
+    query = select(PostingRow)
+    if where is not None:
+        query = query.where(where)
+    rows = s.execute(query.order_by(
+        (PostingRow.status != "open"), PostingRow.created_at.desc(), PostingRow.id.asc())).scalars().all()
+    return [_view(s, row) for row in rows]
+
+
+def all_postings(s: Session) -> list[dict[str, Any]]:
+    """Portal (portal.md §4.4, D8): every posting, open ones first, newest first within each."""
+    return _open_first(s)
+
+
+def postings_managed_by(s: Session, user_id: str) -> list[dict[str, Any]]:
+    """Portal (portal.md §4.4, D5): the postings this hiring manager is assigned to, open first,
+    newest first within each."""
+    return _open_first(s, PostingRow.hiring_manager_id == user_id)

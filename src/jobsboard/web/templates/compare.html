@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Compare: {{ posting.title }}{% endblock %}
+{% block content %}
+{% if view.candidates %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Candidate</th><th scope="col">Stage</th><th scope="col">Fit</th><th scope="col">Matched required</th><th scope="col">Missing required</th><th scope="col">Explanation</th></tr></thead>
+  <tbody>
+  {% for c in view.candidates %}
+  <tr><td>{{ c.display_name }}</td><td>{{ c.stage }}</td><td>{% if c.fit_score is none %}Not scored yet{% else %}{{ c.fit_score }}{% endif %}</td>
+    <td>{{ c.matched_required|join(", ") }}</td><td>{{ c.missing_required|join(", ") }}</td><td>{{ c.explanation or "" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No candidates are at Interview or Offer yet.</p>
+{% endif %}
+{% if view.hidden_count %}<p class="hint">{% if view.hidden_count == 1 %}1 candidate not shown.{% else %}{{ view.hidden_count }} candidates not shown.{% endif %}</p>{% endif %}
+{% endblock %}

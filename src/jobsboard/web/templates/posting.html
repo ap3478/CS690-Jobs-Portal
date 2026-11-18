@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ posting.title }}{% endblock %}
+{% block content %}
+<dl class="facts">
+  <dt>Level</dt><dd>{{ posting.level }}</dd>
+  <dt>Location</dt><dd>{{ posting.location }}</dd>
+  <dt>Office</dt><dd>{{ posting.office_name }}</dd>
+  <dt>Status</dt><dd>{{ posting.status|cap }}</dd>
+  <dt>Required skills</dt><dd>{{ posting.required_skills|join(", ") or "None" }}</dd>
+  <dt>Preferred skills</dt><dd>{{ posting.preferred_skills|join(", ") or "None" }}</dd>
+  {% if posting.hiring_manager is defined %}<dt>Hiring manager</dt><dd>{% if posting.hiring_manager %}{{ posting.hiring_manager.display_name }} ({{ posting.hiring_manager.email }}){% else %}None{% endif %}</dd>{% endif %}
+</dl>
+<div class="prose">{% for line in posting.description.split("\n") %}<p>{{ line }}</p>{% endfor %}</div>
+
+{% if user.role.value == "recruiter" %}
+<p><a href="/recruiter/postings/{{ posting.posting_id }}">Manage this posting</a> · <a href="/manager/postings/{{ posting.posting_id }}/compare">Compare candidates</a></p>
+{% elif is_manager %}
+<p><a href="/manager/postings/{{ posting.posting_id }}/compare">Compare candidates</a></p>
+{% endif %}
+
+{% if user.role.value == "applicant" %}
+  {% if mine %}
+  <p class="note">You applied on {{ mine.applied_at|when }}. <a href="/my/applications/{{ mine.application_id }}">See your application</a></p>
+  {% elif erasing %}
+  <p class="note">Your application for this job is being erased.</p>
+  {% elif posting.status != "open" %}
+  <p class="note">This job is closed.</p>
+  {% elif notice %}
+  <section class="card">
+    <h2>Privacy notice</h2>
+    <p><strong>{{ notice.controller.legal_entity }}</strong>{% if notice.controller.office_name %}, {{ notice.controller.office_name }}{% endif %} · Contact: {{ notice.controller.contact_email }}</p>
+    <div class="prose">{% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}</div>
+    <form method="post" action="/jobs/{{ posting.posting_id }}/apply">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <input type="hidden" name="notice_version" value="{{ notice.notice_version }}">
+      <label class="check"><input type="checkbox" name="notice_acknowledged" value="yes" required> I have read this privacy notice</label>
+      <button type="submit">Apply</button>
+    </form>
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

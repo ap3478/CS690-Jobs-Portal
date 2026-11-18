@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<dl class="facts">
+  <dt>Posting</dt><dd><a href="/recruiter/postings/{{ posting.posting_id }}">{{ posting.title }}</a></dd>
+  <dt>Stage</dt><dd>{{ detail.stage }} {% with app_id=detail.application_id, opts=options, back="application" %}{% include "_stage_form.html" %}{% endwith %}</dd>
+  <dt>Jurisdiction</dt><dd>{{ detail.jurisdiction }}</dd>
+  <dt>Fit score</dt><dd>{% if detail.fit_score is none %}Not scored yet{% else %}{{ detail.fit_score }}{% endif %}</dd>
+  {% if detail.fit_score is not none %}
+  <dt>Meets minimum</dt><dd>{{ "Yes" if detail.meets_minimum else "No (Does not meet minimum)" }}</dd>
+  <dt>Required skills</dt><dd>Matched: {{ detail.matched_required|join(", ") or "none" }}; missing: {{ detail.missing_required|join(", ") or "none" }}</dd>
+  <dt>Preferred skills</dt><dd>Matched: {{ detail.matched_preferred|join(", ") or "none" }}; missing: {{ detail.missing_preferred|join(", ") or "none" }}</dd>
+  {% endif %}
+</dl>
+{% if detail.explanation %}<p class="note">{{ detail.explanation }}</p>{% endif %}
+
+<h2>Documents</h2>
+{% with download=True %}{% include "_documents.html" %}{% endwith %}
+
+<h2>Workflow</h2>
+{% for r in runs %}
+<section class="card">
+  <h3>{{ r.workflow|cap }}: {{ r.status|cap }}</h3>
+  {% if r.status == "paused" %}
+  <p class="note warnbox">Held for review: {{ r.reason }}</p>
+  <div class="actions">
+    <form method="post" action="/recruiter/workflow-runs/{{ r.run_id }}/approve"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button type="submit">Approve</button></form>
+    <form method="post" action="/recruiter/workflow-runs/{{ r.run_id }}/refuse"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button type="submit" class="warn">Refuse</button></form>
+  </div>
+  {% elif r.reason %}<p>{{ r.reason }}</p>{% endif %}
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Step</th><th scope="col">Attempt</th><th scope="col">Status</th><th scope="col">Error</th><th scope="col">Reviewer</th><th scope="col">Finished</th></tr></thead>
+    <tbody>
+    {% for st in r.steps %}
+    <tr><td>{{ st.step|cap }}</td><td>{{ st.attempt }}</td><td>{{ st.status|cap }}</td><td>{{ st.error or "" }}</td><td>{{ reviewers.get(st.reviewed_by, "") if st.reviewed_by else "" }}</td><td>{{ st.finished_at|when }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% else %}
+<p>No workflow runs yet.</p>
+{% endfor %}
+{% endblock %}

@@ -1,6 +1,6 @@
 # Design doc: the portal (web pages for applicants, recruiters and hiring managers)
 
-**Status:** designed only (2026-11-16). Gap-checked 2026-11-16: `portal-gap-check-reply.md`, `portal-gap-adjudication.md` (answers in §4.7). Not a backlog story: the backlog's stories are built through the JSON API, and at the start of Phase 1 the team chose "JSON API now, pages later". This doc designs the pages. Decided by Aditya Pothuri 2026-11-16: D1 to D5 (§8).
+**Status:** built 2026-11-17; UI-1 to UI-12 pass (`tests/test_portal.py`); rule tests in `tests/test_portal_rules.py`; code in `src/jobsboard/web/`. Designed 2026-11-16. Gap-checked 2026-11-16: `portal-gap-check-reply.md`, `portal-gap-adjudication.md` (answers in §4.7). Not a backlog story: the backlog's stories are built through the JSON API, and at the start of Phase 1 the team chose "JSON API now, pages later". This doc designs the pages. Decided by Aditya Pothuri 2026-11-16: D1 to D5 (§8).
 
 ## 1. Problem
 Every story is built, but only as a JSON API. An employee cannot sign in and apply, a recruiter cannot review a ranked list, and a hiring manager cannot compare candidates without a developer tool (Swagger UI at `/docs`). The system cannot be shown or used as a portal.

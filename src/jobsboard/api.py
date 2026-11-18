@@ -670,3 +670,10 @@ def download_document(document_id: str, _user: Recruiter, storage: StorageDep) -
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+# --- the portal (docs/design/portal.md): pages over the same code, added last --------------------
+
+from jobsboard.web import install as install_portal  # noqa: E402  (imports this module's endpoints)
+
+install_portal(app)

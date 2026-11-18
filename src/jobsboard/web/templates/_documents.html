@@ -1,0 +1,18 @@
+{% if documents %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Uploaded</th><th scope="col">Status</th>{% if download %}<th scope="col"><span class="sr">Download</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for d in documents %}
+  <tr>
+    <td>{{ d.filename }}{% if d.current %} <small>(current)</small>{% endif %}</td>
+    <td>{{ d.size|size }}</td>
+    <td>{{ d.uploaded_at|when }}</td>
+    <td>{% if d.status == "clean" %}Ready{% elif d.status == "refused" %}Refused: {{ d.refused_message }}{% else %}{{ d.status|cap }}{% endif %}</td>
+    {% if download %}<td>{% if d.status == "clean" %}<a href="/documents/{{ d.document_id }}/download">Download</a>{% endif %}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No documents yet.</p>
+{% endif %}
