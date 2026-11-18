@@ -33,3 +33,21 @@ Team design need,S-18,AC-31,tests/test_s18_workflow.py::test_ac31_scan_unavailab
 Team design need,S-18,AC-32,tests/test_s18_workflow.py::test_ac32_review_approved_continues_to_ranking
 Team design need,S-18,AC-33,tests/test_s18_workflow.py::test_ac33_erasure_cancels_running_workflow
 E-20,S-9,AC-34,tests/test_s9_erasure.py::test_ac34_nothing_left_after_erasure
+Team design need,Portal,UI-1,tests/test_portal.py::test_ui1_sign_in
+Team design need,Portal,UI-2,tests/test_portal.py::test_ui2_apply
+Team design need,Portal,UI-3,tests/test_portal.py::test_ui3_upload
+Team design need,Portal,UI-4,tests/test_portal.py::test_ui4_review_held_resume
+Team design need,Portal,UI-5,tests/test_portal.py::test_ui5_stage_move
+Team design need,Portal,UI-6,tests/test_portal.py::test_ui6_comparison_hides_the_managers_report
+Team design need,Portal,UI-7,tests/test_portal.py::test_ui7_withdraw_then_erase
+Team design need,Portal,UI-8,tests/test_portal.py::test_ui8_access
+Team design need,Portal,UI-9,tests/test_portal.py::test_ui9_csrf
+Team design need,Portal,UI-10,tests/test_portal.py::test_ui10_escaping_and_headers
+Team design need,Portal,UI-11,tests/test_portal.py::test_ui11_create_posting
+Team design need,Portal,UI-12,tests/test_portal.py::test_ui12_notifications
+A-22,Login limit,LL-R2,tests/test_login_limit.py::test_the_third_failure_is_401_and_the_next_attempt_is_429
+A-22,Login limit,LL-R3,tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_it
+A-22,Login limit,LL-R4,tests/test_login_limit.py::test_the_lock_ends_and_counting_starts_again
+A-22,Login limit,LL-R7,tests/test_login_limit.py::test_the_portal_and_the_api_share_the_count
+Team design need,S-18,S-18-approve,tests/test_s18_review.py::test_approve_continues_the_run_to_a_score
+Team design need,S-18,S-18-refuse,tests/test_s18_review.py::test_refuse_ends_the_run_unscored
