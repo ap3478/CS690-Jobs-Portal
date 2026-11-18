@@ -1712,3 +1712,19 @@ checks:    python -m pytest -q → 643 passed, 5 skipped (local OCR), no warning
 evidence:  login-limit.md §4.1 (the lock log line); S-9 R7, AG-9 (log privacy)
 risk:      Lines written before erasure keep application ids in the container logs (ids only, as
            the modules were designed); log retention is outside the app.
+
+## Entry 76
+artifact:  Correction to entry 75. compose.yaml passes LOG_LEVEL to the app and worker
+           (${LOG_LEVEL:-INFO}); without it a LOG_LEVEL in .env never reached the containers (the
+           image does not include .env). README "Run with Docker" now documents LOG_LEVEL: entry 75
+           said it did, but that README edit had failed its own check and was not applied. Branch
+           fix/log-level-docs.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
+prompts:   None new: found by Claude Code after merging entry 75 and fixed under the same approval
+           ("yes", the logging plan); reported to Aditya.
+review:    Merged after CI (personal clone).
+checks:    docker compose config shows LOG_LEVEL: INFO for the app and worker; in the running app
+           container printenv LOG_LEVEL gave WARNING when set in the environment and INFO by
+           default. No code or test changed.
+evidence:  LEDGER entry 75
+risk:      None known.
