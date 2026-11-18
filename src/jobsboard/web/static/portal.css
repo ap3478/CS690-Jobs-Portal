@@ -22,8 +22,10 @@ main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
 h1 { font-size: 1.6rem; margin: .5rem 0 1rem; overflow-wrap: anywhere; }
 h2 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
 h3 { font-size: 1.05rem; margin: .75rem 0 .25rem; }
-p, li, td, dd { overflow-wrap: anywhere; }
+p, li, dd { overflow-wrap: anywhere; }
+td { overflow-wrap: break-word; }
 
+.card > h2:first-child, .card > h3:first-child { margin-top: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
 .narrow { max-width: 24rem; }
 .note { padding: .6rem .8rem; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
@@ -33,6 +35,8 @@ p, li, td, dd { overflow-wrap: anywhere; }
 .hint, small { color: var(--muted); }
 
 .scroll { overflow-x: auto; }
+table.wide { min-width: 44rem; }
+table.wide td:first-child { min-width: 12rem; }
 table { width: 100%; border-collapse: collapse; background: var(--panel); }
 th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; background: #eef1f5; }
@@ -45,6 +49,8 @@ th { font-weight: 600; background: #eef1f5; }
 .list { padding-left: 1.2rem; }
 .list li { margin: .35rem 0; }
 .stage { margin: .5rem 0; }
+.stage h3 { margin-bottom: .1rem; }
+.stage .hint, .stage .list { margin-top: 0; }
 
 label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
 label.check { font-weight: 400; display: flex; gap: .5rem; align-items: flex-start; }
