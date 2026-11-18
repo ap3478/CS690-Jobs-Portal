@@ -76,6 +76,9 @@ def main(argv: list[str] | None = None) -> int:
         "--idle-seconds", type=float, default=1.0, help="sleep when no job is due"
     )
     args = parser.parse_args(argv)
+    from jobsboard.logging_setup import configure as configure_logging
+
+    configure_logging()  # jobsboard.* INFO lines to stderr (docker compose logs worker)
 
     # Workflows register themselves when their module is imported (the document workflow above);
     # each new one is imported at the top of this file as its agents are built.

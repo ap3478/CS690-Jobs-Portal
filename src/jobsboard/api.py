@@ -11,7 +11,8 @@ from __future__ import annotations
 import json
 import logging
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated, Any
@@ -73,6 +74,7 @@ from jobsboard.documents import (
     derive_status,
 )
 from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
+from jobsboard.logging_setup import configure as configure_logging
 from jobsboard.notifications import notifications_for
 from jobsboard.orchestrator.models import WorkflowRunRow
 from jobsboard.orchestrator.runner import RunNotFound, RunNotPaused
@@ -95,7 +97,15 @@ from jobsboard.settings import storage_settings
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title="Internal Jobs Board")
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """When the server starts (uvicorn), send jobsboard.* INFO lines to stderr (docker compose logs
+    app). Not at import, so tests keep the default levels."""
+    configure_logging()
+    yield
+
+
+app = FastAPI(title="Internal Jobs Board", lifespan=_lifespan)
 app.include_router(auth_router)
 
 
