@@ -17,9 +17,9 @@ from pydantic import BaseModel, StrictStr
 from jobsboard import settings
 from jobsboard.auth.models import Role, UserRow
 from jobsboard.auth.service import (
-    authenticate,
     create_session,
     end_session,
+    sign_in,
     user_for_token,
 )
 from jobsboard.db.engine import transaction
@@ -35,6 +35,14 @@ class Forbidden(Exception):
 
 class InvalidCredentials(Exception):
     """Wrong email or password: 401 (the same answer for both)."""
+
+
+class TooManyAttempts(Exception):
+    """login-limit.md §4: the address is locked; 429 with the seconds left."""
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__(f"sign-in locked for {retry_after_seconds} s")
+        self.retry_after_seconds = retry_after_seconds
 
 
 @dataclass(frozen=True)
@@ -111,6 +119,11 @@ def invalid_credentials_response() -> JSONResponse:
     return JSONResponse(status_code=401, content={"detail": {"error": "invalid_credentials"}})
 
 
+def too_many_attempts_response(retry_after_seconds: int) -> JSONResponse:
+    return JSONResponse(status_code=429, headers={"Retry-After": str(retry_after_seconds)},
+                        content={"detail": {"error": "too_many_attempts", "retry_after_seconds": retry_after_seconds}})
+
+
 # --- endpoints ----------------------------------------------------------------------------
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -123,12 +136,16 @@ class LoginBody(BaseModel):
 
 @router.post("/login")
 def login(body: LoginBody, response: Response) -> dict[str, str | None]:
+    # The count must commit, so refusals are raised after the transaction (login-limit.md §4.1).
     with transaction() as s:
-        row = authenticate(s, body.email, body.password)
-        if row is None:
-            raise InvalidCredentials()
-        token = create_session(s, row)
-        user = SignedInUser.from_row(row)
+        result = sign_in(s, body.email, body.password)
+        if result.user is not None:
+            token = create_session(s, result.user)
+            user = SignedInUser.from_row(result.user)
+    if result.locked_for_seconds is not None:
+        raise TooManyAttempts(result.locked_for_seconds)
+    if result.user is None:
+        raise InvalidCredentials()
     response.set_cookie(
         settings.SESSION_COOKIE_NAME,
         token,

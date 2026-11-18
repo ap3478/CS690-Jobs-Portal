@@ -1664,3 +1664,30 @@ checks:    python -m pytest -q → 629 passed, 5 skipped (local OCR), 1 warning 
 evidence:  portal.md D1–D8, UI-1 to UI-12
 risk:      No login rate limit (portal or API). Narrow-screen layout checked by CSS rules only, not
            on a device. Trivy runs in CI only (no dependency added).
+
+## Entry 74
+artifact:  Sign-in attempt limit (A-22). New docs/design/login-limit.md, gap check reply (verbatim,
+           30 questions) and adjudication; A-22 in evidence/evidence_log.md. Migration 0019
+           (login_attempts: SHA-256 of the address, failures, locked_until); auth/models.py
+           LoginAttemptRow; auth/service.py sign_in() (counts in the caller's transaction, row
+           locked FOR UPDATE); auth/web.py and web/routes.py answer 401/429 after the transaction
+           commits; api.py 429 handler; settings LOGIN_MAX_FAILURES = 3, LOGIN_LOCK_MINUTES = 15.
+           Root conftest.py: autouse fixture empties login_attempts around each test. New
+           tests/test_login_limit.py (14; skip removed). portal.md and architecture.md updated.
+           Branch build/login-limit.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17; gap check by a fresh
+           subagent (Claude Opus 5.5).
+prompts:   Aditya: "whats still open that needs to be fixed"; "I will set login limit to 3 and ok
+           with the rest"; AskUserQuestion answers (15 minutes; per account; say it's locked);
+           "yes" (plan, including the conftest fixture); "ok" (remove the skip, commit and merge).
+review:    Aditya decided A-22 and approved the plan, the conftest fixture and the skip removal.
+           Merged after CI (personal clone).
+checks:    python -m pytest -q → 643 passed, 5 skipped (local OCR), 1 warning (two runs); no
+           existing test changed. ruff check . → clean. alembic 0019 up, down, up. Live in Docker:
+           2 wrong passwords in the API and 1 in the portal (401 each), then the right password
+           refused (API 429, Retry-After 900; portal "Try again in 15 minutes."); another account
+           signed in (200).
+evidence:  A-22; portal.md §4.7 [18] (the gap)
+risk:      Anyone can lock a colleague out for 15 minutes by guessing their email (accepted with
+           "per account"). The app's INFO log lines (including "sign-in locked") are not shown in
+           Docker logs until logging is configured (next task).
