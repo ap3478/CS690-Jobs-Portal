@@ -5,6 +5,8 @@
       "Read(/.env)",
       "Edit(/.env)",
       "Write(/.env)",
+      "Edit(/tests/api/**)",
+      "Write(/tests/api/**)",
       "Edit(/tests/test_s1_pipeline.py)",
       "Write(/tests/test_s1_pipeline.py)",
       "Edit(/tests/test_s3_ranking.py)",
