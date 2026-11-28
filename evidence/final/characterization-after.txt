@@ -1,0 +1,42 @@
+# evidence/final/characterization-after.txt (handout 5b)
+#
+# There was no swap to make: the portal already calls the API's endpoint functions in process
+# (see FINAL.md and docs/plans/backend-plan.md 'How the page calls the API'), so the data module's
+# functions and names did not change. The characterization tests committed in 085954b were run
+# again at c559593 with the backend running (uvicorn app and worker on the same
+# PostgreSQL), and give the same result as before: no differences to explain.
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/openapi.json
+200
+$ python -m pytest -v tests/characterization
+tests/characterization/test_data_module.py::test_store_create_normal_starts_at_applied_with_a_32_char_hex_id PASSED [  3%]
+tests/characterization/test_data_module.py::test_store_create_bad_unknown_posting_raises_integrity_error PASSED [  6%]
+tests/characterization/test_data_module.py::test_store_create_bad_same_applicant_twice_raises_integrity_error PASSED [  9%]
+tests/characterization/test_data_module.py::test_store_get_normal_and_bad_unknown_id PASSED [ 12%]
+tests/characterization/test_data_module.py::test_store_get_empty_id_raises_not_found PASSED [ 16%]
+tests/characterization/test_data_module.py::test_store_list_for_posting_normal_keeps_creation_order PASSED [ 19%]
+tests/characterization/test_data_module.py::test_store_list_for_posting_empty_and_unknown_give_empty_lists PASSED [ 22%]
+tests/characterization/test_data_module.py::test_store_save_normal_changes_the_stage_without_any_rule_check PASSED [ 25%]
+tests/characterization/test_data_module.py::test_store_save_bad_unknown_application_raises_not_found PASSED [ 29%]
+tests/characterization/test_data_module.py::test_api_pipeline_normal_lists_each_application_under_its_stage PASSED [ 32%]
+tests/characterization/test_data_module.py::test_api_pipeline_empty_posting_has_all_six_keys_empty PASSED [ 35%]
+tests/characterization/test_data_module.py::test_api_pipeline_bad_unknown_posting_is_not_an_error PASSED [ 38%]
+tests/characterization/test_data_module.py::test_api_pipeline_does_not_check_the_role_itself PASSED [ 41%]
+tests/characterization/test_data_module.py::test_api_ranked_normal_qualified_first_then_flagged_then_unscored PASSED [ 45%]
+tests/characterization/test_data_module.py::test_api_ranked_empty_posting_gives_empty_list PASSED [ 48%]
+tests/characterization/test_data_module.py::test_api_ranked_bad_unknown_posting_raises_posting_not_found PASSED [ 51%]
+tests/characterization/test_data_module.py::test_api_ranked_leaves_out_rejected_and_withdrawn PASSED [ 54%]
+tests/characterization/test_data_module.py::test_api_change_stage_normal_returns_the_moved_application PASSED [ 58%]
+tests/characterization/test_data_module.py::test_api_change_stage_bad_skip_raises_invalid_transition PASSED [ 61%]
+tests/characterization/test_data_module.py::test_api_change_stage_bad_unknown_and_empty_id_raise_not_found PASSED [ 64%]
+tests/characterization/test_data_module.py::test_move_stage_body_bad_names_are_refused_by_the_model PASSED [ 67%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Applied-expected0] PASSED [ 70%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Screened-expected1] PASSED [ 74%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Interview-expected2] PASSED [ 77%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Offer-expected3] PASSED [ 80%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Rejected-expected4] PASSED [ 83%]
+tests/characterization/test_data_module.py::test_allowed_next_and_the_page_options_for_every_stage[Withdrawn-expected5] PASSED [ 87%]
+tests/characterization/test_data_module.py::test_page_options_bad_stage_name_raises_value_error PASSED [ 90%]
+tests/characterization/test_data_module.py::test_in_memory_move_stage_normal_empty_and_bad PASSED [ 93%]
+tests/characterization/test_data_module.py::test_in_memory_store_accepts_blank_ids PASSED [ 96%]
+tests/characterization/test_data_module.py::test_rank_applicants_normal_empty_and_bad PASSED [100%]
+============================== 31 passed in 3.23s ==============================
