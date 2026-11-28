@@ -1,0 +1,458 @@
+# evidence/final/api-red.txt — tests/api run against the code BEFORE each story's endpoints existed
+
+The backend for S-1 and S-3 was built before this milestone, so a red run on today's code is not
+possible. To show honestly that each test fails because the endpoint is missing, the tests in
+tests/api/ (as committed in a8d385e, unchanged) were copied into two clean worktrees of earlier
+commits and run there, each against its own fresh, empty PostgreSQL database. Nothing else in those
+worktrees was changed. Run by Claude Code on 2026-11-28 with Python 3.13.18, pytest 9.2.0,
+PostgreSQL 16.
+
+Run 1: commit 537d708 (Milestone 1, the parent of bb06aba "S-1 task AC-1: pipeline domain and
+API routes"). No API module exists yet, so every test errors in the `api` fixture with
+ModuleNotFoundError: No module named 'jobsboard.api' (S-1 endpoints E5, E6 and everything else
+missing). Result: 23 errors.
+
+Run 2: commit 219ef0c (the parent of 5237cdb "S-3 built: ranked applicants with a minimum flag").
+S-1 was already built, so its tests pass; every test of E7 GET /postings/{id}/ranked fails with
+404 {"detail":"Not Found"} because the route does not exist (AC-6, AC-7, AC-8; 401, 403 and 404
+of E7). test_429_login_locked_after_three_failures also fails: the sign-in limit (A-22,
+login-limit.md) was built later, so the 4th attempt answers 200. Result: 7 failed, 16 passed.
+
+The same tests on the current code (commit a8d385e): see the last section.
+
+================================================================================================
+RUN 1  commit 537d708   $ python -m pytest tests/api -q -p no:cacheprovider -rfE
+================================================================================================
+EEEEEEEEEEEEEEEEEEEEEEE                                                  [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_401_login_wrong_password_invalid_credentials ______
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_______________ ERROR at setup of test_401_stage_move_signed_out _______________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+________________ ERROR at setup of test_401_pipeline_signed_out ________________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_________________ ERROR at setup of test_401_ranked_signed_out _________________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+______________ ERROR at setup of test_403_stage_move_as_applicant ______________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_______________ ERROR at setup of test_403_pipeline_as_applicant _______________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+________________ ERROR at setup of test_403_ranked_as_applicant ________________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+__________ ERROR at setup of test_404_stage_move_unknown_application ___________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+______________ ERROR at setup of test_404_ranked_unknown_posting _______________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_____ ERROR at setup of test_409_stage_move_same_stage_invalid_transition ______
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+___________ ERROR at setup of test_409_second_apply_already_applied ____________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+____ ERROR at setup of test_422_stage_move_inexact_name_screened_lowercase _____
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+__________ ERROR at setup of test_422_stage_move_unknown_stage_hired ___________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+____________ ERROR at setup of test_422_stage_move_missing_to_stage ____________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+____ ERROR at setup of test_422_create_posting_blank_title_invalid_posting _____
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_________ ERROR at setup of test_429_login_locked_after_three_failures _________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_ ERROR at setup of test_ac1_move_applied_to_screened_lists_it_under_screened __
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_ ERROR at setup of test_ac2_skip_applied_to_interview_refused_and_still_applied _
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_ ERROR at setup of test_ac3_move_interview_to_rejected_lists_it_under_rejected _
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+__ ERROR at setup of test_ac4_rejected_to_screened_refused_and_still_rejected __
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+________ ERROR at setup of test_ac6_qualified_a_listed_above_flagged_b _________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+_______ ERROR at setup of test_ac7_qualified_ordered_b_c_a_by_fit_score ________
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+______ ERROR at setup of test_ac8_flagged_b_kept_and_stage_still_applied _______
+
+    @pytest.fixture
+    def api():
+        """The FastAPI app, imported here so a missing module fails each test, not collection."""
+>       from jobsboard.api import app
+E       ModuleNotFoundError: No module named 'jobsboard.api'
+
+tests/api/conftest.py:28: ModuleNotFoundError
+=============================== warnings summary ===============================
+../../venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /tmp/claude-0/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/api/test_error_codes.py::test_401_login_wrong_password_invalid_credentials
+ERROR tests/api/test_error_codes.py::test_401_stage_move_signed_out - ModuleN...
+ERROR tests/api/test_error_codes.py::test_401_pipeline_signed_out - ModuleNot...
+ERROR tests/api/test_error_codes.py::test_401_ranked_signed_out - ModuleNotFo...
+ERROR tests/api/test_error_codes.py::test_403_stage_move_as_applicant - Modul...
+ERROR tests/api/test_error_codes.py::test_403_pipeline_as_applicant - ModuleN...
+ERROR tests/api/test_error_codes.py::test_403_ranked_as_applicant - ModuleNot...
+ERROR tests/api/test_error_codes.py::test_404_stage_move_unknown_application
+ERROR tests/api/test_error_codes.py::test_404_ranked_unknown_posting - Module...
+ERROR tests/api/test_error_codes.py::test_409_stage_move_same_stage_invalid_transition
+ERROR tests/api/test_error_codes.py::test_409_second_apply_already_applied - ...
+ERROR tests/api/test_error_codes.py::test_422_stage_move_inexact_name_screened_lowercase
+ERROR tests/api/test_error_codes.py::test_422_stage_move_unknown_stage_hired
+ERROR tests/api/test_error_codes.py::test_422_stage_move_missing_to_stage - M...
+ERROR tests/api/test_error_codes.py::test_422_create_posting_blank_title_invalid_posting
+ERROR tests/api/test_error_codes.py::test_429_login_locked_after_three_failures
+ERROR tests/api/test_s1_api.py::test_ac1_move_applied_to_screened_lists_it_under_screened
+ERROR tests/api/test_s1_api.py::test_ac2_skip_applied_to_interview_refused_and_still_applied
+ERROR tests/api/test_s1_api.py::test_ac3_move_interview_to_rejected_lists_it_under_rejected
+ERROR tests/api/test_s1_api.py::test_ac4_rejected_to_screened_refused_and_still_rejected
+ERROR tests/api/test_s3_api.py::test_ac6_qualified_a_listed_above_flagged_b
+ERROR tests/api/test_s3_api.py::test_ac7_qualified_ordered_b_c_a_by_fit_score
+ERROR tests/api/test_s3_api.py::test_ac8_flagged_b_kept_and_stage_still_applied
+1 warning, 23 errors in 0.29s
+
+================================================================================================
+RUN 2  commit 219ef0c   $ python -m pytest tests/api -q -p no:cacheprovider -rfE
+================================================================================================
+...F..F.F......F....FFF                                                  [100%]
+=================================== FAILURES ===================================
+__________________________ test_401_ranked_signed_out __________________________
+
+api = <fastapi.applications.FastAPI object at 0x7fc36435fa10>
+posting = <function posting.<locals>._posting at 0x7fc369586ca0>
+
+    def test_401_ranked_signed_out(api, posting):
+        p = posting(["Java"])
+        resp = TestClient(api).get(f"/postings/{p}/ranked")
+>       assert resp.status_code == 401
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_error_codes.py:66: AssertionError
+_________________________ test_403_ranked_as_applicant _________________________
+
+applicant_client = <function applicant_client.<locals>._client at 0x7fc363e7a840>
+posting = <function posting.<locals>._posting at 0x7fc363e791c0>
+
+    def test_403_ranked_as_applicant(applicant_client, posting):
+        p = posting(["Java"])
+        resp = applicant_client().get(f"/postings/{p}/ranked")
+>       assert resp.status_code == 403
+E       assert 404 == 403
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_error_codes.py:99: AssertionError
+_______________________ test_404_ranked_unknown_posting ________________________
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc363e83af0>
+
+    def test_404_ranked_unknown_posting(recruiter):
+        missing = uuid.uuid4().hex
+        resp = recruiter.get(f"/postings/{missing}/ranked")
+        assert resp.status_code == 404
+>       assert resp.json()["detail"]["error"] == "posting_not_found"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+tests/api/test_error_codes.py:125: TypeError
+__________________ test_429_login_locked_after_three_failures __________________
+
+api = <fastapi.applications.FastAPI object at 0x7fc36435fa10>
+test_password = 'test-password-for-seed-accounts'
+
+    def test_429_login_locked_after_three_failures(api, test_password):
+        from jobsboard.auth.admin import add_user
+        from jobsboard.auth.models import Role
+        from jobsboard.db.engine import transaction
+    
+        email = f"api-lock-{uuid.uuid4().hex[:12]}@example.com"
+        with transaction() as s:
+            add_user(s, email, "API lock test", Role.APPLICANT, "us-nyc", test_password)
+        client = TestClient(api)
+    
+        for _ in range(3):
+            wrong = client.post("/auth/login", json={"email": email, "password": "not-the-password"})
+            assert wrong.status_code == 401
+            assert _error(wrong) == "invalid_credentials"
+    
+        # Fourth attempt, even with the right password: the address is locked.
+        resp = client.post("/auth/login", json={"email": email, "password": test_password})
+    
+>       assert resp.status_code == 429
+E       assert 200 == 429
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/api/test_error_codes.py:241: AssertionError
+_________________ test_ac6_qualified_a_listed_above_flagged_b __________________
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc3695d7150>
+new_applicant = <function new_applicant.<locals>._new at 0x7fc363edc680>
+posting = <function posting.<locals>._posting at 0x7fc363edd580>
+apply = <function apply.<locals>._apply at 0x7fc363edc7c0>
+scored = <function scored.<locals>._scored at 0x7fc363ede8e0>
+
+    def test_ac6_qualified_a_listed_above_flagged_b(recruiter, new_applicant, posting, apply, scored):
+        p = posting(["Java", "kdb+"])
+        b = apply(new_applicant(), p)  # B applies first, so applied_at cannot explain the order
+        a = apply(new_applicant(), p)
+        scored(a, 40, matched_required=["Java", "kdb+"], missing_required=[])
+        scored(b, 90, matched_required=["Java"], missing_required=["kdb+"])
+    
+>       ranked = _ranked(recruiter, p)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s3_api.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc3695d7150>
+posting_id = '8d605860e4fa45048280d119bca96f21'
+
+    def _ranked(recruiter, posting_id: str) -> list[dict]:
+        resp = recruiter.get(f"/postings/{posting_id}/ranked")
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_s3_api.py:14: AssertionError
+________________ test_ac7_qualified_ordered_b_c_a_by_fit_score _________________
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc363e599b0>
+new_applicant = <function new_applicant.<locals>._new at 0x7fc363e7b060>
+posting = <function posting.<locals>._posting at 0x7fc363e7b740>
+apply = <function apply.<locals>._apply at 0x7fc363e7aca0>
+scored = <function scored.<locals>._scored at 0x7fc363e7b560>
+
+    def test_ac7_qualified_ordered_b_c_a_by_fit_score(recruiter, new_applicant, posting, apply, scored):
+        p = posting(["Java"])
+        a = apply(new_applicant(), p)
+        b = apply(new_applicant(), p)
+        c = apply(new_applicant(), p)
+        scored(a, 55, matched_required=["Java"], missing_required=[])
+        scored(b, 80, matched_required=["Java"], missing_required=[])
+        scored(c, 70, matched_required=["Java"], missing_required=[])
+    
+>       ranked = _ranked(recruiter, p)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s3_api.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc363e599b0>
+posting_id = 'c7533e6749b84f02abbdf55aefac2481'
+
+    def _ranked(recruiter, posting_id: str) -> list[dict]:
+        resp = recruiter.get(f"/postings/{posting_id}/ranked")
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_s3_api.py:14: AssertionError
+_______________ test_ac8_flagged_b_kept_and_stage_still_applied ________________
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc363e81fd0>
+new_applicant = <function new_applicant.<locals>._new at 0x7fc363edeac0>
+posting = <function posting.<locals>._posting at 0x7fc363edc900>
+apply = <function apply.<locals>._apply at 0x7fc363ede700>
+scored = <function scored.<locals>._scored at 0x7fc363edca40>
+pipeline = <function pipeline.<locals>._pipeline at 0x7fc363edd440>
+
+    def test_ac8_flagged_b_kept_and_stage_still_applied(recruiter, new_applicant, posting, apply, scored, pipeline):
+        p = posting(["Java", "kdb+"])
+        b = apply(new_applicant(), p)
+        scored(b, 75, matched_required=["Java"], missing_required=["kdb+"])
+        before = pipeline(p)
+        assert before["Applied"] == [b]
+    
+>       ranked = _ranked(recruiter, p)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s3_api.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+recruiter = <starlette.testclient.TestClient object at 0x7fc363e81fd0>
+posting_id = '3632c92e8857478ebb1452fc96ac0e02'
+
+    def _ranked(recruiter, posting_id: str) -> list[dict]:
+        resp = recruiter.get(f"/postings/{posting_id}/ranked")
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_s3_api.py:14: AssertionError
+=============================== warnings summary ===============================
+../../venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /tmp/claude-0/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/api/test_error_codes.py::test_401_ranked_signed_out - assert 404...
+FAILED tests/api/test_error_codes.py::test_403_ranked_as_applicant - assert 4...
+FAILED tests/api/test_error_codes.py::test_404_ranked_unknown_posting - TypeE...
+FAILED tests/api/test_error_codes.py::test_429_login_locked_after_three_failures
+FAILED tests/api/test_s3_api.py::test_ac6_qualified_a_listed_above_flagged_b
+FAILED tests/api/test_s3_api.py::test_ac7_qualified_ordered_b_c_a_by_fit_score
+FAILED tests/api/test_s3_api.py::test_ac8_flagged_b_kept_and_stage_still_applied
+7 failed, 16 passed, 1 warning in 9.95s
+
+================================================================================================
+CURRENT CODE  commit a8d385e   $ python -m pytest tests/api -q -p no:cacheprovider
+================================================================================================
+.......................                                                  [100%]
+23 passed in 9.30s
