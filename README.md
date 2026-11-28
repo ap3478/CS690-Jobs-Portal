@@ -13,6 +13,63 @@ This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the fina
 | Milestone 1 (commit `bb755b7`) | S-1 status pipeline built and tested; S-3 ranking designed with skipped tests. |
 | Final phase | Built: all 18 backlog stories (AC-1 to AC-34 pass), the stage-agent workflow below, the portal (web pages for applicants, recruiters and hiring managers), and the sign-in limit (A-22). Designed in `docs/design/`, planned in `docs/plans/implementation_plan_v2.md`; tests and CI as below. |
 
+## Run it
+
+Prerequisites (versions this was checked with):
+
+| Tool | Version | Check |
+| --- | --- | --- |
+| Python | 3.11 or later (developed on 3.12) | `python3 --version` |
+| Docker with Compose v2 | Docker Engine 24 or later / Docker Desktop 4.x, Compose 2.20 or later | `docker compose version` |
+| GNU make | 3.81 or later (macOS and Linux have it; on Windows use WSL or Git Bash) | `make --version` |
+| git | any recent | `git --version` |
+
+From a fresh clone, one command each, in this order:
+
+| Action | Command | What it does |
+| --- | --- | --- |
+| Install everything | `make install` | Creates `.venv`, installs the pinned `requirements.txt`, and creates `.env` from `.env.example` with a fresh `ERASURE_HASH_KEY` (an existing `.env` is left alone). |
+| Start the whole system (page and backend) | `make up` | Builds the image and starts PostgreSQL, ClamAV, Mailpit, the migrations, the API and portal, and the worker in Docker, and waits until the API answers. The first start downloads ClamAV signatures (a few minutes). Portal: <http://localhost:8000/>; API docs: <http://localhost:8000/docs>. |
+| Load demo data | `make seed` | Adds the demo offices and the six `@example.com` accounts (password: `JOBSBOARD_SEED_PASSWORD` in `.env`). Safe to run again. |
+| Run every test | `make test` | Starts the database if needed and runs all tests (unit, acceptance, `tests/api/`, characterization, property) against the separate `jobsboard_test` database, failing below 80% line coverage. |
+
+Also: `make down` stops everything (data is kept in Docker volumes), `make restart` restarts the
+API, portal and worker, `make demo` runs the narrated walkthrough, `make coverage` saves the
+coverage reports, `make mutation` runs mutation testing, and `make lock-check` checks the locked
+tests. Every target is a plain command in the `Makefile`; without make, run those commands by
+hand. Dependencies are pinned with exact versions in `requirements.txt`; every setting is listed
+in `.env.example`, and `.env` is never committed.
+
+## Try the story
+
+Both milestone stories, S-1 (status pipeline) and S-3 (ranked applicants), through the page, the
+API and the database, including a restart. After `make up` and `make seed`, open
+<http://localhost:8000/>. Every account's password is `JOBSBOARD_SEED_PASSWORD` from `.env`.
+
+1. Sign in as `recruiter.us@example.com`. **New posting**: title "Market data engineer", any
+   description, level "Senior", location "New York", office New York, required skills
+   `Java, kdb+`, preferred `SQL`. **Create posting**; you land on the posting's page. Sign out.
+2. Sign in as `applicant.us@example.com`. **Jobs** → the posting → tick the privacy notice →
+   **Apply** → upload a Word or PDF resume that mentions Java, kdb+ and SQL. Sign out. Do the same
+   as `applicant.uk@example.com` with a resume that mentions only Java and SQL.
+3. Wait a few seconds for the worker to scan, read and score the resumes, then sign in as the
+   recruiter and open the posting (**Postings** → the title).
+   - **S-3:** the **Ranked list** shows the US applicant (meets the minimum) above the UK
+     applicant, who is flagged "Does not meet minimum" with kdb+ missing, whatever their scores
+     (AC-6, AC-8). The flagged applicant is still in the list and still under Applied.
+   - **S-1:** in **Pipeline**, move the US applicant to **Screened** (AC-1). The drop-down offers
+     only the allowed next stages, so the page cannot ask for a skip; the API refuses one with 409
+     (AC-2: `POST /applications/{id}/stage` with `{"to_stage": "Interview"}` from Applied, try it
+     at <http://localhost:8000/docs>). Move the UK applicant to **Rejected** (AC-3); it leaves
+     the ranked list, and a Rejected applicant has no Move form at all (AC-4).
+4. Restart and check the data is still there: `make restart` (or `docker compose restart app
+   worker`; `make down` then `make up` also keeps the data), then reload the posting page and
+   sign in again if asked. The stages and the ranked list are unchanged, and each applicant's
+   **My applications** shows their stage.
+
+Screenshots of each visible outcome, taken after a restart, are in
+[`evidence/final/screens/`](evidence/final/screens/) with notes on how they were made.
+
 ## See it in action (one command)
 
 With Docker running and `.env` filled in (`cp .env.example .env`; set `COMPOSE_DB_PASSWORD`, `JOBSBOARD_SEED_PASSWORD` and `ERASURE_HASH_KEY`, see [Install](#install)):
