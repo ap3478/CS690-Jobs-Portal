@@ -1,0 +1,11 @@
+# Coverage settings (handout 6a). `pytest --cov` (make test, CI) fails below 80% line coverage.
+[run]
+source = src/jobsboard
+omit =
+    src/jobsboard/db/migrations/*
+
+[report]
+fail_under = 80
+show_missing = false
+skip_covered = false
+precision = 1

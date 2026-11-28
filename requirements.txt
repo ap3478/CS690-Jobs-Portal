@@ -28,3 +28,8 @@ pytesseract==0.3.13
 pypdfium2==4.30.0
 # Lint (CI)
 ruff==0.17.3
+# Test strength (final milestone 6a to 6c): coverage gate, property-based tests, mutation testing
+coverage==7.17.5
+pytest-cov==7.1.0
+hypothesis==6.170.23
+mutmut==3.9.0

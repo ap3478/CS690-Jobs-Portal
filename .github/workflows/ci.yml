@@ -76,8 +76,10 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Install Tesseract (S-14 OCR tests)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
-      - name: pytest
-        run: python -m pytest -q -rs
+      - name: pytest with the 80% coverage gate (.coveragerc)
+        run: python -m pytest -q -rs --cov --cov-report=term
+      - name: Portal coverage gate (80%, src/jobsboard/web)
+        run: python -m coverage report --include='src/jobsboard/web/*' --fail-under=80
 
   security:
     runs-on: ubuntu-24.04

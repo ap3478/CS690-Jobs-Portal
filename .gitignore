@@ -9,3 +9,6 @@ __pycache__/
 
 # Local file storage (JOBSBOARD_STORAGE_DIR default)
 var/
+mutants/
+.coverage
+.hypothesis/
