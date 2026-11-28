@@ -1767,3 +1767,187 @@ checks:    Every traceability row's test exists (script check, 52 rows). python 
            645 passed, 5 skipped (local OCR). ruff check . → clean. No code or test changed.
 evidence:  backlog AC-1 to AC-34; portal.md §9; login-limit.md §6; architecture.md §4.4
 risk:      The final report, if one is needed beyond REPORT.md (Milestone 1), is not written.
+
+## Entry 79
+artifact:  Agent setup for the final milestone (handout 4a): CLAUDE.md (imports AGENTS.md),
+           .claude/settings.json deny rules (S-1 and S-3 acceptance tests, .env, force pushes,
+           tag deletion), .claude/agents/test-writer.md, reviewer.md, contract-checker.md
+           (read-only tools), AGENTS.md commands table, backend-design path and the
+           contract-changes-first rule. Commit a48a8b1. Branch claude/project-thread-g47w5p.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   Steps 2 to 7 of the final-milestone plan; prompts/final_steps_2_7_prompt.md.
+review:    Claude Code's own check: removed an "ask" block it first wrote (asks on LEDGER.md,
+           the contract files and git push) because it would have blocked this session's own
+           permitted work; the contract rule stays as prose in AGENTS.md. There were no
+           Milestone 2 subagent files to copy the format from, so all three were written new.
+           Team review: pending on the pull request.
+checks:    python -c "import json; json.load(open('.claude/settings.json'))" → valid JSON.
+           The deny rules were not exercised in a separate Claude Code session.
+evidence:  Handout 4a; AGENTS.md
+risk:      The path form "/tests/api/**" (relative to the project root) is assumed from the Claude
+           Code docs and was not tested by trying a denied edit; confirm it blocks before v1.0.
+
+## Entry 80
+artifact:  docs/backend-design.md (tables for S-1 and S-3, INV-1 to INV-15 with where each is
+           enforced, one error shape, contract rows E1 to E7 with AC IDs), docs/openapi.json
+           (scripts/export_openapi.py), docs/architecture.md with docs/architecture-diagram.png
+           and .svg, docs/adr/0001 (PostgreSQL for data and the job queue) and 0002 (stage
+           rule in backend code). Commits e3d5362, a98869f.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, step 3.
+review:    Claude Code's own check: every file:line in the INV table was read back from the code
+           at fba168c; the diagram was rendered and re-drawn once because a dashed line crossed
+           the database box and labels overlapped. a98869f removed a claim in both ADRs about who
+           decided (the first draft named a decider the records do not show); each ADR now says
+           what the records show and asks the team to name the decider. Team review: pending.
+checks:    PYTHONPATH=src python scripts/export_openapi.py → 24 paths. contract-checker
+           (entry 87) later compared the contract with the code.
+evidence:  S-1 §4 to §6, S-3 §4 to §6; backlog AC-1 to AC-4, AC-6 to AC-8; handout 2, 3
+risk:      The ADRs' "who decided" lines are placeholders for the team. The contract still has
+           the gaps contract-checker found (entry 87), e.g. openapi lists no 401/403/404/409.
+
+## Entry 81
+artifact:  tests/characterization/test_data_module.py: 31 tests pinning SqlApplicationStore,
+           api.pipeline, api.ranked, api.change_stage, allowed_next/move_stage, rank_applicants
+           and the page's _options helper (normal, empty and bad input), committed before any
+           change to them. Commit 085954b.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, step 5.
+review:    Claude Code's own check: expected values were recorded from the code, as
+           characterization requires, and four surprises are marked FINDING in comments, not
+           fixed: save() writes any stage without the rule; api.pipeline trusts its caller for
+           the role; the in-memory store accepts blank ids; in process, ranked entries mix
+           tuple and list for missing_required. Team review: pending.
+checks:    python -m pytest -q tests/characterization → 31 passed.
+evidence:  Handout 5a; S-1 §4, S-3 §4
+risk:      The four FINDINGs need a decision from the team (bug or intended) in FINAL.md.
+
+## Entry 82
+artifact:  Test strength (handout 6a to 6c): .coveragerc (fail_under 80) and the CI coverage
+           steps; tests/property/test_stage_moves_property.py (Hypothesis, INV-3 and INV-5 after
+           every random request over HTTP); setup.cfg [mutmut] on pipeline.py and ranking.py;
+           scripts/mutation.sh; tests/test_mutation_survivors.py; requirements.txt adds
+           coverage, pytest-cov, hypothesis, mutmut. Commit 98c8013; results in c11fffd.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, step 6.
+review:    Claude Code's own check: the property test was shown to catch a bug by temporarily
+           allowing Applied → Interview in pipeline.py (Hypothesis shrank it to
+           [('move', 'Interview')]), then reverted. mutmut's first config ran the original src/
+           instead of the mutants (also_copy src/, and pytest.ini not copied), reporting "no
+           tests cover any mutant"; fixed before any result was kept. One survivor
+           (ranking x_rank_applicants__mutmut_37, `applied_at or` → `and`) exposed a real test
+           gap: the existing tie test used ids that sort like the times. Team review: pending.
+checks:    mutation run 1 at 085954b: 99 killed / 107 = 92.5%
+           (evidence/final/mutation-backend-run1.txt); run 2 at 98c8013 with the survivor tests:
+           107 / 107 (evidence/final/mutation-backend.txt). An earlier unsaved run had 98 / 107
+           with a slightly different survivor set. Coverage: 93.6% total, portal 95.6%.
+evidence:  INV-3, INV-5; S-3 D5 (A-18); handout 6
+risk:      mutmut's survivor set changed between identical runs (one mutant flipped each way),
+           so the score is not fully repeatable; and only two modules are mutated, not the API
+           or the stores.
+
+## Entry 83
+artifact:  evidence/final/screens/: three screenshots of S-1 and S-3 through the portal taken
+           after stopping and starting the app and worker, with a README on how they were made.
+           Commit ac4c344.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28; headless Chromium via
+           Playwright (sandbox only).
+prompts:   prompts/final_steps_2_7_prompt.md, step 5.
+review:    Claude Code's own check: looked at each screenshot. The sandbox has no Docker, so the
+           README in that folder says plainly what differed (PostgreSQL 16 process, a stand-in
+           for ClamAV that answers OK, the database itself not restarted). Found a worker bug on
+           the way: an error text with a NUL byte makes recording the step fail and leaves the
+           run stuck at security_scan; recorded, not fixed. Team review: pending.
+checks:    /login answered 000 after the stop and 200 after the start; stages and ranked list
+           were unchanged on reload.
+evidence:  AC-1, AC-3, AC-6, AC-8; handout 5d
+risk:      Not taken with `make up` on a laptop, and the database was not restarted; the team
+           should retake them in Docker before v1.0.
+
+## Entry 84
+artifact:  README "Run it" (prerequisites with versions, one command each) and "Try the story"
+           (both stories with a restart); Makefile; scripts/make_env.py, scripts/wait_for.py;
+           docs/plans/backend-plan.md (How and tasks 1 to 10 with AC/INV IDs and their commits).
+           Commit 8a7f18d.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, steps 4 and 7.
+review:    Claude Code's own check: replaced `docker compose up --wait` with an explicit wait on
+           the API because `migrate` exits on purpose and --wait may treat that as a failure.
+           backend-plan.md says in its first paragraph that it was written after the build, from
+           plan v2, and leaves the "plan change" row for the team. Team review: pending.
+checks:    Fresh clone in the sandbox: make install, make seed, make lock-check worked; make up
+           failed (no Docker daemon). See evidence/final/fresh-clone.md.
+evidence:  Handout 4c, 7
+risk:      make up, make test and make restart have never been run (no Docker here); the
+           fresh-clone check by a non-author is still to do.
+
+## Entry 85
+artifact:  tests/api/ (conftest.py, test_s1_api.py, test_s3_api.py, test_error_codes.py,
+           __init__.py): 23 tests, one per AC (AC-1 to AC-4, AC-6 to AC-8) and per contract
+           error code (401, 403, 404, 409, 422, 429). Commit a8d385e.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28, subagent test-writer
+           (.claude/agents/test-writer.md); reviewed in the main session.
+prompts:   prompts/final_test_writer_prompt.md.
+review:    Main session review: the subagent's tests/api/conftest.py shadowed the root conftest
+           (both named `conftest`, no __init__.py), which broke `from conftest import ...` in
+           about 30 other test files; it worked around this with a module __getattr__ and a
+           plugin lookup by path. Rejected that: added tests/api/__init__.py and removed both
+           workarounds (simpler, and nothing hidden in a locked folder). Recomputed AC-6
+           ([A, B], B flagged, missing ["kdb+"]) and AC-7 (B, C, A) from the backlog. Team
+           review: pending; the handout asks the team to list two changes with SHAs.
+checks:    python -m pytest -q tests/api → 23 passed; full suite → 703 passed, 6 skipped.
+           ruff check tests/api → clean.
+evidence:  AC-1 to AC-4, AC-6 to AC-8; docs/backend-design.md E1 to E7
+risk:      Scores for S-3 tests are written straight into the test database (no endpoint writes
+           one), so the Gauge → ranked-list path is covered only by tests/test_s3_rules.py and
+           the screenshots, not by tests/api.
+
+## Entry 86
+artifact:  evidence/final/api-red.txt (tests/api run at 537d708, before the S-1 API: 23
+           errors; at 219ef0c, before GET /postings/{id}/ranked: 7 failed, 16 passed); deny rule
+           for tests/api/** in .claude/settings.json; tag final-tests-locked. Commits 05afd14,
+           71c9936 (tagged).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, step 4 ("run the new API tests against the commit
+           before each endpoint was added, and record that honestly").
+review:    Claude Code's own check: each failure was read to confirm it comes from the missing
+           endpoint (ModuleNotFoundError jobsboard.api; 404 Not Found on /ranked), except one:
+           the 429 test fails at 219ef0c because the sign-in limit did not exist yet, which the
+           file says. The tests ran unchanged, each run on its own empty database.
+checks:    git diff --stat final-tests-locked HEAD -- tests/api tests/test_s1_pipeline.py
+           tests/test_s3_ranking.py → no output.
+evidence:  Handout 4b, 4f
+risk:      The red runs are on old commits, not on a build that followed these tests; the order
+           differs from the handout's and FINAL.md must say so.
+
+## Entry 87
+artifact:  evidence/final/contract-check.md: 11 findings comparing the page and the backend
+           with docs/backend-design.md §3 and docs/openapi.json. Commit c559593.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28, subagent
+           contract-checker (.claude/agents/contract-checker.md, read-only).
+prompts:   prompts/final_contract_check_prompt.md.
+review:    Saved unedited. Not yet answered: the handout asks the team to mark each finding
+           fixed (with SHA) or rejected (with a reason) in FINAL.md. Five findings (#4 to #8)
+           ask for contract text changes, which AGENTS.md says the team makes first.
+checks:    None run by the subagent (read-only). Spot check by the main session: #6 (E4 checks
+           404 before 422) matches applications.py.
+evidence:  Handout 5c; E1 to E7
+risk:      Findings #9 and #11 are marked "unsure" by the checker and were not verified.
+
+## Entry 88
+artifact:  evidence/final/green.txt (703 passed, 6 skipped, coverage 93.6%, lock check
+           clean), coverage-backend.txt (93.3%), coverage-frontend.txt (portal 95.6%),
+           mutation-backend.txt, characterization-after.txt (no differences: the page already
+           calls the API functions, so there was no swap), fresh-clone.md (template for a
+           non-author and Claude Code's pre-check). Commit c11fffd.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
+prompts:   prompts/final_steps_2_7_prompt.md, steps 4 to 7.
+review:    Claude Code's own check: the first full run had 1 failure,
+           test_live_clamd_detects_the_eicar_test_file, because the screenshot step's ClamAV
+           stand-in was still listening on 3310; stopped it and re-ran, and only that second
+           run was saved.
+checks:    python -m pytest -q -rs --cov → 703 passed, 6 skipped (5 OCR, 1 live ClamAV), total
+           coverage 93.6%.
+evidence:  Handout 4f, 5b, 6a, 7
+risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Python 3.12 and
+           PostgreSQL 18.4 in Docker; CI on the pull request is the first run on that stack.
