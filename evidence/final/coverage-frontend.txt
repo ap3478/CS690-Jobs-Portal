@@ -1,0 +1,10 @@
+# Frontend logic coverage: the server-rendered portal, src/jobsboard/web (routes, CSRF and session helpers; there is no JavaScript, so Python's coverage tool measures it). Same run. Gate: 80%
+$ coverage report --include='src/jobsboard/web/*' --fail-under=80
+Name                            Stmts   Miss  Cover
+---------------------------------------------------
+src/jobsboard/web/__init__.py       2      0 100.0%
+src/jobsboard/web/routes.py       526     24  95.4%
+src/jobsboard/web/security.py      43      1  97.7%
+---------------------------------------------------
+TOTAL                             571     25  95.6%
+exit code: 0

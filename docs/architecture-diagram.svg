@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <text x="500" y="30" text-anchor="middle" font-size="20" font-weight="bold">Internal Jobs Board: parts of the system</text>
+  <!-- browser -->
+  <rect x="30" y="200" width="170" height="120" rx="10" fill="#eef3fb" stroke="#3b6bb5" stroke-width="2"/>
+  <text x="115" y="235" text-anchor="middle" font-weight="bold">Browser</text>
+  <text x="115" y="258" text-anchor="middle">Recruiter, applicant,</text>
+  <text x="115" y="276" text-anchor="middle">hiring manager</text>
+  <text x="115" y="300" text-anchor="middle" font-size="12" fill="#555">HTML forms, no JavaScript</text>
+  <!-- app container -->
+  <rect x="260" y="80" width="330" height="400" rx="12" fill="#f7f7f7" stroke="#777" stroke-dasharray="6 4"/>
+  <text x="425" y="105" text-anchor="middle" font-weight="bold">app container (uvicorn, port 8000)</text>
+  <rect x="285" y="125" width="280" height="110" rx="10" fill="#fff6e5" stroke="#c98a12" stroke-width="2"/>
+  <text x="425" y="152" text-anchor="middle" font-weight="bold">Page: portal (web/routes.py)</text>
+  <text x="425" y="175" text-anchor="middle">Jinja2 templates, CSRF, session cookie</text>
+  <text x="425" y="196" text-anchor="middle">/recruiter/postings/{id}, Move stage</text>
+  <text x="425" y="217" text-anchor="middle" font-size="12" fill="#555">calls the API functions in process</text>
+  <rect x="285" y="275" width="280" height="180" rx="10" fill="#e9f6ec" stroke="#2e8b47" stroke-width="2"/>
+  <text x="425" y="302" text-anchor="middle" font-weight="bold">API (FastAPI, api.py)</text>
+  <text x="425" y="325" text-anchor="middle">Pydantic request models (422)</text>
+  <text x="425" y="346" text-anchor="middle">auth: recruiter-only (401, 403)</text>
+  <text x="425" y="367" text-anchor="middle">S-1 move_stage: INV-3 (409)</text>
+  <text x="425" y="388" text-anchor="middle">S-3 rank_applicants: INV-12, 13</text>
+  <text x="425" y="409" text-anchor="middle">one transaction per request (INV-4)</text>
+  <text x="425" y="432" text-anchor="middle" font-size="12" fill="#555">JSON at /postings, /applications, /auth</text>
+  <!-- db -->
+  <rect x="680" y="260" width="280" height="150" rx="10" fill="#eaf0ff" stroke="#3b4fb5" stroke-width="2"/>
+  <text x="820" y="288" text-anchor="middle" font-weight="bold">PostgreSQL 18 (db container)</text>
+  <text x="820" y="312" text-anchor="middle">users, postings, applications,</text>
+  <text x="820" y="332" text-anchor="middle">scores, workflow runs (job queue)</text>
+  <text x="820" y="352" text-anchor="middle">CHECK, UNIQUE, FOREIGN KEY</text>
+  <text x="820" y="376" text-anchor="middle" font-size="12" fill="#555">volume pgdata: survives a restart</text>
+  <text x="820" y="394" text-anchor="middle" font-size="12" fill="#555">schema from Alembic migrations</text>
+  <!-- worker -->
+  <rect x="680" y="440" width="280" height="90" rx="10" fill="#f3eafb" stroke="#7a3bb5" stroke-width="2"/>
+  <text x="820" y="468" text-anchor="middle" font-weight="bold">worker container</text>
+  <text x="820" y="490" text-anchor="middle">Conductor + agents AG-1 to AG-9</text>
+  <text x="820" y="510" text-anchor="middle" font-size="12" fill="#555">Gauge (AG-6) writes the fit scores S-3 ranks</text>
+  <!-- outside services -->
+  <rect x="680" y="80" width="280" height="140" rx="10" fill="#fdecec" stroke="#b53b3b" stroke-width="2"/>
+  <text x="820" y="106" text-anchor="middle" font-weight="bold">Other services</text>
+  <text x="820" y="130" text-anchor="middle">ClamAV (virus scan, worker)</text>
+  <text x="820" y="152" text-anchor="middle">Mailpit (alert email, app)</text>
+  <text x="820" y="174" text-anchor="middle">File storage volume (resumes)</text>
+  <text x="820" y="196" text-anchor="middle">LLM API: none configured (Q-13)</text>
+  <!-- arrows -->
+  <line x1="200" y1="245" x2="283" y2="190" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="150" y="190" font-size="12">HTTP form post</text>
+  <line x1="283" y1="200" x2="202" y2="275" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="215" y="262" font-size="12">HTML page</text>
+  <line x1="425" y1="235" x2="425" y2="273" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="565" y1="340" x2="678" y2="330" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="570" y="325" font-size="12">SQL (psycopg)</text>
+  <line x1="820" y1="438" x2="820" y2="412" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="812" y="430" font-size="12" text-anchor="end">claim jobs, write scores</text>
+  <path d="M960,485 L985,485 L985,150 L963,150" fill="none" stroke="#b53b3b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <line x1="200" y1="300" x2="283" y2="380" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="40" y="350" font-size="12" fill="#555">JSON API (tests, demo.sh)</text>
+</svg>

@@ -1,0 +1,66 @@
+# evidence/final/green.txt — every test, with the coverage gate
+# commit c559593, 2026-11-28T21:23Z, Python 3.13, PostgreSQL 16 (sandbox; no tesseract, no clamd, so 6 tests skip with their reasons)
+$ python -m pytest -q -rs --cov --cov-report=term:skip-covered
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+...............................................................s........ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+.ss...sss............................................................... [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 91%]
+.............................................................            [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                       Stmts   Miss  Cover
+--------------------------------------------------------------
+src/jobsboard/adapters/storage.py            135      3  97.8%
+src/jobsboard/agents/compliance.py            70      1  98.6%
+src/jobsboard/agents/erasure.py               78      2  97.4%
+src/jobsboard/agents/explanation.py           64      4  93.8%
+src/jobsboard/agents/extraction.py           215     22  89.8%
+src/jobsboard/agents/file_checks.py          182     13  92.9%
+src/jobsboard/agents/intake.py                96      6  93.8%
+src/jobsboard/agents/notification.py          41      2  95.1%
+src/jobsboard/agents/scoring.py               53      3  94.3%
+src/jobsboard/agents/security_scan.py         83     10  88.0%
+src/jobsboard/agents/skill_extraction.py     121      3  97.5%
+src/jobsboard/api.py                         354      5  98.6%
+src/jobsboard/applications.py                 88      2  97.7%
+src/jobsboard/auth/admin.py                   61      6  90.2%
+src/jobsboard/auth/service.py                 70      1  98.6%
+src/jobsboard/compliance/detect.py            74      1  98.6%
+src/jobsboard/compliance/notice.py            37      1  97.3%
+src/jobsboard/db/documents.py                 86      1  98.8%
+src/jobsboard/db/postings.py                  98      1  99.0%
+src/jobsboard/erasure.py                     124      6  95.2%
+src/jobsboard/explanation.py                  60      9  85.0%
+src/jobsboard/logging_setup.py                16      9  43.8%
+src/jobsboard/orchestrator/runner.py         202      7  96.5%
+src/jobsboard/orchestrator/views.py           19      1  94.7%
+src/jobsboard/orchestrator/workflows.py       63      9  85.7%
+src/jobsboard/seed.py                         35     11  68.6%
+src/jobsboard/settings.py                     95      4  95.8%
+src/jobsboard/users.py                        46     46   0.0%
+src/jobsboard/web/routes.py                  526     24  95.4%
+src/jobsboard/web/security.py                 43      1  97.7%
+src/jobsboard/worker.py                       70     70   0.0%
+--------------------------------------------------------------
+TOTAL                                       4436    284  93.6%
+
+37 files skipped due to complete coverage.
+Required test coverage of 80.0% reached. Total coverage: 93.60%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_adapters.py:214: live ClamAV check: no clamd listening
+SKIPPED [1] tests/test_s14_ocr.py:39: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_ocr_accuracy.py:58: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:94: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:101: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:109: OCR: tesseract is not installed
+703 passed, 6 skipped in 194.41s (0:03:14)
+exit code: 0
+
+$ git diff --stat final-tests-locked HEAD -- tests/api tests/test_s1_pipeline.py tests/test_s3_ranking.py
+(no output above this line: the locks held)
