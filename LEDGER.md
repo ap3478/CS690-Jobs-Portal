@@ -1995,3 +1995,19 @@ risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's 
            CI is the first run there. Not tested in Docker with the worker writing real runs.
            Per-agent statistics are computed per request and are not paged, so a very large
            workflow_steps table would make the page slower.
+
+## Entry 91
+artifact:  docs/backend-design.md: INV-17 and E9 `GET /admin/health`, agent health and
+           dependency checks for the support admin pane, with named default thresholds.
+           Contract change only.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X asked in the project thread for "agent health status" on the support admin pane.
+           Claude Code posted the plan with the default thresholds; X chose "Approve plan and
+           defaults" on the decision card. Not saved in prompts/.
+review:    The thresholds (60-minute window, 5 failures in a row, 20% failure rate, 5-minute
+           queue wait, 2-second ping) are the agent's proposal, approved by X as defaults. Each
+           is a setting, so the team can change it without a code change. LLM health is shown
+           as not configured rather than guessed, because Q-13 is still open.
+checks:    None (documentation only).
+evidence:  X's approval in the project thread, 2026-12-01; entry 89.
+risk:      The thresholds are not drawn from interview evidence or measured load.
