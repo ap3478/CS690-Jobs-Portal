@@ -1951,3 +1951,23 @@ checks:    python -m pytest -q -rs --cov → 703 passed, 6 skipped (5 OCR, 1 liv
 evidence:  Handout 4f, 5b, 6a, 7
 risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Python 3.12 and
            PostgreSQL 18.4 in Docker; CI on the pull request is the first run on that stack.
+
+## Entry 89
+artifact:  docs/backend-design.md: new role `support_admin` (§1.2), INV-16 (§2) and §3.4 with
+           endpoint E8 `GET /admin/workflow-runs`, the support admin's read-only view of every
+           workflow run and agent step. Contract change only; no test or code in this commit.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   In the project thread, X (ap3478) asked for an IT/support admin observability pane
+           showing each agent's status, attempts and timing, colour-coded, instead of a
+           recruiter view, and then wrote "Take this as approval for design change". Not saved
+           in prompts/.
+review:    AGENTS.md says a team member changes the contract first. X approved the design change
+           in writing and asked Claude Code to make the edit, so this entry records X as the
+           approver. The agent checked that no existing endpoint changes: the new role gets 403
+           everywhere else through the existing `require_role` checks. Output JSON and input
+           hashes stay out of the response on purpose (personal data, as in views.py).
+checks:    None (documentation only). The test and code follow in the next commits.
+evidence:  X's approval in the project thread, 2026-12-01; implementation_plan.md §3.4.
+risk:      No design doc in docs/design/ and no backlog AC covers this view yet; the team may
+           want to add one. The step states and response shape are the agent's proposal, approved
+           as part of the plan but not reviewed line by line.

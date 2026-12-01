@@ -41,7 +41,7 @@ them. Ids are server-set `uuid4().hex` strings of 32 characters unless stated.
 | `email` | text | yes | **unique** | stored lower case (check `ck_users_email_lower`) |
 | `password_hash` | text | yes | | Argon2id; never returned |
 | `display_name` | text | yes | | |
-| `role` | varchar(16) | yes | | `recruiter`, `applicant` or `hiring_manager` (check `ck_users_role`) |
+| `role` | varchar(16) | yes | | `recruiter`, `applicant`, `hiring_manager` or `support_admin` (check `ck_users_role`; `support_admin` added 2026-12-01, migration `0020_support_admin.py`) |
 | `manager_id` | varchar(32) → `users.id` | no | | never the user's own id (check `ck_users_not_own_manager`) |
 | `office_id` | varchar(32) → `offices.id` | yes | | |
 | `created_at` | timestamptz | yes | | server default `now()` |
@@ -118,6 +118,7 @@ page: the portal calls the same functions as the API (portal.md R1).
 | INV-9 | No two accounts share an email (compared lower case). | auth | DB | `users.email` unique and `ck_users_email_lower` (migration `0003_accounts.py`) |
 | INV-10 | A posting's skills are unique after `strip().casefold()`. | S-6 §5, S-3 D1 | DB | unique (`posting_id`, `normalized`) on `posting_skills` (migration `0004_postings.py`) |
 | INV-11 | Only a signed-in recruiter can move a stage or read the pipeline or the ranked list. | S-1 D5, S-3 D4 | Code | `require_role(Role.RECRUITER)` (`auth/web.py:96`) on each endpoint (`api.py:179`, `api.py:203`, `api.py:211`): 401 signed out, 403 other roles |
+| INV-16 | Only a signed-in support admin can read the workflow observability view (E8). It never returns a step's output or input hash, and reading it changes no stored data. | Support admin observability (2026-12-01) | Code | `require_role(Role.SUPPORT_ADMIN)` on `GET /admin/workflow-runs` (`api.py`): 401 signed out, 403 other roles; `orchestrator/observability.py` selects only the columns listed in §3.4 and only reads |
 
 Rules on what the ranked list returns. These are not stored, but every response must keep them,
 and they are tested the same way:
@@ -167,6 +168,32 @@ Errors are checked in this order on every row: 401, 403, 422 (request model), 40
 
 Status codes used by these endpoints: 200, 201, 401, 403, 404, 409, 422, 429. `tests/api/` has at
 least one test per AC and per error code.
+
+### 3.4 Support admin observability (added 2026-12-01)
+
+An IT or support admin (role `support_admin`) watches every agent run across the system. This is
+not part of S-1 or S-3: the team approved it on 2026-12-01 (ledger entry 89). A support admin
+can only read this view; every other endpoint answers 403 for the role, as before.
+
+| # | Method and path | Query | Success | Errors | Rules |
+| --- | --- | --- | --- | --- | --- |
+| E8 | `GET /admin/workflow-runs` (support admin) | all optional: `workflow` (`document`, `posting_change`, `erasure`, `stage_changed` or `notification`); `status` (`running`, `paused`, `done`, `failed`, `rejected` or `cancelled`); `since` (ISO 8601 date-time: runs started at or after it); `limit` (1 to 200, default 50) | 200 `{"summary": {"runs_by_status": {"running", "paused", "done", "failed", "rejected", "cancelled": int}, "queued_jobs": int}, "agents": [{"workflow", "step", "attempts", "ok", "retry", "reject", "needs_review", "approved", "refused": int, "avg_ms", "max_ms": int \| null}], "runs": [{"run_id", "workflow", "subject_id", "status", "current_step", "reason", "started_at", "finished_at", "duration_ms", "steps": [{"step", "state", "attempts", "error", "started_at", "finished_at", "duration_ms"}], "attempts": [{"step", "attempt", "status", "error", "started_at", "finished_at", "duration_ms"}]}]}` | 401 `not_signed_in`; 403 `forbidden`; 422 a bad query value (FastAPI list) | INV-16 |
+
+- `summary` and `agents` count every run that matches `workflow` and `since` (all statuses);
+  `runs` also applies `status` and `limit`, newest first. `queued_jobs` counts the `jobs` rows of
+  those runs. `agents` has one row per workflow step that has at least one attempt, in workflow
+  order; `avg_ms` and `max_ms` are over those attempts.
+- `steps` lists every step of the run's workflow in order, with `state` one of `passed` (last
+  attempt `ok`), `approved` (a reviewer approved it), `retrying` (last attempt `retry` and the run
+  is still running), `failed` (last attempt `retry` and the run has ended), `rejected`,
+  `needs_review`, `refused`, `queued` (the run's current step, not yet attempted) or
+  `not_reached`. `attempts` is that step's number of attempts; the times are the first attempt's
+  start and the last attempt's finish; `duration_ms` is the sum of its attempts' durations.
+- Never returned: a step's `output` and `input_hash` (they can hold or point to personal data),
+  and applicant names. A run is identified by `run_id` and `subject_id` only.
+
+The portal shows E8 at `/admin/workflows` (support admin only), colour-coded by `state`, with the
+state's name always written next to the colour.
 
 ### 3.3 Spec layer
 
