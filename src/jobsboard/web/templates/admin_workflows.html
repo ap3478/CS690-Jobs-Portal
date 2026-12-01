@@ -17,6 +17,28 @@
   <div><button type="submit">Apply</button></div>
 </form>
 
+<h2>Agent health {% set ov = health_states[health.overall] %}<span class="badge {{ ov[1] }}">{{ ov[0] }}</span></h2>
+<p class="hint">Checked {{ health.checked_at|when }}. Agents are judged on the last hour of attempts, their queue and the services they need.</p>
+<ul class="health deps" aria-label="Services">
+  {% for d in health.dependencies %}{% set label, tone = health_states[d.status] %}
+  <li class="{{ tone }}"><span class="name">{{ {"database": "Database", "scanner": "Virus scanner (ClamAV)", "storage": "File storage", "worker": "Worker and queue", "llm": "LLM provider"}.get(d.name, d.name|cap) }}</span>
+    <span class="badge {{ tone }}">{{ label }}</span><small>{{ d.detail }}</small></li>
+  {% endfor %}
+</ul>
+{% for wf, rows in health.agents|groupby("workflow") %}
+<h3>{{ wf|cap }} workflow</h3>
+<ul class="health" aria-label="{{ wf|cap }} agents">
+  {% for a in rows %}{% set label, tone = health_states[a.status] %}
+  <li class="{{ tone }}"><span class="name">{{ a.step|cap }}</span>
+    <span class="badge {{ tone }}">{{ label }}</span>
+    <small>{{ a.reason }}</small>
+    {% if a.failure_rate is not none %}<small>Failure rate {{ (100 * a.failure_rate)|round|int }}%</small>{% endif %}
+    <small>{% if a.last_success_at %}Last success {{ a.last_success_at|when }}{% else %}No success yet{% endif %}</small>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+
 <h2>Runs by status</h2>
 <div class="tiles" role="list">
   {% for s, n in view.summary.runs_by_status.items() %}

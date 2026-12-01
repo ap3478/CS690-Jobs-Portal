@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -815,6 +815,11 @@ STEP_STATES = {
     "needs_review": ("Needs review", "warn"), "queued": ("Queued", "info"), "failed": ("Failed", "bad"),
     "rejected": ("Rejected", "bad"), "refused": ("Refused", "bad"), "not_reached": ("Not reached", "idle"),
 }
+# E9's statuses (agents and dependencies): label and colour class.
+HEALTH_STATES = {
+    "healthy": ("Healthy", "ok"), "up": ("Up", "ok"), "degraded": ("Degraded", "warn"), "down": ("Down", "bad"),
+    "idle": ("Idle", "idle"), "not_configured": ("Not configured", "idle"),
+}
 RUN_TONES = {"running": "info", "paused": "warn", "done": "ok", "failed": "bad", "rejected": "bad",
              "cancelled": "idle"}
 WINDOWS = {"1h": timedelta(hours=1), "24h": timedelta(hours=24), "7d": timedelta(days=7), "all": None}
@@ -839,8 +844,9 @@ def _choice(value: str | None, enum: type[WorkflowKind] | type[RunStatus]) -> An
 
 
 @router.get("/admin/workflows")
-def admin_workflows(request: Request, user: User, workflow: str | None = None, status: str | None = None,
-                    window: str = "24h") -> Response:
+def admin_workflows(request: Request, user: User, now: api.Clock,
+                    ping: Annotated[Callable[[], None], Depends(api.get_scanner_ping)],
+                    workflow: str | None = None, status: str | None = None, window: str = "24h") -> Response:
     """The support admin's observability pane: E8 drawn as tiles and a colour-coded step strip.
     A filter value the API would refuse is dropped here, so the page always answers."""
     need(user, Role.SUPPORT_ADMIN)
@@ -848,6 +854,8 @@ def admin_workflows(request: Request, user: User, workflow: str | None = None, s
     span = WINDOWS[window]
     view = api.admin_workflow_runs(user, workflow=_choice(workflow, WorkflowKind), status=_choice(status, RunStatus),
                                    since=datetime.now(UTC) - span if span else None, limit=50)
-    return render(request, user, "admin_workflows.html", view=view, states=STEP_STATES, run_tones=RUN_TONES,
+    health = api.admin_health(user, now, ping)
+    return render(request, user, "admin_workflows.html", view=view, health=health, health_states=HEALTH_STATES,
+                  states=STEP_STATES, run_tones=RUN_TONES,
                   workflows=[w.value for w in WorkflowKind], statuses=[s.value for s in RunStatus],
                   windows=list(WINDOWS), chosen={"workflow": workflow or "", "status": status or "", "window": window})

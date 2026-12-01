@@ -29,6 +29,7 @@ import jobsboard.orchestrator.document_workflow  # noqa: F401  (registers the do
 import jobsboard.orchestrator.erasure_workflow  # noqa: F401  (registers the erasure workflow)
 import jobsboard.orchestrator.notification_workflow  # noqa: F401  (registers the notification workflow)
 from jobsboard import storage_alerts
+from jobsboard.adapters.clamav import ClamdScanner
 from jobsboard.adapters.mail import Mailer, build_mailer
 from jobsboard.adapters.storage import FileTooLarge, LocalDiskStorage, ObjectNotFound, StorageFull
 from jobsboard.applications import (
@@ -77,6 +78,7 @@ from jobsboard.documents import (
 from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
 from jobsboard.logging_setup import configure as configure_logging
 from jobsboard.notifications import notifications_for
+from jobsboard.orchestrator import health as agent_health
 from jobsboard.orchestrator.models import RunStatus, WorkflowRunRow
 from jobsboard.orchestrator.observability import overview as workflow_overview
 from jobsboard.orchestrator.runner import RunNotFound, RunNotPaused
@@ -96,7 +98,7 @@ from jobsboard.pipeline import (
 )
 from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingNotFound, make_draft
 from jobsboard.ranking import Candidate, rank_applicants
-from jobsboard.settings import storage_settings
+from jobsboard.settings import clamd_settings, health_settings, mail_settings, storage_settings
 
 log = logging.getLogger(__name__)
 
@@ -316,6 +318,24 @@ def get_clock() -> Callable[[], datetime]:
 
 
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
+
+
+def get_scanner_ping() -> Callable[[], None]:
+    """E9's ClamAV PING with a short timeout; tests may override it with app.dependency_overrides."""
+    clam = clamd_settings()
+    return ClamdScanner(clam.host, clam.port, health_settings().ping_timeout_seconds).ping
+
+
+@app.get("/admin/health")
+def admin_health(
+    _user: SupportAdmin, now: Clock, ping: Annotated[Callable[[], None], Depends(get_scanner_ping)]
+) -> dict:
+    """E9 (INV-17): each agent's health and the services they depend on. Support admin only."""
+    cfg = storage_settings()
+    storage = LocalDiskStorage(cfg.directory, cfg.max_bytes, cfg.max_file_bytes)
+    with transaction() as session:
+        return agent_health.check(session, now=now(), ping_scanner=ping, storage=storage,
+                                  warn_percent=mail_settings().warn_percent, cfg=health_settings())
 
 
 class PostingBody(BaseModel):

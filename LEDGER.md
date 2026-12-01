@@ -2011,3 +2011,22 @@ review:    The thresholds (60-minute window, 5 failures in a row, 20% failure ra
 checks:    None (documentation only).
 evidence:  X's approval in the project thread, 2026-12-01; entry 89.
 risk:      The thresholds are not drawn from interview evidence or measured load.
+
+## Entry 92
+artifact:  Agent health, built to entry 91's contract: orchestrator/health.py, HealthSettings in
+           settings.py, ClamdScanner.ping(), GET /admin/health (api.py), an "Agent health"
+           section at the top of /admin/workflows (routes.py, admin_workflows.html,
+           portal.css), docs/openapi.json regenerated, and tests/test_admin_health.py (19 tests).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X's request in the project thread for agent health status, and the plan and
+           defaults X approved there. Not saved in prompts/.
+review:    Tests were written from §3.4 and committed before the code. A reject counts as an
+           agent's answer, not a failure; only `retry` attempts count as failures. The tests
+           set the clock far in the future and empty the `jobs` table first, because jobs left
+           behind by earlier tests would otherwise look like a stuck queue.
+checks:    python -m pytest -q -rs --cov → 747 passed, 6 skipped (5 OCR, 1 live ClamAV),
+           coverage 93.7%; ruff check src tests → clean. Screenshot with demo data and no
+           ClamAV or worker running (so both show as down, as they should).
+evidence:  Entry 91; backend-design.md §3.4, INV-17.
+risk:      The ClamAV ping runs on every page load (2-second timeout), so the page waits up to
+           2 s while ClamAV is unreachable. Not tried against a live clamd or a running worker.

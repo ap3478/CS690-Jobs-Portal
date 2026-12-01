@@ -100,3 +100,10 @@ form.inline button { margin: 0; padding: .3rem .7rem; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 details summary { cursor: pointer; color: var(--accent); margin-top: .25rem; }
 .strip small { display: block; margin-top: .15rem; }
+.health { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.health li { border: 1px solid var(--line); border-left-width: 6px; border-radius: 8px; padding: .45rem .6rem; background: var(--panel); font-size: .9rem; }
+.health li.ok { border-left-color: var(--ok); } .health li.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+.health li.warn { border-left-color: var(--warn); background: var(--warn-bg); } .health li.idle { border-left-color: var(--idle); }
+.health .name { display: block; font-weight: 600; }
+.health small { display: block; margin-top: .15rem; }
+h2 .badge { vertical-align: middle; margin-left: .4rem; }

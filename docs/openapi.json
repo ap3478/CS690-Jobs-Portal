@@ -227,6 +227,55 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/health": {
+      "get": {
+        "description": "E9 (INV-17): each agent's health and the services they depend on. Support admin only.",
+        "operationId": "admin_health_admin_health_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "jobsboard_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jobsboard Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Health Admin Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Health"
+      }
+    },
     "/admin/workflow-runs": {
       "get": {
         "description": "E8 (INV-16): every workflow run with each agent step's state, attempts and timings, a\nsummary and per-agent statistics. Support admin only; read-only; no outputs or hashes.",

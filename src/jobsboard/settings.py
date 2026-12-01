@@ -208,3 +208,24 @@ def get_settings() -> Settings:
             "(see README: Database setup)."
         )
     return Settings(database_url=database_url)
+
+
+# Agent health for the support admin pane (backend-design.md §3.4, E9). Defaults approved by X on
+# 2026-12-01 (ledger entry 91); each can be set in the environment.
+@dataclass(frozen=True)
+class HealthSettings:
+    window_minutes: int
+    down_after_failures: int
+    degraded_failure_rate: float
+    max_queue_wait_seconds: int
+    ping_timeout_seconds: float
+
+
+def health_settings() -> HealthSettings:
+    return HealthSettings(
+        window_minutes=int(get_value("HEALTH_WINDOW_MINUTES") or 60),
+        down_after_failures=int(get_value("HEALTH_DOWN_AFTER_FAILURES") or 5),
+        degraded_failure_rate=float(get_value("HEALTH_DEGRADED_FAILURE_RATE") or 0.2),
+        max_queue_wait_seconds=int(get_value("HEALTH_MAX_QUEUE_WAIT_SECONDS") or 300),
+        ping_timeout_seconds=float(get_value("HEALTH_PING_TIMEOUT_SECONDS") or 2),
+    )

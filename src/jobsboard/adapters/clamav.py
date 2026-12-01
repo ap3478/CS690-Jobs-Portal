@@ -35,6 +35,15 @@ class ClamdScanner:
     ) -> None:
         self._client = client or clamd.ClamdNetworkSocket(host, port, timeout=timeout_seconds)
 
+    def ping(self) -> None:
+        """Agent health (E9): return if clamd answers PONG, else raise ScannerUnavailable."""
+        try:
+            reply = self._client.ping()
+        except (clamd.ClamdError, OSError) as exc:
+            raise ScannerUnavailable(f"{type(exc).__name__}: {exc}") from exc
+        if str(reply).strip() != "PONG":
+            raise ScannerUnavailable(f"unexpected clamd reply: {reply!r}")
+
     def scan(self, stream: BinaryIO) -> ScanVerdict:
         try:
             engine_version = str(self._client.version()).strip()
