@@ -75,7 +75,7 @@ def test_signed_out_gets_401() -> None:
 
 
 @pytest.mark.parametrize("email", ["recruiter.us@example.com", "manager.us@example.com", "applicant.us@example.com"])
-def test_other_roles_get_403(sign_in, email: str) -> None:
+def test_ac37_other_roles_get_403(sign_in, email: str) -> None:
     resp = sign_in(TestClient(app), email).get("/admin/workflow-runs")
     assert resp.status_code == 403
     assert resp.json() == {"detail": {"error": "forbidden"}}
@@ -104,7 +104,7 @@ def test_the_role_is_allowed_by_the_database_and_nothing_else_is() -> None:
 # --- what it shows (§3.4) ---------------------------------------------------------------------
 
 
-def test_each_step_shows_its_state_attempts_and_timing_in_workflow_order(sign_in) -> None:
+def test_ac35_each_step_shows_its_state_attempts_and_timing_in_workflow_order(sign_in) -> None:
     t0 = datetime(2091, 1, 1, tzinfo=UTC)
     run_id = _run(t0, "paused", "extraction", [
         ("intake", "ok", 100, None),
@@ -130,7 +130,7 @@ def test_each_step_shows_its_state_attempts_and_timing_in_workflow_order(sign_in
     assert run["duration_ms"] is None and run["finished_at"] is None
 
 
-def test_never_returns_outputs_hashes_or_names(sign_in) -> None:
+def test_ac37_never_returns_outputs_hashes_or_names(sign_in) -> None:
     t0 = datetime(2092, 1, 1, tzinfo=UTC)
     _run(t0, "done", "intake", [("intake", "ok", 10, None)], workflow="notification", finished=True)
     raw = json.dumps(_get(sign_in, since=t0.isoformat()))

@@ -2030,3 +2030,30 @@ checks:    python -m pytest -q -rs --cov → 747 passed, 6 skipped (5 OCR, 1 liv
 evidence:  Entry 91; backend-design.md §3.4, INV-17.
 risk:      The ClamAV ping runs on every page load (2-second timeout), so the page waits up to
            2 s while ClamAV is unreachable. Not tried against a live clamd or a running worker.
+
+## Entry 93
+artifact:  Documentation for S-19 (workflow monitor and agent health): backlog/backlog.md (S-19,
+           INVEST row, AC-35 to AC-37, rank 19, HEALTH_* settings row), new
+           docs/design/S-19.md, new docs/adr/0003-agent-health-computed-on-read.md (proposed),
+           evidence/evidence_log.md A-23, docs/design/architecture.md (§4.4, D6),
+           docs/design/portal.md (support admin page, home, R3, role label),
+           docs/architecture.md (API row, ADR link), docs/backend-design.md (§3.4 names S-19),
+           docs/proposal_followup.md (scope row), README.md (status, accounts, diagram, monitor
+           section, repository map), .env.example (HEALTH_* settings),
+           traceability/traceability.csv (AC-35 to AC-37). Five tests renamed to carry their AC
+           id (test_ac35_..., test_ac36_..., test_ac37_...); no assertion changed.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X (ap3478) in the project thread: "make sure design docs, adr, backlogs, readme, etc
+           are all updated. I will have the team review and approve the PRs". Not saved in
+           prompts/.
+review:    AGENTS.md lists these folders as team-owned. X asked for the update in writing and
+           said the team will review the PR, so every change here is a draft for that review.
+           S-19 is recorded as an Assumption (a design need), like S-18, not as interview
+           evidence. ADR 0003 is marked proposed, not accepted. Names of who decided are given
+           as the GitHub login ap3478, since the thread does not say which team member that is.
+checks:    pytest tests/test_admin_health.py tests/test_admin_observability.py → 44 passed;
+           ruff check . → clean.
+evidence:  Entries 89 to 92.
+risk:      evidence/final/ (green.txt, coverage, contract check, screens) and report/REPORT.md
+           still describe the build before S-19 and were not regenerated; the team decides
+           whether to re-run them. S-19 has not had a gap check.

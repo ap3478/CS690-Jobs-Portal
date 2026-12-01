@@ -43,7 +43,7 @@ Server-rendered HTML pages, served by the same FastAPI app, for all three roles:
 ### 4.4 Pages by role
 Every page has a header with the product name, the signed-in person's display name and role, links for their role (below), and a "Sign out" button; and a `<main>` with one `<h1>`.
 
-**Home.** `GET /` redirects (303): applicant → `/jobs`; recruiter → `/recruiter`; hiring manager → `/manager`; signed out → `/login`.
+**Home.** `GET /` redirects (303): applicant → `/jobs`; recruiter → `/recruiter`; hiring manager → `/manager`; support admin → `/admin/workflows` (S-19, added 2026-12-01); signed out → `/login`.
 
 **Everyone signed in**
 - `GET /jobs` — the job board: `list_open` (S-6), title, level, location, office name. Each title links to `/jobs/{posting_id}`.
@@ -77,6 +77,9 @@ Every page has a header with the product name, the signed-in person's display na
 **Hiring manager** (links: Hiring for, Jobs, Notifications)
 - `GET /manager` — "Hiring for" (D5): postings whose `hiring_manager_id` is this manager, open first, then by `created_at` newest first within each group; title, status, office; each links to its comparison. A new read function `postings_managed_by(s: Session, user_id: str) -> list[dict]` in `db/postings.py`, returning `get_posting`'s view for each.
 - `GET /manager/postings/{posting_id}/compare` — the comparison (S-11 `comparison`, for the assigned manager or any recruiter, as the API): per candidate, display name, stage, fit score, matched and missing required skills, explanation; and "{n} candidate(s) not shown" when `hidden_count` > 0, without saying why (S-5). Recruiters reach it from the posting page.
+
+**Support admin** (link: Workflows; added 2026-12-01, S-19)
+- `GET /admin/workflows` — "Workflow monitor" (`docs/design/S-19.md`): agent health (E9) at the top, with one card per service and per agent step; then counts of runs by status and queued jobs, the per-agent table and the 50 most recent runs (E8), each with a colour-coded strip of its steps. Filters (workflow, run status, last hour / 24 hours / 7 days / all) are a GET form; a value the API would refuse is dropped. Read only: no forms post from this page. Every colour has its status written next to it (D3).
 
 ### 4.5 Look and accessibility (D3)
 - One stylesheet, `static/portal.css`, written for this repo; system fonts; readable at 320 px wide (no horizontal scroll) and on a desktop; light colours with enough contrast (WCAG AA for text); visible keyboard focus.
@@ -115,7 +118,7 @@ Numbers in brackets are the gap check's questions.
 - **Already applied [35].** Any application of theirs to the posting not being erased, whatever its stage. S-7 blocks applying again whatever the stage, so a withdrawn applicant cannot reapply (S-10 R4). An application being erased: the posting page shows neither the apply form nor a link; applying gets 409 `already_applied` (S-7 counts it).
 - **Dates [36, 76].** Every time, including "applied on", as `YYYY-MM-DD HH:MM UTC`. Stored times are timezone-aware (`DateTime(timezone=True)`), converted to UTC.
 - **Notifications [37].** No read state and no limit: all, newest first, as `notifications_for` returns.
-- **Header [38, 39].** Product name "Example Group Jobs". Role labels: "Applicant", "Recruiter", "Hiring manager". `display_name` is required on every account (the seed and `jobsboard.users` set it); if it were empty the email is shown.
+- **Header [38, 39].** Product name "Example Group Jobs". Role labels: "Applicant", "Recruiter", "Hiring manager", and since S-19 "Support admin". `display_name` is required on every account (the seed and `jobsboard.users` set it); if it were empty the email is shown.
 - **Checkbox fields [40].** Apply: `notice_acknowledged=yes`; withdraw, erase and close: `confirm=yes`. Any other value or none is "not ticked".
 - **Document statuses [41–43, 63].** S-8's `derive_status` gives exactly four: `processing` → "Processing", `clean` → "Ready", `refused` → "Refused: {refused_message}", `failed` → "Failed". "Current" is S-8's: the newest Ready document, marked "(current)". Sizes in KB (1 decimal) under 1 MiB, else MB (1 decimal). Download links only for Ready documents.
 - **Upload form [44, 45, 46].** Hidden (with "You have uploaded 5 of 5 files.") once there are 5 documents; hidden on a closed application. `accept` is a hint only; S-8 and AG-1/AG-2 decide (they accept PDF, DOCX, JPEG and PNG). A chosen file with 0 bytes is uploaded (AG-1 refuses it later as `empty`); no file chosen is `no_file`.
@@ -143,7 +146,7 @@ No migration. Two new read functions, `postings_managed_by` and `all_postings` (
 ## 6. Rules
 - **R1 (same rules as the API).** For every page action, the outcome (allowed or not, what changes, which error) is the one the matching API endpoint gives for the same user and data.
 - **R2 (signed out).** Every page but sign-in redirects to sign-in, keeping a safe `next`.
-- **R3 (roles).** Applicant pages: applicants only, own applications only. Recruiter pages: recruiters only. The comparison: the assigned manager or any recruiter. Otherwise 403 (role) or 404 (not theirs, missing, or being erased).
+- **R3 (roles).** Applicant pages: applicants only, own applications only. Recruiter pages: recruiters only. The comparison: the assigned manager or any recruiter. The workflow monitor: support admins only (S-19). Otherwise 403 (role) or 404 (not theirs, missing, or being erased).
 - **R4 (CSRF).** No form post without a valid `csrf_token` changes anything.
 - **R5 (no reflection).** Nothing from the query string is rendered except via the fixed `done` table; every other value is escaped.
 - **R6 (names, D4).** Recruiter pages show the applicant's display name, never their email or office. The comparison shows only what S-11 shows.

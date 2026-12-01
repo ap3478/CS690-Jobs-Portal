@@ -98,7 +98,7 @@ def test_signed_out_gets_401() -> None:
 
 
 @pytest.mark.parametrize("email", ["recruiter.us@example.com", "manager.us@example.com", "applicant.us@example.com"])
-def test_other_roles_get_403(sign_in, email: str) -> None:
+def test_ac37_other_roles_get_403(sign_in, email: str) -> None:
     resp = sign_in(TestClient(app), email).get("/admin/health")
     assert resp.status_code == 403
     assert resp.json() == {"detail": {"error": "forbidden"}}
@@ -137,7 +137,7 @@ def test_everything_quiet_is_healthy_with_idle_agents(sign_in) -> None:
     assert scan["attempts_last_window"] == 0 and scan["failure_rate"] is None
 
 
-def test_scanner_down_takes_the_security_scan_down(sign_in) -> None:
+def test_ac36_scanner_down_takes_the_security_scan_down(sign_in) -> None:
     app.dependency_overrides[get_scanner_ping] = lambda: _unreachable
     body = _health(sign_in)
     assert _dep(body, "scanner")["status"] == "down"

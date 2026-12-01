@@ -13,7 +13,7 @@ Source of the diagram: [`architecture-diagram.svg`](architecture-diagram.svg) (r
 | Part | What it is | Where |
 | --- | --- | --- |
 | Page | Server-rendered HTML portal (Jinja2 templates, plain forms, no JavaScript). Each page action calls the same Python function the matching API endpoint uses, in process. | `src/jobsboard/web/` |
-| API | FastAPI JSON API: sign-in, postings, applying, S-1 stage moves and pipeline, S-3 ranked list. Pydantic request models, role checks, domain rules. | `src/jobsboard/api.py`, `src/jobsboard/auth/` |
+| API | FastAPI JSON API: sign-in, postings, applying, S-1 stage moves and pipeline, S-3 ranked list, and the support admin's workflow monitor and agent health (S-19). Pydantic request models, role checks, domain rules. | `src/jobsboard/api.py`, `src/jobsboard/auth/` |
 | Domain | Pure Python rules: `pipeline.py` (S-1 transitions), `ranking.py` (S-3 order and flag). | `src/jobsboard/` |
 | Database | PostgreSQL 18 in Docker, data in the `pgdata` volume so it survives a restart; schema from Alembic migrations; also the job queue for the worker. | `compose.yaml`, `src/jobsboard/db/` |
 | Worker | The Conductor and agents AG-1 to AG-9: scan, read and score uploaded resumes. Gauge (AG-6) writes the fit scores that S-3 ranks. | `src/jobsboard/worker.py`, `src/jobsboard/agents/` |
@@ -59,3 +59,4 @@ A client of the JSON API gets the same rule through `POST /applications/{id}/sta
 
 - [ADR 0001: PostgreSQL for the data and the job queue](adr/0001-postgresql-for-data-and-job-queue.md)
 - [ADR 0002: The stage rule is enforced in backend code, backed by a database check](adr/0002-stage-rule-in-backend-code.md)
+- [ADR 0003: Agent health is computed on read from the Conductor's tables](adr/0003-agent-health-computed-on-read.md) (proposed, S-19)

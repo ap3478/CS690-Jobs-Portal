@@ -173,7 +173,8 @@ least one test per AC and per error code.
 ### 3.4 Support admin observability (added 2026-12-01)
 
 An IT or support admin (role `support_admin`) watches every agent run across the system. This is
-not part of S-1 or S-3: the team approved it on 2026-12-01 (ledger entry 89). A support admin
+story S-19 (`docs/design/S-19.md`, AC-35 to AC-37), not part of S-1 or S-3: the team approved it on
+2026-12-01 (ledger entry 89). A support admin
 can only read this view; every other endpoint answers 403 for the role, as before.
 
 | # | Method and path | Query | Success | Errors | Rules |

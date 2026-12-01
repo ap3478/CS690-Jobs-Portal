@@ -51,3 +51,8 @@ A-22,Login limit,LL-R4,tests/test_login_limit.py::test_the_lock_ends_and_countin
 A-22,Login limit,LL-R7,tests/test_login_limit.py::test_the_portal_and_the_api_share_the_count
 Team design need,S-18,S-18-approve,tests/test_s18_review.py::test_approve_continues_the_run_to_a_score
 Team design need,S-18,S-18-refuse,tests/test_s18_review.py::test_refuse_ends_the_run_unscored
+Product owner design need;A-23,S-19,AC-35,tests/test_admin_observability.py::test_ac35_each_step_shows_its_state_attempts_and_timing_in_workflow_order
+Product owner design need;A-23,S-19,AC-36,tests/test_admin_health.py::test_ac36_scanner_down_takes_the_security_scan_down
+Product owner design need,S-19,AC-37,tests/test_admin_observability.py::test_ac37_other_roles_get_403
+Product owner design need,S-19,AC-37,tests/test_admin_observability.py::test_ac37_never_returns_outputs_hashes_or_names
+Product owner design need,S-19,AC-37,tests/test_admin_health.py::test_ac37_other_roles_get_403
