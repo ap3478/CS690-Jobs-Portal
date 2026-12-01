@@ -143,6 +143,18 @@
         "title": "PostingBody",
         "type": "object"
       },
+      "RunStatus": {
+        "enum": [
+          "running",
+          "paused",
+          "done",
+          "failed",
+          "rejected",
+          "cancelled"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
       "Stage": {
         "enum": [
           "Applied",
@@ -194,6 +206,18 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WorkflowKind": {
+        "description": "The final-phase workflows. Each is registered when its agents are built.",
+        "enum": [
+          "document",
+          "posting_change",
+          "erasure",
+          "stage_changed",
+          "notification"
+        ],
+        "title": "WorkflowKind",
+        "type": "string"
       }
     }
   },
@@ -203,6 +227,116 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/workflow-runs": {
+      "get": {
+        "description": "E8 (INV-16): every workflow run with each agent step's state, attempts and timings, a\nsummary and per-agent statistics. Support admin only; read-only; no outputs or hashes.",
+        "operationId": "admin_workflow_runs_admin_workflow_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workflow",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/WorkflowKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RunStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "jobsboard_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jobsboard Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Workflow Runs Admin Workflow Runs Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Workflow Runs"
+      }
+    },
     "/applications/{application_id}": {
       "get": {
         "description": "S-4 \u00a74: an application with its fit score and skill lists; recruiter only (R7).",

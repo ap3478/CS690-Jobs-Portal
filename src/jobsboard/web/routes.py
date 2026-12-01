@@ -9,7 +9,7 @@ import logging
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -46,8 +46,9 @@ from jobsboard.db.stores import SqlApplicationStore
 from jobsboard.documents import MAX_DOCUMENTS, ApplicationClosed, DocumentNotFound, TooManyDocuments
 from jobsboard.erasure import ErasurePending
 from jobsboard.notifications import notifications_for
-from jobsboard.orchestrator.models import WorkflowRunRow
+from jobsboard.orchestrator.models import RunStatus, WorkflowRunRow
 from jobsboard.orchestrator.runner import RunNotFound, RunNotPaused
+from jobsboard.orchestrator.workflows import WorkflowKind
 from jobsboard.pipeline import CLOSED_STAGES, ApplicationNotFound, InvalidTransition, Stage, allowed_next
 from jobsboard.postings import InvalidPosting, OfficeNotFound, PostingNotFound
 from jobsboard.settings import storage_settings
@@ -59,13 +60,16 @@ templates = Jinja2Templates(directory=str(HERE / "templates"))
 router = APIRouter(include_in_schema=False)
 
 PRODUCT = "Example Group Jobs"
-ROLE_LABELS = {Role.APPLICANT: "Applicant", Role.RECRUITER: "Recruiter", Role.HIRING_MANAGER: "Hiring manager"}
-HOMES = {Role.APPLICANT: "/jobs", Role.RECRUITER: "/recruiter", Role.HIRING_MANAGER: "/manager"}
+ROLE_LABELS = {Role.APPLICANT: "Applicant", Role.RECRUITER: "Recruiter", Role.HIRING_MANAGER: "Hiring manager",
+               Role.SUPPORT_ADMIN: "Support admin"}
+HOMES = {Role.APPLICANT: "/jobs", Role.RECRUITER: "/recruiter", Role.HIRING_MANAGER: "/manager",
+         Role.SUPPORT_ADMIN: "/admin/workflows"}
 NAV = {
     Role.APPLICANT: [("/jobs", "Jobs"), ("/my/applications", "My applications"), ("/notifications", "Notifications")],
     Role.RECRUITER: [("/recruiter", "Postings"), ("/recruiter/postings/new", "New posting"), ("/jobs", "Jobs"),
                      ("/notifications", "Notifications")],
     Role.HIRING_MANAGER: [("/manager", "Hiring for"), ("/jobs", "Jobs"), ("/notifications", "Notifications")],
+    Role.SUPPORT_ADMIN: [("/admin/workflows", "Workflows")],
 }
 
 # §4.6: success messages, and the codes each page shows (§4.7 [26]).
@@ -801,3 +805,49 @@ def install(app: FastAPI) -> None:
             static = path.startswith("/static/") and response.status_code == 200
             response.headers["Cache-Control"] = "public, max-age=3600" if static else "no-store"
         return response
+
+
+# --- support admin (docs/backend-design.md §3.4) -----------------------------------------------
+
+# E8's step states: the label always written next to the colour, and the colour's CSS class.
+STEP_STATES = {
+    "passed": ("Passed", "ok"), "approved": ("Approved", "ok"), "retrying": ("Retrying", "warn"),
+    "needs_review": ("Needs review", "warn"), "queued": ("Queued", "info"), "failed": ("Failed", "bad"),
+    "rejected": ("Rejected", "bad"), "refused": ("Refused", "bad"), "not_reached": ("Not reached", "idle"),
+}
+RUN_TONES = {"running": "info", "paused": "warn", "done": "ok", "failed": "bad", "rejected": "bad",
+             "cancelled": "idle"}
+WINDOWS = {"1h": timedelta(hours=1), "24h": timedelta(hours=24), "7d": timedelta(days=7), "all": None}
+
+
+def _ms_text(ms: int | None) -> str:
+    if ms is None:
+        return ""
+    if ms < 1000:
+        return f"{ms} ms"
+    return f"{ms / 1000:.1f} s" if ms < 60_000 else f"{ms / 60_000:.1f} min"
+
+
+templates.env.filters.update(ms=_ms_text)
+
+
+def _choice(value: str | None, enum: type[WorkflowKind] | type[RunStatus]) -> Any:
+    try:
+        return enum(value) if value else None
+    except ValueError:
+        return None
+
+
+@router.get("/admin/workflows")
+def admin_workflows(request: Request, user: User, workflow: str | None = None, status: str | None = None,
+                    window: str = "24h") -> Response:
+    """The support admin's observability pane: E8 drawn as tiles and a colour-coded step strip.
+    A filter value the API would refuse is dropped here, so the page always answers."""
+    need(user, Role.SUPPORT_ADMIN)
+    window = window if window in WINDOWS else "24h"
+    span = WINDOWS[window]
+    view = api.admin_workflow_runs(user, workflow=_choice(workflow, WorkflowKind), status=_choice(status, RunStatus),
+                                   since=datetime.now(UTC) - span if span else None, limit=50)
+    return render(request, user, "admin_workflows.html", view=view, states=STEP_STATES, run_tones=RUN_TONES,
+                  workflows=[w.value for w in WorkflowKind], statuses=[s.value for s in RunStatus],
+                  windows=list(WINDOWS), chosen={"workflow": workflow or "", "status": status or "", "window": window})

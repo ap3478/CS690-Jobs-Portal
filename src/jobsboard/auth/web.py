@@ -105,6 +105,7 @@ def require_role(*roles: Role) -> Callable[[SignedInUser], SignedInUser]:
 
 
 Recruiter = Annotated[SignedInUser, Depends(require_role(Role.RECRUITER))]
+SupportAdmin = Annotated[SignedInUser, Depends(require_role(Role.SUPPORT_ADMIN))]
 
 
 def not_signed_in_response() -> JSONResponse:

@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 from urllib.parse import quote
 
-from fastapi import BackgroundTasks, Depends, FastAPI, File, Request, Response, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Query, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StrictStr
@@ -47,6 +47,7 @@ from jobsboard.auth.web import (
     NotSignedIn,
     Recruiter,
     SignedInUser,
+    SupportAdmin,
     TooManyAttempts,
     forbidden_response,
     invalid_credentials_response,
@@ -76,12 +77,14 @@ from jobsboard.documents import (
 from jobsboard.erasure import ErasurePending, ErasureRequestNotFound, request_erasure, request_for
 from jobsboard.logging_setup import configure as configure_logging
 from jobsboard.notifications import notifications_for
-from jobsboard.orchestrator.models import WorkflowRunRow
+from jobsboard.orchestrator.models import RunStatus, WorkflowRunRow
+from jobsboard.orchestrator.observability import overview as workflow_overview
 from jobsboard.orchestrator.runner import RunNotFound, RunNotPaused
 from jobsboard.orchestrator.runner import approve as approve_held
 from jobsboard.orchestrator.runner import refuse as refuse_held
 from jobsboard.orchestrator.runner import start as start_workflow
 from jobsboard.orchestrator.views import run_view, runs_for_subjects
+from jobsboard.orchestrator.workflows import WorkflowKind
 from jobsboard.pipeline import (
     CLOSED_STAGES,
     Application,
@@ -285,6 +288,23 @@ def refuse_run(run_id: str, user: Recruiter) -> dict:
     refuse_held(run_id, reviewer=user.id)
     with transaction() as session:
         return run_view(session, run_id)
+
+
+# --- support admin observability (docs/backend-design.md §3.4) -------------------------------
+
+
+@app.get("/admin/workflow-runs")
+def admin_workflow_runs(
+    _user: SupportAdmin,
+    workflow: WorkflowKind | None = None,
+    status: RunStatus | None = None,
+    since: datetime | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> dict:
+    """E8 (INV-16): every workflow run with each agent step's state, attempts and timings, a
+    summary and per-agent statistics. Support admin only; read-only; no outputs or hashes."""
+    with transaction() as session:
+        return workflow_overview(session, workflow=workflow, status=status, since=since, limit=limit)
 
 
 # --- S-6 postings (docs/design/S-6.md) -------------------------------------------------------

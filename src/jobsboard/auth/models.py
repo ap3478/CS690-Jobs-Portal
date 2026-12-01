@@ -14,6 +14,7 @@ class Role(str, Enum):
     RECRUITER = "recruiter"
     APPLICANT = "applicant"
     HIRING_MANAGER = "hiring_manager"
+    SUPPORT_ADMIN = "support_admin"  # backend-design.md §3.4: reads the observability view only
 
 
 class OfficeRow(Base):

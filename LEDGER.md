@@ -1971,3 +1971,27 @@ evidence:  X's approval in the project thread, 2026-12-01; implementation_plan.m
 risk:      No design doc in docs/design/ and no backlog AC covers this view yet; the team may
            want to add one. The step states and response shape are the agent's proposal, approved
            as part of the plan but not reviewed line by line.
+
+## Entry 90
+artifact:  Support admin observability pane, built to entry 89's contract: migration
+           0020_support_admin.py, Role.SUPPORT_ADMIN, SupportAdmin dependency,
+           orchestrator/observability.py, GET /admin/workflow-runs (api.py), the portal page
+           /admin/workflows (routes.py, admin_workflows.html, portal.css), a seeded
+           support.admin@example.com account, docs/openapi.json regenerated, and
+           tests/test_admin_observability.py (25 tests).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X's request in the project thread for an IT/support observability pane, and the
+           plan X approved there. Not saved in prompts/.
+review:    The plan was first drawn for the recruiter page; X redirected it to an admin view
+           before any code was written. Tests were written from §3.4 and committed before the
+           code. The query selects named columns of workflow_steps so `output` and `input_hash`
+           are never read; a test checks a planted output string and hash never reach the JSON
+           or the page. The page drops a filter value the API would refuse instead of failing.
+checks:    python -m pytest -q -rs --cov → 728 passed, 6 skipped (5 OCR, 1 live ClamAV),
+           coverage 93.6%; ruff check src tests → clean. Screenshot of the page with demo runs
+           at 1280 px and 390 px wide (no sideways scroll on the page).
+evidence:  Entry 89; backend-design.md §3.4, INV-16.
+risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Docker stack;
+           CI is the first run there. Not tested in Docker with the worker writing real runs.
+           Per-agent statistics are computed per request and are not paged, so a very large
+           workflow_steps table would make the page slower.

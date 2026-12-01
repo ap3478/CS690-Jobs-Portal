@@ -35,6 +35,8 @@ USERS = [
     ("applicant.us@example.com", "Alex Applicant", Role.APPLICANT, "us-nyc", "manager.us@example.com"),
     ("applicant.uk@example.com", "Sam Applicant", Role.APPLICANT, "uk-lon", None),
     ("applicant.ie@example.com", "Jordan Applicant", Role.APPLICANT, "ie-dub", None),
+    # backend-design.md §3.4: IT/support, reads the workflow observability view only.
+    ("support.admin@example.com", "Casey Support", Role.SUPPORT_ADMIN, "us-nyc", None),
 ]
 
 
