@@ -1995,3 +1995,28 @@ risk:      The hook has not yet been seen to block a live Claude Code session in
            the final-tests-locked tag is the backstop. The hook calls `python3`; Abraham has not
            confirmed whether Ketan and Aditya run Claude Code where python3 exists (WSL, Linux,
            macOS) or on native Windows, where the hook may fail to start.
+
+## Entry 90
+artifact:  requirements.txt: opentelemetry-api==1.46.1 pinned, with a comment saying why. Branch
+           abraham/final-items. (The commit that added Entry 89 is f868c20.)
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Pin opentelemetry-api" from the fixes the fresh-clone check raised;
+           prompts/abraham_m2_feedback_prompt.md (same session).
+review:    Found by Claude Code while preparing the reviewer run: a `pip install -r
+           requirements.txt` in the working copy resolved FastAPI's unpinned dependency
+           opentelemetry-api to 1.46.0, and every TestClient request then failed with
+           "TypeError: get_logger() takes 1 positional argument but 3 ... were given"
+           (fastapi/telemetry/_asgi.py:332). Installing 1.45.3 by hand made the S-3 tests pass.
+           Abraham's fresh clone an hour later resolved 1.46.1 and did not hit the error, so
+           the break depends on the day you install. Abraham decided to pin the version the
+           fresh clone passed with, 1.46.1, rather than 1.45.3, so the pin matches what was
+           checked end to end; requirements.txt is a file AGENTS.md says to ask about, and he
+           approved the new line.
+checks:    .venv/bin/pip install -r requirements.txt → opentelemetry-api 1.46.1;
+           PYTHONPATH=src .venv/bin/python -m pytest -q --cov --cov-report=term:skip-covered →
+           739 passed, 6 skipped (5 OCR, 1 live ClamAV), total coverage 93.60%, gate reached.
+evidence:  Handout 7 (pinned dependencies); evidence/final/fresh-clone.md (Entry 92)
+risk:      Other packages' transitive dependencies are still unpinned (there is no lockfile, only
+           direct pins), so the same kind of break can come back from another package. A full
+           `pip freeze` lockfile was not made; that is a team decision.
