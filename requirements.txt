@@ -1,4 +1,7 @@
 fastapi==0.162.0
+# FastAPI pulls in opentelemetry-api unpinned; 1.46.0 breaks its telemetry middleware (TypeError in
+# _logs.get_logger), 1.46.1 works. Pinned after the fresh-clone check, 2026-12-04 (LEDGER entry 90).
+opentelemetry-api==1.46.1
 # Pinned directly so security fixes do not depend on FastAPI's range (Trivy, 2026-11-15).
 starlette==1.10.0
 httpx==0.28.1

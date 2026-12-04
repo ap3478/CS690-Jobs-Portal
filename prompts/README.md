@@ -15,3 +15,4 @@ Every prompt referenced from `LEDGER.md` is stored here verbatim, at the path th
 | `participation_teammates_prompt.md` | INT-01 to INT-03 participation details | 21 |
 | `contribution_prompt.md` | Contribution statement review, signature, date | 22 |
 | `push_prompt.md` | Set the repo URL and push to GitHub | 23, 24 |
+| `abraham_m2_feedback_prompt.md` | Milestone 2 feedback: shell-write hook for the locked tests, reviewer lists what it checked; Abraham's final items | 89– |
