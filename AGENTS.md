@@ -49,7 +49,7 @@ Name the subagent in the ledger entry's `tool` field when one did the work.
 
 ## Files and folders you must not change
 - `tests/` — tests are written from acceptance criteria before the code. Never change an expected value, delete a test, or remove a skip marker to make code pass. If you think a test is wrong, stop and say why.
-- Locked tests (also denied in `.claude/settings.json`): `tests/api/` (tag `final-tests-locked`) and the Milestone 1 acceptance tests `tests/test_s1_pipeline.py` and `tests/test_s3_ranking.py`. Only a team member edits them, by hand, with a ledger entry naming who and why.
+- Locked tests (also denied in `.claude/settings.json`, and guarded against shell writes by the hook `.claude/hooks/protect_locked_tests.py`): `tests/api/` (tag `final-tests-locked`) and the Milestone 1 acceptance tests `tests/test_s1_pipeline.py` and `tests/test_s3_ranking.py`. Only a team member edits them, by hand, with a ledger entry naming who and why. Do not write them through the shell (`sed -i`, redirects, `cp`, `git restore`, a script) either.
 - `docs/backend-design.md` and `docs/openapi.json` — the contract (see above).
 - `docs/design/`, `backlog/`, `evidence/`, `docs/interviews/` — requirements and evidence are owned by the team.
 - `LEDGER.md` and `prompts/` — the team writes these.

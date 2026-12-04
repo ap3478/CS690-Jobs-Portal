@@ -1951,3 +1951,47 @@ checks:    python -m pytest -q -rs --cov → 703 passed, 6 skipped (5 OCR, 1 liv
 evidence:  Handout 4f, 5b, 6a, 7
 risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Python 3.12 and
            PostgreSQL 18.4 in Docker; CI on the pull request is the first run on that stack.
+
+## Entry 89
+artifact:  Milestone 2 feedback, both items. (1) .claude/hooks/protect_locked_tests.py (new), a
+           PreToolUse hook on Bash wired in .claude/settings.json: any shell command that names
+           tests/api/, tests/test_s1_pipeline.py or tests/test_s3_ranking.py must be read-only
+           (cat, grep, ls, git diff/log/show/status, python -m pytest, make test targets, ...),
+           and nothing may be redirected into those paths; otherwise it exits 2 and the call is
+           blocked. tests/test_lock_hook.py (new, 36 cases). CLAUDE.md and AGENTS.md name the
+           hook. (2) .claude/agents/reviewer.md: the report now always has three sections,
+           "What I checked" (one row per item, covering every check), "Findings" and "Not
+           checked". prompts/abraham_m2_feedback_prompt.md and prompts/README.md. Branch
+           abraham/final-items; the commit that adds this entry is named in the next entry.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: fix the two Milestone 2 feedback items (Bash rule or hook against sed -i
+           into the locked tests; reviewer lists what it checked);
+           prompts/abraham_m2_feedback_prompt.md.
+review:    Claude Code chose a hook over Bash deny rules: a deny rule matches the command text
+           by pattern, so `cd tests/api && sed -i ...` or `perl -pi` would slip past a rule
+           written for `sed -i tests/api*`, while the hook splits the command and requires
+           every part to be read-only once a locked path appears. Its first version split
+           commands on every `&`, which would have blocked `python -m pytest tests/api 2>&1`;
+           the separator was changed to skip the `&` of a redirect, and that case is now in
+           the allowed list of the test. The hook refuses some harmless compound commands
+           (for example a grep of tests/api followed by an edit of src/) on purpose; the agent
+           can split them. Abraham Eapen read the diff of settings.json, reviewer.md, CLAUDE.md
+           and AGENTS.md, the hook and its test, and approved them on 2026-12-04. He accepted
+           the strict rule (a whole command is refused once it names a locked path and any part
+           writes) over blocking only the writing part, because a false block costs the agent
+           one more command while a missed write breaks the lock. He approved the three-section
+           reviewer report as the answer to the second feedback item.
+checks:    .venv/bin/python -m pytest tests/test_lock_hook.py -q --noconftest → 36 passed
+           (21 blocked commands, 13 allowed, 2 edge cases); --noconftest because the root
+           conftest.py needs the Docker database, which this test does not use.
+           Piping a `sed -i ... tests/api/test_s1_api.py` event into the hook by hand → exit 2
+           with the "Blocked by" message. python3 -m json.tool .claude/settings.json → valid.
+evidence:  Instructor feedback on Milestone 2; handout 4b (deny rule for tests/api/), 4e
+risk:      The hook has not yet been seen to block a live Claude Code session in this
+           repository (this session started in the parent folder and did not load the repo's
+           settings). A script that writes a locked file without naming it on the command
+           line, or a glob such as tests/a*i/, gets past the hook; `make lock-check` against
+           the final-tests-locked tag is the backstop. The hook calls `python3`; Abraham has not
+           confirmed whether Ketan and Aditya run Claude Code where python3 exists (WSL, Linux,
+           macOS) or on native Windows, where the hook may fail to start.
