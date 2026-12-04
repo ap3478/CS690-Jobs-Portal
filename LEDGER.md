@@ -2042,3 +2042,39 @@ evidence:  Handout 7; evidence/final/fresh-clone.md
 risk:      The edited README has not itself been followed word for word by someone else from a
            new clone; the HTTPS clone form for a private repository needs a token, which the
            README does not explain.
+
+## Entry 92
+artifact:  evidence/final/fresh-clone.md (the required check, done by Abraham Eapen, with the
+           earlier sandbox pre-check kept as an appendix), evidence/final/fresh-clone-terminal.log
+           (his unedited `script` recording), evidence/final/screens/: five new screenshots
+           (s3-flag-before-reject, s3-ranked-list-after-restart, s1-pipeline-after-restart,
+           s1-applicant-us-after-restart, s1-applicant-uk-after-restart) and README.md (his run
+           first; the three sandbox screens kept and marked as superseded). Branch
+           abraham/final-items. (Entry 90 is 6b2ab34, Entry 91 is 8d4f98b.)
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent. Claude Code wrote the two demo resume
+           DOCX files, gave the steps, read the recording and the screenshots, and wrote both
+           Markdown files; it did not type any command of the check or take any screenshot.
+prompts:   Abraham: "Lets complete out the items for Abraham", then the step-by-step requests
+           ("How do I run Part A ?", "How do I run this part ?", "please validate then I will
+           run Make down"); prompts/abraham_m2_feedback_prompt.md.
+review:    Abraham typed every command in his own terminal and did every browser step and
+           screenshot himself; he declined Claude Code's offer to take the screenshots with a
+           headless browser, which would have needed the demo password in the chat. Claude
+           Code checked each screenshot against the code (the applicant labels in
+           settings.py:132-139) and the container uptimes against the screenshot times, so
+           every "after-restart" image is after the 17:26 restart. Abraham decided: record
+           the flaky login-limit failure without changing the test; keep both sets of screens
+           rather than delete the sandbox ones; commit the raw log as well as excerpts. Claude
+           Code checked the raw log for secrets before committing it (grep for PASSWORD=,
+           HASH_KEY= and database URLs with a password: 0 values, only the variable names).
+checks:    make test in the fresh clone → 1 failed, 703 passed, 5 skipped, coverage 93.64%;
+           the failing test re-run alone 20 times → 20 passed. docker ps after make down → no
+           jobsboard containers; docker volume ls → the three jobsboard volumes kept.
+evidence:  Handout 5d, 7; S-1 AC-1, AC-3; S-3 AC-6, AC-8; INV-14; S-2; S-13 AC-19
+risk:      tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_it is flaky on a
+           machine whose wall clock can step backwards (WSL2); it can fail `make test` for the
+           grader. The README fixes (8d4f98b) and the pin (6b2ab34) have not been checked from
+           a second fresh clone. The restart in step 6 restarted the app and worker only, not
+           PostgreSQL; a full `make down` / `make up` cycle with the data checked afterwards was
+           not screenshotted.
