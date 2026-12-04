@@ -21,15 +21,23 @@ Prerequisites (versions this was checked with):
 | --- | --- | --- |
 | Python | 3.11 or later (developed on 3.12) | `python3 --version` |
 | Docker with Compose v2 | Docker Engine 24 or later / Docker Desktop 4.x, Compose 2.20 or later | `docker compose version` |
-| GNU make | 3.81 or later (macOS and Linux have it; on Windows use WSL or Git Bash) | `make --version` |
+| GNU make | 3.81 or later (macOS has it; on Ubuntu, including WSL, it may be missing: `sudo apt install -y make`; on Windows use WSL or Git Bash) | `make --version` |
 | git | any recent | `git --version` |
 
-From a fresh clone, one command each, in this order:
+Get the code (the repository is private; your GitHub account needs access, and the SSH form needs
+an SSH key on GitHub):
+
+```bash
+git clone git@github.com:ap3478/CS690-Jobs-Portal.git   # or https://github.com/ap3478/CS690-Jobs-Portal.git
+cd CS690-Jobs-Portal
+```
+
+Then one command each, in this order:
 
 | Action | Command | What it does |
 | --- | --- | --- |
 | Install everything | `make install` | Creates `.venv`, installs the pinned `requirements.txt`, and creates `.env` from `.env.example` with a fresh `ERASURE_HASH_KEY` (an existing `.env` is left alone). |
-| Start the whole system (page and backend) | `make up` | Builds the image and starts PostgreSQL, ClamAV, Mailpit, the migrations, the API and portal, and the worker in Docker, and waits until the API answers. The first start downloads ClamAV signatures (a few minutes). Portal: <http://localhost:8000/>; API docs: <http://localhost:8000/docs>. |
+| Start the whole system (page and backend) | `make up` | Builds the image and starts PostgreSQL, ClamAV, Mailpit, the migrations, the API and portal, and the worker in Docker, and waits until the API answers. The first start downloads ClamAV signatures (a few minutes). On the first run Compose may print `Error pull access denied for jobsboard` once: it tries to pull the local `jobsboard:dev` image before building it, and the build then succeeds, so ignore that line. Portal: <http://localhost:8000/>; API docs: <http://localhost:8000/docs>. |
 | Load demo data | `make seed` | Adds the demo offices and the six `@example.com` accounts (password: `JOBSBOARD_SEED_PASSWORD` in `.env`). Safe to run again. |
 | Run every test | `make test` | Starts the database if needed and runs all tests (unit, acceptance, `tests/api/`, characterization, property) against the separate `jobsboard_test` database, failing below 80% line coverage. |
 

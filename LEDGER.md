@@ -2020,3 +2020,25 @@ evidence:  Handout 7 (pinned dependencies); evidence/final/fresh-clone.md (Entry
 risk:      Other packages' transitive dependencies are still unpinned (there is no lockfile, only
            direct pins), so the same kind of break can come back from another package. A full
            `pip freeze` lockfile was not made; that is a team decision.
+
+## Entry 91
+artifact:  README.md "Run it": the clone command (SSH and HTTPS, and that the repository is
+           private); make may be missing on Ubuntu and WSL (`sudo apt install -y make`); the
+           harmless `pull access denied for jobsboard` line on the first `make up`. Branch
+           abraham/final-items.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose three README fixes from the fresh-clone findings;
+           prompts/abraham_m2_feedback_prompt.md (same session).
+review:    Each fix comes from Abraham's recorded fresh-clone run (Entry 92): the README had no
+           clone command, so he had to know the URL; `make` was not installed on his Ubuntu 24.04
+           WSL although the README said "Linux has it"; `make up` printed "Error pull access
+           denied for jobsboard" about 16 times before "Image jobsboard:dev Built". For the
+           last one Abraham chose a README note over adding `pull_policy: build` to
+           compose.yaml, which would also change CI's compose behaviour.
+checks:    Read back the "Run it" section. No code changed; not re-run from a second fresh
+           clone.
+evidence:  Handout 7; evidence/final/fresh-clone.md
+risk:      The edited README has not itself been followed word for word by someone else from a
+           new clone; the HTTPS clone form for a private repository needs a token, which the
+           README does not explain.
