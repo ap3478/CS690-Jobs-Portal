@@ -2332,3 +2332,27 @@ evidence:  S-3 AC-6, AC-7, AC-8; D2, D5; INV-13; reviewer findings 2 to 4
 risk:      tests/test_s3_ranking.py lines 3-5 still say each test is skipped (locked file, left
            on purpose). Reviewer findings 1 (design edits in the build commit 5237cdb) and 5
            (drifted line numbers in backend-design.md) are still open for FINAL.md.
+
+## Entry 103
+artifact:  Review of Abraham's design docs, which entry 25 asked for: docs/design/AG-1.md,
+           AG-2.md, AG-3.md, AG-9.md, S-8.md and S-9.md were brought in line with the code
+           (findings 1 to 10). The record is docs/final/design-review-abraham.md. S-9 has a new
+           open question, OQ-4 (notification runs survive erasure). Branch
+           abraham/design-review.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Walk me thru reviewing my design docs"; prompts/abraham_m2_feedback_prompt.md
+           (same series).
+review:    Claude Code compared each doc with the code and migrations and listed 11 findings.
+           Abraham's decisions: fix 1 to 7; fix the doc for 8 (R4 claimed a test that was never
+           written); record 9 as not built (three eval scripts); fix the docs for 10 and raise
+           it as OQ-4 for the team, because Aditya now owns AG-9; 11 (the owner change) is
+           noted only. He read the diff and approved it as shown.
+checks:    git diff docs/design/ read back. The foreign keys to applications and documents were
+           checked through migration 0020 (all cascade). agents/erasure.py deletes runs only for
+           document ids. No code or test changed.
+evidence:  AG-1 R4; AG-2 §9; AG-3 §9; S-8 §4, §5, D5, §9; S-9 R3, OQ-4; AG-9 §5
+risk:      OQ-4 is unanswered. The three eval scripts were never built, so the proposal's "100 of
+           100 uploads byte-identical after a restart" was never measured. AG-1 R4 has no
+           automated check.
+

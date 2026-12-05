@@ -27,7 +27,7 @@ The single step of the `erasure` workflow: delete every stored object and row fo
 
 ## 5. Data
 Reads the `erasure_requests` row (`application_id`, `jurisdiction`, `legal_entity`, `subject_hash`, `origin`, `requested_at`). Deletes, for that application:
-- every workflow run (any status) whose `subject_id` is one of its document ids (their `workflow_steps` and `jobs` cascade); document ids are 32-hex UUIDs, unique across all subjects;
+- every workflow run (any status) whose `subject_id` is one of its document ids (their `workflow_steps` and `jobs` cascade); document ids are 32-hex UUIDs, unique across all subjects. Not deleted: notification runs (S-5, AG-8), whose subject is a notification event id; they hold only that id and a recipient count, and their event row goes with the application (S-9 R3, OQ-4, recorded 2026-12-05);
 - the `applications` row, which cascades (declared `ON DELETE CASCADE`, enforced by PostgreSQL) to `documents`, `compliance_findings`, `application_skills`, `skill_extractions`, `scores`, and (since S-5, 2026-11-16) `notification_events` and `notifications`. No other table references an application or a document (S-3 ranks on the fly);
 - the objects under `uploads/<application_id>/`, `quarantine/<application_id>/` and `clean/<application_id>/`. Documents belong to one application only (S-8).
 
