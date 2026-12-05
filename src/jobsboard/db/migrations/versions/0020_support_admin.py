@@ -1,4 +1,4 @@
-"""backend-design.md §1.2 and §3.4: the `support_admin` role (ledger entry 89).
+"""backend-design.md §1.2 and §3.4: the `support_admin` role (ledger entry 93).
 
 Revision ID: 0020
 Revises: 0019

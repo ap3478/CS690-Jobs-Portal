@@ -211,7 +211,7 @@ def get_settings() -> Settings:
 
 
 # Agent health for the support admin pane (backend-design.md §3.4, E9). Defaults approved by X on
-# 2026-12-01 (ledger entry 91); each can be set in the environment.
+# 2026-12-01 (ledger entry 95); each can be set in the environment.
 @dataclass(frozen=True)
 class HealthSettings:
     window_minutes: int

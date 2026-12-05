@@ -1858,3 +1858,47 @@ HIGH/CRITICAL with no fix available yet (not blocking, 84):
 | HIGH | CVE-2026-76642 | libmount1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
 ... and 64 more (see the run's scan-reports artifact).
 
+
+## 2026-12-04 23:27 UTC · `f84fffc` · PASSED
+
+Run: https://github.com/ap3478/CS690-Jobs-Portal/actions/runs/47446194107 · Event: push on `main`
+
+| Check | Result |
+| --- | --- |
+| lint | success |
+| test | success |
+| security | success |
+
+| Scan | Critical | High | Medium | Low | Unknown | Secrets | Misconfigs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Repository (code, dependencies, Dockerfile) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Docker image | 1 | 76 | 141 | 168 | 20 | 0 | 0 |
+
+**Blocking findings:** none.
+
+HIGH/CRITICAL with no fix available yet (not blocking, 77):
+
+| Severity | ID | Package | Installed | Fixed in | Target |
+| --- | --- | --- | --- | --- | --- |
+| HIGH | CVE-2026-76642 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78408 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78409 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78410 | bsdutils | 1:2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-54369 | libacl1 | 2.3.2-2+b1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-76642 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78408 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78409 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78410 | libblkid1 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-12064 | libcurl4t64 | 8.14.1-2+deb13u7 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-8458 | libcurl4t64 | 8.14.1-2+deb13u7 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-113351 | libexpat1 | 2.9.0-1~deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-115506 | libexpat1 | 2.9.0-1~deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-117610 | libexpat1 | 2.9.0-1~deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-118370 | libexpat1 | 2.9.0-1~deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-137992 | libexpat1 | 2.9.0-1~deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-76642 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78408 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78409 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+| HIGH | CVE-2026-78410 | liblastlog2-2 | 2.41.5-0+deb13u1 | none | jobsboard:ci (debian 13.8) |
+... and 57 more (see the run's scan-reports artifact).
+

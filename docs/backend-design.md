@@ -174,7 +174,7 @@ least one test per AC and per error code.
 
 An IT or support admin (role `support_admin`) watches every agent run across the system. This is
 story S-19 (`docs/design/S-19.md`, AC-35 to AC-37), not part of S-1 or S-3: the team approved it on
-2026-12-01 (ledger entry 89). A support admin
+2026-12-01 (ledger entry 93). A support admin
 can only read this view; every other endpoint answers 403 for the role, as before.
 
 | # | Method and path | Query | Success | Errors | Rules |
@@ -199,7 +199,7 @@ state's name always written next to the colour.
 
 #### Agent health (added 2026-12-01)
 
-Approved by X on 2026-12-01 together with its default thresholds (ledger entry 91).
+Approved by X on 2026-12-01 together with its default thresholds (ledger entry 95).
 
 | # | Method and path | Query | Success | Errors | Rules |
 | --- | --- | --- | --- | --- | --- |

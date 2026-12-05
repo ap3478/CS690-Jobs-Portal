@@ -1953,6 +1953,133 @@ risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's 
            PostgreSQL 18.4 in Docker; CI on the pull request is the first run on that stack.
 
 ## Entry 89
+artifact:  Milestone 2 feedback, both items. (1) .claude/hooks/protect_locked_tests.py (new), a
+           PreToolUse hook on Bash wired in .claude/settings.json: any shell command that names
+           tests/api/, tests/test_s1_pipeline.py or tests/test_s3_ranking.py must be read-only
+           (cat, grep, ls, git diff/log/show/status, python -m pytest, make test targets, ...),
+           and nothing may be redirected into those paths; otherwise it exits 2 and the call is
+           blocked. tests/test_lock_hook.py (new, 36 cases). CLAUDE.md and AGENTS.md name the
+           hook. (2) .claude/agents/reviewer.md: the report now always has three sections,
+           "What I checked" (one row per item, covering every check), "Findings" and "Not
+           checked". prompts/abraham_m2_feedback_prompt.md and prompts/README.md. Branch
+           abraham/final-items; the commit that adds this entry is named in the next entry.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: fix the two Milestone 2 feedback items (Bash rule or hook against sed -i
+           into the locked tests; reviewer lists what it checked);
+           prompts/abraham_m2_feedback_prompt.md.
+review:    Claude Code chose a hook over Bash deny rules: a deny rule matches the command text
+           by pattern, so `cd tests/api && sed -i ...` or `perl -pi` would slip past a rule
+           written for `sed -i tests/api*`, while the hook splits the command and requires
+           every part to be read-only once a locked path appears. Its first version split
+           commands on every `&`, which would have blocked `python -m pytest tests/api 2>&1`;
+           the separator was changed to skip the `&` of a redirect, and that case is now in
+           the allowed list of the test. The hook refuses some harmless compound commands
+           (for example a grep of tests/api followed by an edit of src/) on purpose; the agent
+           can split them. Abraham Eapen read the diff of settings.json, reviewer.md, CLAUDE.md
+           and AGENTS.md, the hook and its test, and approved them on 2026-12-04. He accepted
+           the strict rule (a whole command is refused once it names a locked path and any part
+           writes) over blocking only the writing part, because a false block costs the agent
+           one more command while a missed write breaks the lock. He approved the three-section
+           reviewer report as the answer to the second feedback item.
+checks:    .venv/bin/python -m pytest tests/test_lock_hook.py -q --noconftest → 36 passed
+           (21 blocked commands, 13 allowed, 2 edge cases); --noconftest because the root
+           conftest.py needs the Docker database, which this test does not use.
+           Piping a `sed -i ... tests/api/test_s1_api.py` event into the hook by hand → exit 2
+           with the "Blocked by" message. python3 -m json.tool .claude/settings.json → valid.
+evidence:  Instructor feedback on Milestone 2; handout 4b (deny rule for tests/api/), 4e
+risk:      The hook has not yet been seen to block a live Claude Code session in this
+           repository (this session started in the parent folder and did not load the repo's
+           settings). A script that writes a locked file without naming it on the command
+           line, or a glob such as tests/a*i/, gets past the hook; `make lock-check` against
+           the final-tests-locked tag is the backstop. The hook calls `python3`; Abraham has not
+           confirmed whether Ketan and Aditya run Claude Code where python3 exists (WSL, Linux,
+           macOS) or on native Windows, where the hook may fail to start.
+
+## Entry 90
+artifact:  requirements.txt: opentelemetry-api==1.46.1 pinned, with a comment saying why. Branch
+           abraham/final-items. (The commit that added Entry 89 is f868c20.)
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Pin opentelemetry-api" from the fixes the fresh-clone check raised;
+           prompts/abraham_m2_feedback_prompt.md (same session).
+review:    Found by Claude Code while preparing the reviewer run: a `pip install -r
+           requirements.txt` in the working copy resolved FastAPI's unpinned dependency
+           opentelemetry-api to 1.46.0, and every TestClient request then failed with
+           "TypeError: get_logger() takes 1 positional argument but 3 ... were given"
+           (fastapi/telemetry/_asgi.py:332). Installing 1.45.3 by hand made the S-3 tests pass.
+           Abraham's fresh clone an hour later resolved 1.46.1 and did not hit the error, so
+           the break depends on the day you install. Abraham decided to pin the version the
+           fresh clone passed with, 1.46.1, rather than 1.45.3, so the pin matches what was
+           checked end to end; requirements.txt is a file AGENTS.md says to ask about, and he
+           approved the new line.
+checks:    .venv/bin/pip install -r requirements.txt → opentelemetry-api 1.46.1;
+           PYTHONPATH=src .venv/bin/python -m pytest -q --cov --cov-report=term:skip-covered →
+           739 passed, 6 skipped (5 OCR, 1 live ClamAV), total coverage 93.60%, gate reached.
+evidence:  Handout 7 (pinned dependencies); evidence/final/fresh-clone.md (Entry 92)
+risk:      Other packages' transitive dependencies are still unpinned (there is no lockfile, only
+           direct pins), so the same kind of break can come back from another package. A full
+           `pip freeze` lockfile was not made; that is a team decision.
+
+## Entry 91
+artifact:  README.md "Run it": the clone command (SSH and HTTPS, and that the repository is
+           private); make may be missing on Ubuntu and WSL (`sudo apt install -y make`); the
+           harmless `pull access denied for jobsboard` line on the first `make up`. Branch
+           abraham/final-items.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose three README fixes from the fresh-clone findings;
+           prompts/abraham_m2_feedback_prompt.md (same session).
+review:    Each fix comes from Abraham's recorded fresh-clone run (Entry 92): the README had no
+           clone command, so he had to know the URL; `make` was not installed on his Ubuntu 24.04
+           WSL although the README said "Linux has it"; `make up` printed "Error pull access
+           denied for jobsboard" about 16 times before "Image jobsboard:dev Built". For the
+           last one Abraham chose a README note over adding `pull_policy: build` to
+           compose.yaml, which would also change CI's compose behaviour.
+checks:    Read back the "Run it" section. No code changed; not re-run from a second fresh
+           clone.
+evidence:  Handout 7; evidence/final/fresh-clone.md
+risk:      The edited README has not itself been followed word for word by someone else from a
+           new clone; the HTTPS clone form for a private repository needs a token, which the
+           README does not explain.
+
+## Entry 92
+artifact:  evidence/final/fresh-clone.md (the required check, done by Abraham Eapen, with the
+           earlier sandbox pre-check kept as an appendix), evidence/final/fresh-clone-terminal.log
+           (his unedited `script` recording), evidence/final/screens/: five new screenshots
+           (s3-flag-before-reject, s3-ranked-list-after-restart, s1-pipeline-after-restart,
+           s1-applicant-us-after-restart, s1-applicant-uk-after-restart) and README.md (his run
+           first; the three sandbox screens kept and marked as superseded). Branch
+           abraham/final-items. (Entry 90 is 6b2ab34, Entry 91 is 8d4f98b.)
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent. Claude Code wrote the two demo resume
+           DOCX files, gave the steps, read the recording and the screenshots, and wrote both
+           Markdown files; it did not type any command of the check or take any screenshot.
+prompts:   Abraham: "Lets complete out the items for Abraham", then the step-by-step requests
+           ("How do I run Part A ?", "How do I run this part ?", "please validate then I will
+           run Make down"); prompts/abraham_m2_feedback_prompt.md.
+review:    Abraham typed every command in his own terminal and did every browser step and
+           screenshot himself; he declined Claude Code's offer to take the screenshots with a
+           headless browser, which would have needed the demo password in the chat. Claude
+           Code checked each screenshot against the code (the applicant labels in
+           settings.py:132-139) and the container uptimes against the screenshot times, so
+           every "after-restart" image is after the 17:26 restart. Abraham decided: record
+           the flaky login-limit failure without changing the test; keep both sets of screens
+           rather than delete the sandbox ones; commit the raw log as well as excerpts. Claude
+           Code checked the raw log for secrets before committing it (grep for PASSWORD=,
+           HASH_KEY= and database URLs with a password: 0 values, only the variable names).
+checks:    make test in the fresh clone → 1 failed, 703 passed, 5 skipped, coverage 93.64%;
+           the failing test re-run alone 20 times → 20 passed. docker ps after make down → no
+           jobsboard containers; docker volume ls → the three jobsboard volumes kept.
+evidence:  Handout 5d, 7; S-1 AC-1, AC-3; S-3 AC-6, AC-8; INV-14; S-2; S-13 AC-19
+risk:      tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_it is flaky on a
+           machine whose wall clock can step backwards (WSL2); it can fail `make test` for the
+           grader. The README fixes (8d4f98b) and the pin (6b2ab34) have not been checked from
+           a second fresh clone. The restart in step 6 restarted the app and worker only, not
+           PostgreSQL; a full `make down` / `make up` cycle with the data checked afterwards was
+           not screenshotted.
+
+## Entry 93
 artifact:  docs/backend-design.md: new role `support_admin` (§1.2), INV-16 (§2) and §3.4 with
            endpoint E8 `GET /admin/workflow-runs`, the support admin's read-only view of every
            workflow run and agent step. Contract change only; no test or code in this commit.
@@ -1972,8 +2099,8 @@ risk:      No design doc in docs/design/ and no backlog AC covers this view yet;
            want to add one. The step states and response shape are the agent's proposal, approved
            as part of the plan but not reviewed line by line.
 
-## Entry 90
-artifact:  Support admin observability pane, built to entry 89's contract: migration
+## Entry 94
+artifact:  Support admin observability pane, built to entry 93's contract: migration
            0020_support_admin.py, Role.SUPPORT_ADMIN, SupportAdmin dependency,
            orchestrator/observability.py, GET /admin/workflow-runs (api.py), the portal page
            /admin/workflows (routes.py, admin_workflows.html, portal.css), a seeded
@@ -1990,13 +2117,13 @@ review:    The plan was first drawn for the recruiter page; X redirected it to a
 checks:    python -m pytest -q -rs --cov → 728 passed, 6 skipped (5 OCR, 1 live ClamAV),
            coverage 93.6%; ruff check src tests → clean. Screenshot of the page with demo runs
            at 1280 px and 390 px wide (no sideways scroll on the page).
-evidence:  Entry 89; backend-design.md §3.4, INV-16.
+evidence:  Entry 93; backend-design.md §3.4, INV-16.
 risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Docker stack;
            CI is the first run there. Not tested in Docker with the worker writing real runs.
            Per-agent statistics are computed per request and are not paged, so a very large
            workflow_steps table would make the page slower.
 
-## Entry 91
+## Entry 95
 artifact:  docs/backend-design.md: INV-17 and E9 `GET /admin/health`, agent health and
            dependency checks for the support admin pane, with named default thresholds.
            Contract change only.
@@ -2009,11 +2136,11 @@ review:    The thresholds (60-minute window, 5 failures in a row, 20% failure ra
            is a setting, so the team can change it without a code change. LLM health is shown
            as not configured rather than guessed, because Q-13 is still open.
 checks:    None (documentation only).
-evidence:  X's approval in the project thread, 2026-12-01; entry 89.
+evidence:  X's approval in the project thread, 2026-12-01; entry 93.
 risk:      The thresholds are not drawn from interview evidence or measured load.
 
-## Entry 92
-artifact:  Agent health, built to entry 91's contract: orchestrator/health.py, HealthSettings in
+## Entry 96
+artifact:  Agent health, built to entry 95's contract: orchestrator/health.py, HealthSettings in
            settings.py, ClamdScanner.ping(), GET /admin/health (api.py), an "Agent health"
            section at the top of /admin/workflows (routes.py, admin_workflows.html,
            portal.css), docs/openapi.json regenerated, and tests/test_admin_health.py (19 tests).
@@ -2027,11 +2154,11 @@ review:    Tests were written from §3.4 and committed before the code. A reject
 checks:    python -m pytest -q -rs --cov → 747 passed, 6 skipped (5 OCR, 1 live ClamAV),
            coverage 93.7%; ruff check src tests → clean. Screenshot with demo data and no
            ClamAV or worker running (so both show as down, as they should).
-evidence:  Entry 91; backend-design.md §3.4, INV-17.
+evidence:  Entry 95; backend-design.md §3.4, INV-17.
 risk:      The ClamAV ping runs on every page load (2-second timeout), so the page waits up to
            2 s while ClamAV is unreachable. Not tried against a live clamd or a running worker.
 
-## Entry 93
+## Entry 97
 artifact:  Documentation for S-19 (workflow monitor and agent health): backlog/backlog.md (S-19,
            INVEST row, AC-35 to AC-37, rank 19, HEALTH_* settings row), new
            docs/design/S-19.md, new docs/adr/0003-agent-health-computed-on-read.md (proposed),
@@ -2053,7 +2180,7 @@ review:    AGENTS.md lists these folders as team-owned. X asked for the update i
            as the GitHub login ap3478, since the thread does not say which team member that is.
 checks:    pytest tests/test_admin_health.py tests/test_admin_observability.py → 44 passed;
            ruff check . → clean.
-evidence:  Entries 89 to 92.
+evidence:  Entries 93 to 96.
 risk:      evidence/final/ (green.txt, coverage, contract check, screens) and report/REPORT.md
            still describe the build before S-19 and were not regenerated; the team decides
            whether to re-run them. S-19 has not had a gap check.

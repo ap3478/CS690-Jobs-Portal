@@ -1,6 +1,6 @@
 # ADR 0003: Agent health is computed on read from the Conductor's tables
 
-**Status:** proposed 2026-12-01 (S-19, ledger entries 91 and 92). The product owner (ap3478)
+**Status:** proposed 2026-12-01 (S-19, ledger entries 95 and 96). The product owner (ap3478)
 approved the plan and its thresholds. **Team: review and accept or reject.**
 
 ## Context

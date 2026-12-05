@@ -1,4 +1,4 @@
-"""Agent health: backend-design.md §3.4 (E9) and INV-17, with the defaults of ledger entry 91.
+"""Agent health: backend-design.md §3.4 (E9) and INV-17, with the defaults of ledger entry 95.
 
 Written from the contract before the code. The clock is set far in the future, so the health
 window holds only the attempts each test inserts. Jobs left behind by earlier tests would look
