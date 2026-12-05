@@ -2250,3 +2250,40 @@ risk:      Abraham chose the fix but did not read the code diff line by line. Th
            refuses some harmless commands (awk, sed with a regex address, a read-only command
            chained after a write to another file); an agent has to split them or use the Read
            tool. Not yet re-run from a live Claude Code session in the repository.
+
+## Entry 100
+artifact:  docs/backend-design.md (the contract), changed first and alone under the contract-
+           first rule (AGENTS.md, handout 4e), to answer contract-check findings 1, 2, 4, 5, 6, 7
+           and 8 (evidence/final/contract-check.md): §3.3 says the §3.2 and §3.4 tables are the
+           contract and what docs/openapi.json does not show (1, 2; also the reasons for
+           rejecting 3 and 10); E2 lists the optional `hiring_manager_email` and its 422 (4);
+           E4 lists `posting_id` on its four errors and gives its own check order (5, 6); the
+           general order line says its 422 is request-model validation only (6); E6 says
+           applications being erased are left out, and INV-5 is qualified to match (7); E3
+           spells out `controller`'s three keys (8). Branch abraham/contract-check.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent (the findings came from the
+           `contract-checker` subagent, Entry 87).
+prompts:   Abraham: "Walk me thru the contract-check findings"; for each finding Claude Code gave
+           the choices (fix contract, fix backend or page, reject) with a recommendation, and
+           Abraham chose; prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Abraham decided all 11 findings: 7 fixed in the contract (1, 2, 4, 5, 6, 7, 8) and 4
+           rejected (3, 9, 10, 11). Before he chose, Claude Code checked each finding against
+           the code at 9050e22, not the 2026-11-28 tree the checker read: the posting_id keys
+           in the E4 error handlers (api.py:367-476), the erasure filter in the pipeline query
+           (db/stores.py:85), controller's keys (compliance/notice.py:27-36), and the two
+           findings the checker was unsure of: the page's 404-before-422 order is decided in
+           portal.md §4.7 [20] and cited at routes.py:4-5 (9), and the uncounted empty sign-in
+           on the page versus the counted one in the API is written in login-limit.md lines 22,
+           28 and 52 (11). For 1 and 2 Abraham chose to correct the contract's claim about
+           openapi.json rather than add response models to the routes (1 to 3 hours of code
+           change behind the locked API tests) because the tables are already the tested
+           contract. Every edit describes behaviour the code already has; no code or test
+           changed, so no test was needed first.
+checks:    Read back the edited rows; each new key and order checked against the handler code
+           above. No code changed.
+evidence:  Handout 4e, 5c; contract rows E2 to E6, INV-5
+risk:      docs/openapi.json still lacks the error responses and typed success bodies; a client
+           generated from it would not know the 401/403/404/409/429 bodies. Nothing checks
+           automatically that backend-design.md and the code stay in step; the next change
+           relies on a contract-checker run.
