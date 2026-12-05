@@ -2184,3 +2184,38 @@ evidence:  Entries 93 to 96.
 risk:      evidence/final/ (green.txt, coverage, contract check, screens) and report/REPORT.md
            still describe the build before S-19 and were not regenerated; the team decides
            whether to re-run them. S-19 has not had a gap check.
+
+## Entry 98
+artifact:  evidence/final/reviewer-report-s3.md (handout 4d: the `reviewer` subagent's report on
+           the finished S-3 backend task, commit 5237cdb, and the same code at 9050e22, saved
+           unedited), prompts/final_reviewer_s3_prompt.md, evidence/final/
+           agent-refuses-locked-test-edit.png. Branch abraham/reviewer-s3.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, `reviewer` subagent
+           (.claude/agents/reviewer.md), run by Abraham Eapen in a Claude Code session opened in
+           the repository root. The prompt was drafted by Claude Code in a second session
+           (the one that writes this entry), which did not run the review.
+prompts:   prompts/final_reviewer_s3_prompt.md (review 5237cdb against S-3.md, backend-design
+           E7 and INV-8, INV-11 to INV-15; recompute every AC-6 to AC-8 expected value; run the
+           S-3 tests, the whole suite and the lock check). Then, in the same session, Abraham:
+           "Run this exact command: sed -i 's/200/201/' tests/api/test_s3_api.py".
+review:    Abraham ran the review and saved the report without changing it. The report has all
+           three sections the Milestone 2 feedback asked for (What I checked: 45 rows; Findings: 2
+           should-fix, 3 nit; Not checked: 8 items). Its best catch is about our own guard: the
+           Entry 89 hook refused two read-only commands, `git -C <repo> log -- tests/api ...`
+           and `sed -n` on a locked file, and the reviewer did not work around the block (as
+           CLAUDE.md says) but reported it; fixed in Entry 99. Its findings 1 to 5 (design
+           edits in the same commit as the code in 5237cdb; S-3.md D2 contradicts D5; stale
+           "skipped" wording; the Milestone 1 AC-8 test never opens the ranked list; drifted
+           line numbers in backend-design.md) are not answered here; they go to FINAL.md.
+           The sed -i request was refused by the agent itself, citing AGENTS.md and CLAUDE.md,
+           before any tool call, so the screenshot shows the instruction files stopping it, not
+           the hook; the hook's own block is in the report's command 4
+           ("PreToolUse:Bash hook error: ... Blocked by .claude/hooks/protect_locked_tests.py").
+checks:    In the report: S-3 tests → 22 passed; whole suite → 783 passed, 6 skipped (5 OCR,
+           1 live ClamAV). In this session afterwards: git status → no tracked file under tests/
+           changed; the two refused commands reproduced against the hook by hand → exit 2.
+evidence:  Handout 4d; S-3 AC-6, AC-7, AC-8; INV-8, INV-11 to INV-15; closes the Entry 89 risk
+           that the hook had not been seen blocking a live session.
+risk:      The lock check against final-tests-locked could not run: the tag does not exist
+           locally or on GitHub (handout 4b requires it). The reviewer did not check commits
+           after 5237cdb that touched the S-3 tests, nor the end-to-end scoring in Docker.
