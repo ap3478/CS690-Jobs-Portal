@@ -2381,3 +2381,33 @@ evidence:  Handout §12; LEDGER entries 89 to 103
 risk:      The statement is not in Abraham's own words (disclosed in it). Part 4 names report
            sections and talk parts that do not exist yet.
 
+## Entry 105
+artifact:  FINAL.md (new, draft) and report/FINAL_REPORT.md (new, draft source for
+           docs/final-report.pdf). The factual parts are drafted from the repository: deliverable
+           table, Milestone 2 follow-up, scope, invariant table with current file:line and
+           tests, test-order note, characterization findings, 5b, contract-check summary,
+           mutation score and survivor table, traceability matrix, review-catch candidates; and
+           report sections 1 to 9. Team decisions and own-words parts are [TEAM: ...]
+           placeholders. Branch abraham/final-drafts.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Draft the factual parts of FINAL.md and Final Report. Leave placeholders for
+           Aditya and Ketan to review and fill in".
+review:    Not yet reviewed by Aditya or Ketan. Claude Code left as placeholders everything the
+           records do not show: team roles, the API-test review changes beyond LEDGER 85's, the
+           plan change, the decisions on the four characterization findings, the end-to-end
+           commits, the three review catches, and report sections 10
+           (postmortem) and 11 (contributions), which the handout says must be the team's own
+           words. It marks two gaps it found rather than filling them: no test tries to break
+           INV-10, and none inserts a bad score for INV-8's database check.
+checks:    Every file:line in the invariant table read back from the code at c187f2d; test names
+           checked with grep; mutation numbers from evidence/final/mutation-backend*.txt; the
+           report rendered at 11 pt with one-inch margins: 6 pages, so the team's sections must
+           add 6 to 9 pages.
+evidence:  Handout §9, §10; LEDGER 79 to 104
+risk:      Not reviewed by the team. The tag final-tests-locked that LEDGER 86 names is not on
+           origin; v1.0, the slides and the report PDF do not exist yet. At Abraham's
+           request the backup demo video placeholder was left out of FINAL.md, as not
+           required (handout §9 and §11b list it). The test
+           counts in report §7 must be re-run at v1.0.
+
