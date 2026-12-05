@@ -111,7 +111,7 @@ page: the portal calls the same functions as the API (portal.md R1).
 | INV-2 | A new application is always at Applied. | S-1 §5 | Code | `SqlApplicationStore.create` (`db/stores.py:54`) |
 | INV-3 | A stage changes only to a stage in `allowed_next` of its current stage: Applied → Screened, Rejected, Withdrawn; Screened → Interview, Rejected, Withdrawn; Interview → Offer, Rejected, Withdrawn; Offer → Withdrawn; Rejected and Withdrawn are final. Anything else is refused with 409. | S-1 R1, R2; S-10 | Code | `_ALLOWED` (`pipeline.py:45`) and `move_stage` (`pipeline.py:110`); the row is locked while it moves (`db/stores.py:76`), so two concurrent moves cannot both pass the check |
 | INV-4 | A refused request (401, 403, 404, 409, 422) changes no stored data. | S-1 R4 | Code | one transaction per request, rolled back when the request raises: `get_store` (`api.py:132`) and `transaction()` (`db/engine.py:25`) |
-| INV-5 | Each application of a posting is in exactly one stage at a time, so it appears in exactly one stage list of the pipeline view. | S-1 R5 | DB | `application_id` is the primary key and `stage` is one non-null column (`db/models.py`) |
+| INV-5 | Each application of a posting is in exactly one stage at a time, so, unless it is being erased, it appears in exactly one stage list of the pipeline view; an application being erased appears in none (S-9 D6, E6). | S-1 R5; S-9 D6 | DB | `application_id` is the primary key and `stage` is one non-null column (`db/models.py`) |
 | INV-6 | An employee has at most one application per posting. | S-7 R3, A-13 | DB + Code | unique `uq_applications_posting_applicant` (migration `0005_apply.py`); `apply` checks first and answers 409 `already_applied` (`applications.py:119`) |
 | INV-7 | An application always points at an existing posting and an existing user. | S-7 D4 | DB | foreign keys `fk_applications_posting`, `fk_applications_applicant` (migration `0005_apply.py`) |
 | INV-8 | A stored fit score is an integer from 0 to 100, and an application has at most one. | S-3 §5, S-4 | DB + Code | check `ck_scores_fit_score` and primary key on `scores.application_id` (migration `0006_scores.py`); `rank_applicants` rejects anything else (`ranking.py:57`) |
@@ -156,15 +156,18 @@ status code first, then `detail.error` when `detail` is an object.
 ### 3.2 Endpoints the two stories need
 
 Errors are checked in this order on every row: 401, 403, 422 (request model), 404, then 409.
+Here "422 (request model)" means only FastAPI's validation of the body or query; a 422 that a
+domain check raises (such as E4's `notice_not_acknowledged`) comes where that row says. E4 gives
+its own order.
 
 | # | Method and path | Request body | Success | Errors | ACs |
 | --- | --- | --- | --- | --- | --- |
 | E1 | `POST /auth/login` | `{"email": str, "password": str}` | 200 `{"user_id", "email", "display_name", "role", "office_id"}` and the session cookie | 401 `invalid_credentials` (wrong email or password); 422 bad body; 429 `too_many_attempts` with `retry_after_seconds` and a `Retry-After` header (3 failures lock the address for 15 minutes) | all (sign-in) |
-| E2 | `POST /postings` (recruiter) | `{"title", "description", "level", "location", "office_id": str, "required_skills": [str], "preferred_skills": [str]}`; skill lists optional | 201 posting `{"posting_id", "title", "description", "level", "location", "office_id", "office_name", "required_skills", "preferred_skills", "status": "open", "created_at", "closed_at": null}` | 401 `not_signed_in`; 403 `forbidden`; 422 `invalid_posting` with `field` and `reason`, or a bad body; 404 `office_not_found` with `office_id` | AC-1 to AC-4, AC-6 to AC-8 (Given: posting P) |
-| E3 | `GET /postings/{posting_id}/privacy-notice` (any signed-in user) | none | 200 `{"posting_id", "jurisdiction", "notice_version", "controller", "text"}` | 401 `not_signed_in`; 404 `posting_not_found` with `posting_id` | AC-1 to AC-4 (Given: an application) |
-| E4 | `POST /postings/{posting_id}/applications` (applicant) | `{"notice_acknowledged": true, "notice_version": str}` | 201 `{"application_id", "posting_id", "applicant_id", "stage": "Applied", "applied_at", "jurisdiction"}` | 401 `not_signed_in`; 403 `forbidden`; 422 `notice_not_acknowledged` with the current `notice`, or a body that is not a JSON object; 404 `posting_not_found`; 409 `already_applied` with `application_id`; 409 `posting_closed` | AC-1 to AC-4 (Given: an application at Applied) |
+| E2 | `POST /postings` (recruiter) | `{"title", "description", "level", "location", "office_id": str, "required_skills": [str], "preferred_skills": [str], "hiring_manager_email": str}`; skill lists and `hiring_manager_email` optional (S-11) | 201 posting `{"posting_id", "title", "description", "level", "location", "office_id", "office_name", "required_skills", "preferred_skills", "status": "open", "created_at", "closed_at": null}` | 401 `not_signed_in`; 403 `forbidden`; 422 `invalid_posting` with `field` and `reason` (also `field: "hiring_manager_email"` when that email is not a hiring manager's, S-11), or a bad body; 404 `office_not_found` with `office_id` | AC-1 to AC-4, AC-6 to AC-8 (Given: posting P) |
+| E3 | `GET /postings/{posting_id}/privacy-notice` (any signed-in user) | none | 200 `{"posting_id", "jurisdiction", "notice_version", "controller": {"legal_entity", "office_name", "contact_email"}, "text"}` | 401 `not_signed_in`; 404 `posting_not_found` with `posting_id` | AC-1 to AC-4 (Given: an application) |
+| E4 | `POST /postings/{posting_id}/applications` (applicant) | `{"notice_acknowledged": true, "notice_version": str}` | 201 `{"application_id", "posting_id", "applicant_id", "stage": "Applied", "applied_at", "jurisdiction"}` | 401 `not_signed_in`; 403 `forbidden`; 422 a body that is not a JSON object (FastAPI list); 404 `posting_not_found` with `posting_id`; 422 `notice_not_acknowledged` with `posting_id` and the current `notice`; 409 `already_applied` with `posting_id` and `application_id`; 409 `posting_closed` with `posting_id`. Order (S-7 R7, S-17 §4): 401, 403, bad body 422, then 404, then `notice_not_acknowledged`, then `already_applied`, then `posting_closed`, so an applicant who has already applied but did not acknowledge the notice gets 422 | AC-1 to AC-4 (Given: an application at Applied) |
 | E5 | `POST /applications/{application_id}/stage` (recruiter) | `{"to_stage": "Applied" \| "Screened" \| "Interview" \| "Offer" \| "Rejected" \| "Withdrawn"}` | 200 `{"application_id", "posting_id", "applicant_id", "stage"}` | 401 `not_signed_in`; 403 `forbidden`; 422 missing, non-string or inexact stage name (FastAPI list); 404 `application_not_found` with `application_id`; 409 `invalid_transition` with `from_stage` and `to_stage`; 409 `erasure_pending` with `application_id` (S-9) | AC-1, AC-2, AC-3, AC-4 |
-| E6 | `GET /postings/{posting_id}/pipeline` (recruiter) | none | 200 `{"posting_id", "stages": {"Applied": [ids], "Screened": [...], "Interview": [...], "Offer": [...], "Rejected": [...], "Withdrawn": [...]}}`, ids in creation order; all six keys always present, also for a posting with no applications or an unknown id | 401 `not_signed_in`; 403 `forbidden` | AC-1 to AC-4, AC-8 |
+| E6 | `GET /postings/{posting_id}/pipeline` (recruiter) | none | 200 `{"posting_id", "stages": {"Applied": [ids], "Screened": [...], "Interview": [...], "Offer": [...], "Rejected": [...], "Withdrawn": [...]}}`, ids in creation order; all six keys always present, also for a posting with no applications or an unknown id; applications being erased are left out (S-9 D6) | 401 `not_signed_in`; 403 `forbidden` | AC-1 to AC-4, AC-8 |
 | E7 | `GET /postings/{posting_id}/ranked` (recruiter) | none | 200 list of `{"application_id", "fit_score": int \| null, "meets_minimum": bool \| null, "flag": "Does not meet minimum" \| null, "missing_required": [str]}`, ranked by INV-13; unscored applications last with nulls and `[]` | 401 `not_signed_in`; 403 `forbidden`; 404 `posting_not_found` with `posting_id` | AC-6, AC-7, AC-8 |
 
 Status codes used by these endpoints: 200, 201, 401, 403, 404, 409, 422, 429. `tests/api/` has at
@@ -233,8 +236,15 @@ Request bodies are Pydantic models with strict strings (`MoveStageBody`, `Postin
 `LoginBody`), so a wrong type, a missing field or an unknown stage name is refused with 422 before
 any logic runs. The apply body is read by `apply_body` (`api.py`), which accepts any JSON object or
 no body and answers 422 otherwise. Responses are plain dicts built from frozen dataclasses
-(`Application`, `RankedEntry`); their fields are listed in the table above and in
-`docs/openapi.json`.
+(`Application`, `RankedEntry`), without FastAPI response models.
+
+**The tables in §3.2 and §3.4 are the contract** for every success field, error code and error
+body. `docs/openapi.json` is FastAPI's generated description: it names the paths, the request
+models and the success status, but it lists only FastAPI's own 422 (also on GET routes, where it
+cannot happen), not our 401, 403, 404, 409 or 429 errors; it shows success bodies as untyped
+objects; and it shows no request body for E4, because `apply_body` reads the raw body so that no
+body at all is accepted. Where the two differ, this file wins (contract check 2026-11-28, findings
+1 to 3 and 10, answered by Abraham Eapen 2026-12-05).
 
 ## 4. Decisions
 

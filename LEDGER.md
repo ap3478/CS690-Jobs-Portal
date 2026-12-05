@@ -2250,3 +2250,134 @@ risk:      Abraham chose the fix but did not read the code diff line by line. Th
            refuses some harmless commands (awk, sed with a regex address, a read-only command
            chained after a write to another file); an agent has to split them or use the Read
            tool. Not yet re-run from a live Claude Code session in the repository.
+
+## Entry 100
+artifact:  docs/backend-design.md (the contract), changed first and alone under the contract-
+           first rule (AGENTS.md, handout 4e), to answer contract-check findings 1, 2, 4, 5, 6, 7
+           and 8 (evidence/final/contract-check.md): §3.3 says the §3.2 and §3.4 tables are the
+           contract and what docs/openapi.json does not show (1, 2; also the reasons for
+           rejecting 3 and 10); E2 lists the optional `hiring_manager_email` and its 422 (4);
+           E4 lists `posting_id` on its four errors and gives its own check order (5, 6); the
+           general order line says its 422 is request-model validation only (6); E6 says
+           applications being erased are left out, and INV-5 is qualified to match (7); E3
+           spells out `controller`'s three keys (8). Branch abraham/contract-check.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent (the findings came from the
+           `contract-checker` subagent, Entry 87).
+prompts:   Abraham: "Walk me thru the contract-check findings"; for each finding Claude Code gave
+           the choices (fix contract, fix backend or page, reject) with a recommendation, and
+           Abraham chose; prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Abraham decided all 11 findings: 7 fixed in the contract (1, 2, 4, 5, 6, 7, 8) and 4
+           rejected (3, 9, 10, 11). Before he chose, Claude Code checked each finding against
+           the code at 9050e22, not the 2026-11-28 tree the checker read: the posting_id keys
+           in the E4 error handlers (api.py:367-476), the erasure filter in the pipeline query
+           (db/stores.py:85), controller's keys (compliance/notice.py:27-36), and the two
+           findings the checker was unsure of: the page's 404-before-422 order is decided in
+           portal.md §4.7 [20] and cited at routes.py:4-5 (9), and the uncounted empty sign-in
+           on the page versus the counted one in the API is written in login-limit.md lines 22,
+           28 and 52 (11). For 1 and 2 Abraham chose to correct the contract's claim about
+           openapi.json rather than add response models to the routes (1 to 3 hours of code
+           change behind the locked API tests) because the tables are already the tested
+           contract. Every edit describes behaviour the code already has; no code or test
+           changed, so no test was needed first.
+checks:    Read back the edited rows; each new key and order checked against the handler code
+           above. No code changed.
+evidence:  Handout 4e, 5c; contract rows E2 to E6, INV-5
+risk:      docs/openapi.json still lacks the error responses and typed success bodies; a client
+           generated from it would not know the 401/403/404/409/429 bodies. Nothing checks
+           automatically that backend-design.md and the code stay in step; the next change
+           relies on a contract-checker run.
+
+## Entry 101
+artifact:  docs/final/contract-check-answers.md: the answer to each of the 11 contract-check
+           findings (handout 5c), fixed with commit 892f10f or rejected with a one-line reason,
+           written as a section for FINAL.md, which does not exist yet. Branch
+           abraham/contract-check.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Same session as Entry 100.
+review:    The answers are Abraham's decisions from Entry 100; Claude Code wrote the table. It
+           first wrote that the checker had not read the design docs behind 9 and 11; the
+           report says it had not read portal.md (9) and had not checked auth/service.py (11),
+           so the sentence was corrected before committing.
+checks:    Each row's commit, file and line references read back (api.py:430,
+           web/routes.py:4-5, login-limit.md lines 22, 28, 52).
+evidence:  Handout 5c, 9
+risk:      The section still has to be copied into FINAL.md by whoever assembles it; until then
+           the handout's "answers in FINAL.md" is not met.
+
+## Entry 102
+artifact:  docs/design/S-3.md: D2 now says fit score is the primary sort key within each group
+           and equal scores follow D5, with a note that it was corrected; §9 lists both the
+           Milestone 1 tests (passing since 5237cdb removed the skips) and the API tests in
+           tests/api/test_s3_api.py, and says the API AC-8 test is the one that checks R6
+           through the S-1 pipeline. Answers reviewer findings 2, 3 (the S-3.md part) and 4
+           (evidence/final/reviewer-report-s3.md). Branch abraham/s3-doc-fix.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Walk me thru fixing S-3.md D2"; he chose the wording for D2 ("primary sort
+           key, ties per D5") and for §9 ("list both test files") from drafted options;
+           prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Abraham wrote S-3.md in Milestone 1. The reviewer found D2 ("fit score is the only
+           sort key") contradicts D5 (ties by applied_at, then application_id), which Aditya
+           added on 2026-11-16 without changing D2; INV-13 and ranking.py:85-88 follow D5, so
+           only the doc was wrong. Claude Code added a one-line correction note to D2 that
+           Abraham had not asked for; he read the diff and approved it as shown. He chose not
+           to edit the stale "each test is skipped" docstring in the locked
+           tests/test_s3_ranking.py: it is a comment only, and editing a locked file needs its
+           own hand edit and ledger entry.
+checks:    git diff docs/design/S-3.md read back; the three API test names checked against
+           tests/api/test_s3_api.py (lines 22, 43, 63). No code or test changed.
+evidence:  S-3 AC-6, AC-7, AC-8; D2, D5; INV-13; reviewer findings 2 to 4
+risk:      tests/test_s3_ranking.py lines 3-5 still say each test is skipped (locked file, left
+           on purpose). Reviewer findings 1 (design edits in the build commit 5237cdb) and 5
+           (drifted line numbers in backend-design.md) are still open for FINAL.md.
+
+## Entry 103
+artifact:  Review of Abraham's design docs, which entry 25 asked for: docs/design/AG-1.md,
+           AG-2.md, AG-3.md, AG-9.md, S-8.md and S-9.md were brought in line with the code
+           (findings 1 to 10). The record is docs/final/design-review-abraham.md. S-9 has a new
+           open question, OQ-4 (notification runs survive erasure). Branch
+           abraham/design-review.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Walk me thru reviewing my design docs"; prompts/abraham_m2_feedback_prompt.md
+           (same series).
+review:    Claude Code compared each doc with the code and migrations and listed 11 findings.
+           Abraham's decisions: fix 1 to 7; fix the doc for 8 (R4 claimed a test that was never
+           written); record 9 as not built (three eval scripts); fix the docs for 10 and raise
+           it as OQ-4 for the team, because Aditya now owns AG-9; 11 (the owner change) is
+           noted only. He read the diff and approved it as shown.
+checks:    git diff docs/design/ read back. The foreign keys to applications and documents were
+           checked through migration 0020 (all cascade). agents/erasure.py deletes runs only for
+           document ids. No code or test changed.
+evidence:  AG-1 R4; AG-2 §9; AG-3 §9; S-8 §4, §5, D5, §9; S-9 R3, OQ-4; AG-9 §5
+risk:      OQ-4 is unanswered. The three eval scripts were never built, so the proposal's "100 of
+           100 uploads byte-identical after a restart" was never measured. AG-1 R4 has no
+           automated check.
+
+## Entry 104
+artifact:  contribution/Abraham_Eapen_final_contribution.md and its PDF
+           (contribution/Abraham_Eapen_final_contribution.pdf): Abraham Eapen's final-milestone
+           contribution statement (handout §12), signed 2026-12-05.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent. The PDF was rendered with markdown 3.7
+           and weasyprint 63.1 in a throwaway venv (the same tools as report/render_pdf.py; not
+           in requirements.txt).
+prompts:   Abraham: "Walk me thru writing my contribution statement"; "generate a structure for
+           the contribution statement"; "check my contribution statement references";
+           "Update statement to say Claude Code wrote the notes and I checked them".
+review:    Claude Code wrote the template, and the fact notes in parts 1 to 4 were then written
+           by Claude Code from LEDGER entries 89 to 103, the commits and evidence/final/.
+           Abraham checked them and gave the corrections: LEDGER 101's wording error was his
+           catch and LEDGER 89's '&' bug was the agent's own fix; his checks of PRs #56, #58
+           and #59 are as stated; his talk and report parts are as stated. Claude Code also
+           corrected the reason for contract finding 3. Abraham chose to disclose in the
+           statement that Claude Code wrote the notes and he checked them, rather than rewrite
+           them; handout §12 asks for the statement in his own words, so this may cost marks.
+checks:    Every commit SHA, LEDGER number, file path, line reference and count in the
+           statement checked against the repository; the PDF rendered and read back (3 pages).
+evidence:  Handout §12; LEDGER entries 89 to 103
+risk:      The statement is not in Abraham's own words (disclosed in it). Part 4 names report
+           sections and talk parts that do not exist yet.
+

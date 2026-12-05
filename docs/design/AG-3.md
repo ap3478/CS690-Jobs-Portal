@@ -52,4 +52,4 @@ Writes `extracted_text`, `extraction_method`, `pages`, `extracted_at` on `ok`; n
 - No open questions.
 
 ## 9. Acceptance tests
-Contract tests `tests/agents/test_ag3_extraction.py`, written by the build task before its code, with PDF and DOCX fixtures made at test time (`python-docx` for DOCX; a small hand-written PDF): R2, R3, each step of R4, R6 page joining and count, R7 order, tables, headers and footers, R5. AC-21 checks that a refused file is never extracted. `eval/extraction_accuracy.py` (skill recall downstream) is Phase 3 and has no target yet.
+Contract tests `tests/agents/test_ag3_extraction.py`, written by the build task before its code, with PDF and DOCX fixtures made at test time (`python-docx` for DOCX; a small hand-written PDF): R2, R3, each step of R4, R6 page joining and count, R7 order, tables, headers and footers, R5. AC-21 checks that a refused file is never extracted. `eval/extraction_accuracy.py` (skill recall downstream) was planned for Phase 3 and **was not built** (a known gap, recorded 2026-12-05); OCR accuracy alone is checked by `tests/test_s14_ocr_accuracy.py`.

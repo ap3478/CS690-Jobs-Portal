@@ -19,7 +19,7 @@ The first step of the document workflow: take the bytes the portal stored, confi
 
 `jobsboard.agents.intake.IntakeAgent`, class attribute `name = "intake"`.
 - Input `IntakeInput`: `document_id: str` (the run's subject; the Conductor builds it, D4).
-- Output `StoredFile`: `document_id`, `application_id`, `storage_key` (`quarantine/{application_id}/{document_id}`), `sha256` (lowercase hex), `size` (bytes), `detected_type` (`"pdf"`, `"docx"`, `"ole"`, `"unknown"`).
+- Output `StoredFile`: `document_id`, `application_id`, `storage_key` (`quarantine/{application_id}/{document_id}`), `sha256` (lowercase hex), `size` (bytes), `detected_type` (`"pdf"`, `"docx"`, `"ole"`, `"jpeg"`, `"png"` or `"unknown"`; the images since S-14, R1).
 - Reads the `documents` row the portal wrote (S-8 §5); writes only its own columns through `jobsboard.db.documents`.
 
 ## 5. Data
@@ -29,7 +29,7 @@ Reads `application_id`, `upload_key`, `size`, `sha256`. Writes `detected_type`, 
 - **R1 (type, by content only).** `detected_type` is `"pdf"` when the bytes start with `%PDF-` at offset 0; `"docx"` when they are a ZIP (`zipfile.is_zipfile`) whose entry list holds exactly-named `[Content_Types].xml` and `word/document.xml`; `"ole"` when they start with the OLE compound-file signature `D0 CF 11 E0 A1 B1 1A E1` (password-protected Office files and old `.doc`); `"jpeg"` when they start with `FF D8 FF`; `"png"` when they start with the 8-byte PNG signature `89 50 4E 47 0D 0A 1A 0A` (S-14 R1); otherwise `"unknown"`. Porter reads only the first bytes and the ZIP's entry list, never the entries' contents (zip bombs are AG-2's, R3 there).
 - **R2 (empty).** A 0-byte upload is `reject`, reason `"empty"`. Checked first.
 - **R3 (byte identity).** Porter re-reads the upload and recomputes its SHA-256 and size. If they differ from the portal's values, the step returns `retry` (storage trouble), and after the Conductor's last attempt the run fails.
-- **R4 (quarantine).** On `ok` the file is moved (`Storage.move`, an atomic rename) from `uploads/` to `quarantine/`, and only then is the row updated. Only AG-2 reads `quarantine/` (enforced by convention and a contract test that no other module opens a `quarantine/` key).
+- **R4 (quarantine).** On `ok` the file is moved (`Storage.move`, an atomic rename) from `uploads/` to `quarantine/`, and only then is the row updated. Only AG-2 reads `quarantine/`. This is enforced by convention only: no automated test checks that no other module opens a `quarantine/` key (a known gap; until 2026-12-05 this rule claimed such a contract test, which was never written).
 - **R5 (idempotent).** Keyed by `document_id`. If the row is already past `"received"`, Porter returns its stored outcome without touching storage: `ok` with the `StoredFile` for `quarantined` or `clean`, `reject` with the stored reason for `refused`. If the file is already in `quarantine/` but the row still says `"received"` (a crash between move and update), Porter finishes the update.
 - **R6 (refused bytes).** On `reject`, the upload is deleted from storage at once; the row keeps size, hash and reason.
 - **R7 (failures).** A missing upload file or a storage error is `retry` (then the run fails after the Conductor's last attempt, AC-31's pattern).
