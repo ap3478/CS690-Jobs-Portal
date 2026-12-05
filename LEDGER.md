@@ -2305,3 +2305,30 @@ checks:    Each row's commit, file and line references read back (api.py:430,
 evidence:  Handout 5c, 9
 risk:      The section still has to be copied into FINAL.md by whoever assembles it; until then
            the handout's "answers in FINAL.md" is not met.
+
+## Entry 102
+artifact:  docs/design/S-3.md: D2 now says fit score is the primary sort key within each group
+           and equal scores follow D5, with a note that it was corrected; §9 lists both the
+           Milestone 1 tests (passing since 5237cdb removed the skips) and the API tests in
+           tests/api/test_s3_api.py, and says the API AC-8 test is the one that checks R6
+           through the S-1 pipeline. Answers reviewer findings 2, 3 (the S-3.md part) and 4
+           (evidence/final/reviewer-report-s3.md). Branch abraham/s3-doc-fix.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Walk me thru fixing S-3.md D2"; he chose the wording for D2 ("primary sort
+           key, ties per D5") and for §9 ("list both test files") from drafted options;
+           prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Abraham wrote S-3.md in Milestone 1. The reviewer found D2 ("fit score is the only
+           sort key") contradicts D5 (ties by applied_at, then application_id), which Aditya
+           added on 2026-11-16 without changing D2; INV-13 and ranking.py:85-88 follow D5, so
+           only the doc was wrong. Claude Code added a one-line correction note to D2 that
+           Abraham had not asked for; he read the diff and approved it as shown. He chose not
+           to edit the stale "each test is skipped" docstring in the locked
+           tests/test_s3_ranking.py: it is a comment only, and editing a locked file needs its
+           own hand edit and ledger entry.
+checks:    git diff docs/design/S-3.md read back; the three API test names checked against
+           tests/api/test_s3_api.py (lines 22, 43, 63). No code or test changed.
+evidence:  S-3 AC-6, AC-7, AC-8; D2, D5; INV-13; reviewer findings 2 to 4
+risk:      tests/test_s3_ranking.py lines 3-5 still say each test is skipped (locked file, left
+           on purpose). Reviewer findings 1 (design edits in the build commit 5237cdb) and 5
+           (drifted line numbers in backend-design.md) are still open for FINAL.md.
