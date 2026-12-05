@@ -2287,3 +2287,21 @@ risk:      docs/openapi.json still lacks the error responses and typed success b
            generated from it would not know the 401/403/404/409/429 bodies. Nothing checks
            automatically that backend-design.md and the code stay in step; the next change
            relies on a contract-checker run.
+
+## Entry 101
+artifact:  docs/final/contract-check-answers.md: the answer to each of the 11 contract-check
+           findings (handout 5c), fixed with commit 892f10f or rejected with a one-line reason,
+           written as a section for FINAL.md, which does not exist yet. Branch
+           abraham/contract-check.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Same session as Entry 100.
+review:    The answers are Abraham's decisions from Entry 100; Claude Code wrote the table. It
+           first wrote that the checker had not read the design docs behind 9 and 11; the
+           report says it had not read portal.md (9) and had not checked auth/service.py (11),
+           so the sentence was corrected before committing.
+checks:    Each row's commit, file and line references read back (api.py:430,
+           web/routes.py:4-5, login-limit.md lines 22, 28, 52).
+evidence:  Handout 5c, 9
+risk:      The section still has to be copied into FINAL.md by whoever assembles it; until then
+           the handout's "answers in FINAL.md" is not met.
