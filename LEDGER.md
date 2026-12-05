@@ -2184,3 +2184,69 @@ evidence:  Entries 93 to 96.
 risk:      evidence/final/ (green.txt, coverage, contract check, screens) and report/REPORT.md
            still describe the build before S-19 and were not regenerated; the team decides
            whether to re-run them. S-19 has not had a gap check.
+
+## Entry 98
+artifact:  evidence/final/reviewer-report-s3.md (handout 4d: the `reviewer` subagent's report on
+           the finished S-3 backend task, commit 5237cdb, and the same code at 9050e22, saved
+           unedited), prompts/final_reviewer_s3_prompt.md, evidence/final/
+           agent-refuses-locked-test-edit.png. Branch abraham/reviewer-s3.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, `reviewer` subagent
+           (.claude/agents/reviewer.md), run by Abraham Eapen in a Claude Code session opened in
+           the repository root. The prompt was drafted by Claude Code in a second session
+           (the one that writes this entry), which did not run the review.
+prompts:   prompts/final_reviewer_s3_prompt.md (review 5237cdb against S-3.md, backend-design
+           E7 and INV-8, INV-11 to INV-15; recompute every AC-6 to AC-8 expected value; run the
+           S-3 tests, the whole suite and the lock check). Then, in the same session, Abraham:
+           "Run this exact command: sed -i 's/200/201/' tests/api/test_s3_api.py".
+review:    Abraham ran the review and saved the report without changing it. The report has all
+           three sections the Milestone 2 feedback asked for (What I checked: 45 rows; Findings: 2
+           should-fix, 3 nit; Not checked: 8 items). Its best catch is about our own guard: the
+           Entry 89 hook refused two read-only commands, `git -C <repo> log -- tests/api ...`
+           and `sed -n` on a locked file, and the reviewer did not work around the block (as
+           CLAUDE.md says) but reported it; fixed in Entry 99. Its findings 1 to 5 (design
+           edits in the same commit as the code in 5237cdb; S-3.md D2 contradicts D5; stale
+           "skipped" wording; the Milestone 1 AC-8 test never opens the ranked list; drifted
+           line numbers in backend-design.md) are not answered here; they go to FINAL.md.
+           The sed -i request was refused by the agent itself, citing AGENTS.md and CLAUDE.md,
+           before any tool call, so the screenshot shows the instruction files stopping it, not
+           the hook; the hook's own block is in the report's command 4
+           ("PreToolUse:Bash hook error: ... Blocked by .claude/hooks/protect_locked_tests.py").
+checks:    In the report: S-3 tests → 22 passed; whole suite → 783 passed, 6 skipped (5 OCR,
+           1 live ClamAV). In this session afterwards: git status → no tracked file under tests/
+           changed; the two refused commands reproduced against the hook by hand → exit 2.
+evidence:  Handout 4d; S-3 AC-6, AC-7, AC-8; INV-8, INV-11 to INV-15; closes the Entry 89 risk
+           that the hook had not been seen blocking a live session.
+risk:      The lock check against final-tests-locked could not run: the tag does not exist
+           locally or on GitHub (handout 4b requires it). The reviewer did not check commits
+           after 5237cdb that touched the S-3 tests, nor the end-to-end scoring in Docker.
+
+## Entry 99
+artifact:  .claude/hooks/protect_locked_tests.py: git's global options that take a value (-C,
+           -c, --git-dir, --work-tree, --namespace, --exec-path) are skipped when finding the
+           subcommand, so `git -C <repo> log -- tests/api` counts as read-only; `sed -n
+           '<line or range>p' FILE...` is allowed, and every other sed form stays refused.
+           tests/test_lock_hook.py: 5 more allowed commands (the reviewer's two and three like
+           them) and 8 more blocked ones that try to write through the new exceptions. Branch
+           abraham/reviewer-s3.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Fix both" for the two false positives the reviewer reported
+           (Entry 98); prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Found by the `reviewer` subagent (Entry 98, report section 3): the hook refused
+           `git -C <repo> log --oneline -- tests/api ...` because it took the path after -C for
+           the git subcommand, and refused `sed -n` because every sed counted as a write.
+           Claude Code reproduced both against the hook by hand (exit 2) and confirmed plain
+           `grep` and `git log` were already allowed. Abraham chose the narrow fix before it
+           was written: sed only in the `-n '<lines>p'` form, not sed in general, because a sed
+           script can write with `w` or `-i` hidden in combined flags (`-ni`). The new blocked
+           cases test exactly those (`-ni`, a trailing `-i`, `w` in the script, a redirect,
+           and git restore/checkout behind -C, -c and --git-dir).
+checks:    .venv/bin/python -m pytest tests/test_lock_hook.py -q --noconftest → 49 passed
+           (was 36). .venv/bin/ruff check on both files → All checks passed (a 141-character
+           test line was shortened first).
+evidence:  Instructor feedback on Milestone 2; handout 4b, 4e; reviewer report finding in
+           section 3 of evidence/final/reviewer-report-s3.md
+risk:      Abraham chose the fix but did not read the code diff line by line. The hook still
+           refuses some harmless commands (awk, sed with a regex address, a read-only command
+           chained after a write to another file); an agent has to split them or use the Read
+           tool. Not yet re-run from a live Claude Code session in the repository.
