@@ -1,0 +1,5 @@
+# Code owners for the whole repository.
+# Any ONE of these people can give the approving review that the "main" branch
+# rule requires. GitHub never counts a PR author's own approval, so a PR by one
+# owner needs an approval from one of the others.
+* @AbrahamEapen @kverma19863020 @ap3478
