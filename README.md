@@ -11,7 +11,7 @@ This repository (`ap3478/CS690-Jobs-Portal`) is the project's home from the fina
 | Phase | What exists |
 | --- | --- |
 | Milestone 1 (commit `bb755b7`) | S-1 status pipeline built and tested; S-3 ranking designed with skipped tests. |
-| Final phase | Built: all 18 backlog stories (AC-1 to AC-34 pass), the stage-agent workflow below, the portal (web pages for applicants, recruiters and hiring managers), and the sign-in limit (A-22). Designed in `docs/design/`, planned in `docs/plans/implementation_plan_v2.md`; tests and CI as below. |
+| Final phase | Built: all 19 backlog stories (AC-1 to AC-37 pass), the stage-agent workflow below, the portal (web pages for applicants, recruiters, hiring managers and support admins), the sign-in limit (A-22), and the IT/support workflow monitor with agent health (S-19, added 2026-12-01). Designed in `docs/design/`, planned in `docs/plans/implementation_plan_v2.md`; tests and CI as below. |
 
 ## Run it
 
@@ -38,7 +38,7 @@ Then one command each, in this order:
 | --- | --- | --- |
 | Install everything | `make install` | Creates `.venv`, installs the pinned `requirements.txt`, and creates `.env` from `.env.example` with a fresh `ERASURE_HASH_KEY` (an existing `.env` is left alone). |
 | Start the whole system (page and backend) | `make up` | Builds the image and starts PostgreSQL, ClamAV, Mailpit, the migrations, the API and portal, and the worker in Docker, and waits until the API answers. The first start downloads ClamAV signatures (a few minutes). On the first run Compose may print `Error pull access denied for jobsboard` once: it tries to pull the local `jobsboard:dev` image before building it, and the build then succeeds, so ignore that line. Portal: <http://localhost:8000/>; API docs: <http://localhost:8000/docs>. |
-| Load demo data | `make seed` | Adds the demo offices and the six `@example.com` accounts (password: `JOBSBOARD_SEED_PASSWORD` in `.env`). Safe to run again. |
+| Load demo data | `make seed` | Adds the demo offices and the seven `@example.com` accounts (password: `JOBSBOARD_SEED_PASSWORD` in `.env`). Safe to run again. |
 | Run every test | `make test` | Starts the database if needed and runs all tests (unit, acceptance, `tests/api/`, characterization, property) against the separate `jobsboard_test` database, failing below 80% line coverage. |
 
 Also: `make down` stops everything (data is kept in Docker volumes), `make restart` restarts the
@@ -86,7 +86,7 @@ With Docker running and `.env` filled in (`cp .env.example .env`; set `COMPOSE_D
 ./demo.sh
 ```
 
-It starts everything in Docker (database, ClamAV, Mailpit, migrations, app, worker), seeds the `@example.com` demo accounts, and runs a narrated walkthrough against the live API: a posting with an assigned hiring manager; three employees (US, UK, Ireland) applying after the privacy notice; a Word resume, an OCR'd PNG scan, and a UK resume held for review and approved through `POST /workflow-runs/{run_id}/approve`; scores, explanations and the ranked list; the manager's comparison with their own report hidden; a rejection with the stage reached and a feedback contact, a withdrawal, and an erasure; and the applicants' notices. The first run takes a few minutes (building the image and downloading ClamAV signatures). Afterwards the system keeps running: open the portal at <http://localhost:8000/> and sign in as `recruiter.us@example.com`, `applicant.us@example.com`, `applicant.uk@example.com` or `manager.us@example.com` with the seed password from your `.env`; explore the JSON API at <http://localhost:8000/docs>; read alert emails at <http://localhost:8025>; stop with `docker compose down`.
+It starts everything in Docker (database, ClamAV, Mailpit, migrations, app, worker), seeds the `@example.com` demo accounts, and runs a narrated walkthrough against the live API: a posting with an assigned hiring manager; three employees (US, UK, Ireland) applying after the privacy notice; a Word resume, an OCR'd PNG scan, and a UK resume held for review and approved through `POST /workflow-runs/{run_id}/approve`; scores, explanations and the ranked list; the manager's comparison with their own report hidden; a rejection with the stage reached and a feedback contact, a withdrawal, and an erasure; and the applicants' notices. The first run takes a few minutes (building the image and downloading ClamAV signatures). Afterwards the system keeps running: open the portal at <http://localhost:8000/> and sign in as `recruiter.us@example.com`, `applicant.us@example.com`, `applicant.uk@example.com`, `manager.us@example.com` or `support.admin@example.com` (the workflow monitor) with the seed password from your `.env`; explore the JSON API at <http://localhost:8000/docs>; read alert emails at <http://localhost:8025>; stop with `docker compose down`.
 
 The portal ([design](docs/design/portal.md)) is server-rendered HTML with plain forms and no JavaScript: applicants browse jobs, read the privacy notice and apply, upload resumes, withdraw or erase; recruiters create postings, work the ranked list and pipeline, and approve or refuse held resumes; hiring managers compare their shortlisted candidates.
 
@@ -100,10 +100,11 @@ flowchart TB
         R[HR recruiter]
         A[Employee / applicant]
         H[Hiring manager]
+        S[IT / support admin]
     end
 
     subgraph Portal["Portal (FastAPI + Jinja2)"]
-        UI[Web UI and JSON API<br/>auth and roles, postings,<br/>S-1 pipeline rules, ranked list,<br/>workflow page, erasure request]
+        UI[Web UI and JSON API<br/>auth and roles, postings,<br/>S-1 pipeline rules, ranked list,<br/>workflow page, erasure request,<br/>workflow monitor and agent health]
     end
 
     subgraph Worker["Worker process"]
@@ -126,7 +127,7 @@ flowchart TB
         LLM[LLM API<br/>redacted text only]
     end
 
-    R & A & H --> UI
+    R & A & H & S --> UI
     UI -- start workflow --> DB
     C -- claim job / record step --> DB
     C --> AG1 & AG2 & AG3 & AG4 & AG5 & AG6 & AG7 & AG8 & AG9
@@ -147,6 +148,17 @@ flowchart TB
 - **No agent decides an outcome.** Agents store, scan, redact, score, flag or refuse a file. Only a recruiter moves an applicant's stage.
 - **LLMs see redacted text only,** and only Scout and Narrator (plus Warden's optional classifier) may call one. Every LLM step has a non-LLM fallback and is mocked in tests.
 - **The Conductor records every step,** retries temporary failures three times with backoff, pauses for review, and cancels a run if the applicant asks for erasure.
+
+## Workflow monitor and agent health (IT and support)
+
+Sign in as `support.admin@example.com` to open **Workflow monitor** (`/admin/workflows`). The page is read only and covers every application:
+
+- **Agent health.** One card per service (database, ClamAV, file storage, worker and queue, LLM) and one per agent step, each Healthy, Degraded, Down or Idle with the reason, failure rate and last success.
+- **Runs by status** and the number of queued jobs.
+- **Per-agent table:** attempts, pass rate, retries, rejections, reviews, average and slowest time.
+- **Recent runs**, each with a colour-coded strip of its steps (passed, retrying, failed, needs review, queued, not reached) and every attempt on request.
+
+It never shows resume text, step outputs, input hashes or applicant names. The thresholds are settings (`HEALTH_*` in `.env.example`, A-23). JSON: `GET /admin/workflow-runs` and `GET /admin/health`. Design: [`docs/design/S-19.md`](docs/design/S-19.md), [ADR 0003](docs/adr/0003-agent-health-computed-on-read.md).
 
 ## Workflows
 
@@ -181,7 +193,7 @@ flowchart LR
 
 | ID | Name | What it does | Uses an LLM? | Stories | Design doc |
 | --- | --- | --- | --- | --- | --- |
-| — | **Conductor** (orchestrator) | Runs each workflow's steps in order, claims jobs from PostgreSQL, records every step, retries temporary failures (3 attempts), pauses runs for review, and cancels runs for erased applicants. Shows each step on the recruiter's workflow page. | No | S-18 | [`architecture.md`](docs/design/architecture.md) |
+| — | **Conductor** (orchestrator) | Runs each workflow's steps in order, claims jobs from PostgreSQL, records every step, retries temporary failures (3 attempts), pauses runs for review, and cancels runs for erased applicants. Shows each step on the recruiter's workflow page, and every run and each agent's health on the support admin's workflow monitor (S-19). | No | S-18, S-19 | [`architecture.md`](docs/design/architecture.md) |
 | AG-1 | **Porter** (intake) | Receives the upload, checks its real type by magic bytes (PDF, DOCX, and since S-14 JPEG or PNG), size and encryption, stores the exact bytes in `quarantine/`, and records the SHA-256 hash. | No | S-8, S-15 | [`AG-1.md`](docs/design/AG-1.md) |
 | AG-2 | **Sentinel** (security scan) | Scans the quarantined file with ClamAV and structural checks (DOCX macros, PDF JavaScript, zip bombs). Clean files move to `clean/`; anything else is refused before any person or agent opens it. | No | S-15 | [`AG-2.md`](docs/design/AG-2.md) |
 | AG-3 | **Scribe** (extraction) | Pulls plain text out of the clean PDF or DOCX, and since S-14 reads JPEG and PNG scans and image-only PDFs with Tesseract OCR (English); too little text goes to a recruiter's review. | No | S-8, S-14 | [`AG-3.md`](docs/design/AG-3.md) |
@@ -243,8 +255,9 @@ PYTHONPATH=src python -m jobsboard.seed      # needs JOBSBOARD_SEED_PASSWORD in 
 | `applicant.us@example.com` | applicant (manager: `manager.us`) | New York (HQ), US |
 | `applicant.uk@example.com` | applicant | London, GB |
 | `applicant.ie@example.com` | applicant | Dublin, IE |
+| `support.admin@example.com` | support admin (workflow monitor only) | New York (HQ), US |
 
-All use the password in `JOBSBOARD_SEED_PASSWORD`. Sign in with `POST /auth/login` (`{"email", "password"}`); the API sets an HttpOnly session cookie that lasts 8 hours. Moving a stage, the pipeline view and the workflow page are recruiter-only. HR admin: `PYTHONPATH=src python -m jobsboard.users add|set-password|move-office ...` (passwords are typed at a prompt).
+All use the password in `JOBSBOARD_SEED_PASSWORD`. Sign in with `POST /auth/login` (`{"email", "password"}`); the API sets an HttpOnly session cookie that lasts 8 hours. Moving a stage, the pipeline view and the workflow page are recruiter-only. The workflow monitor and agent health (`/admin/workflows`, `GET /admin/workflow-runs`, `GET /admin/health`) are support-admin-only and read only (S-19). HR admin: `PYTHONPATH=src python -m jobsboard.users add|set-password|move-office ...` (passwords are typed at a prompt).
 
 ## Run with Docker (the whole system)
 
@@ -325,8 +338,8 @@ docker build -t jobsboard:ci . && docker run --rm -v /var/run/docker.sock:/var/r
 | `docs/proposal_followup.md` | Approval items and scope changes since the proposal | 1 |
 | `docs/interviews/` | Interview questions, raw notes INT-01 to INT-05, participation table, compliments and predictions, lesson learned | 2 |
 | `evidence/evidence_log.md` | E, A, and Q evidence log | 3 |
-| `backlog/backlog.md` | Stories S-1 to S-18, evidence trace, INVEST, AC-1 to AC-34, ranking and cut line | 4 |
-| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-10.md`, `S-12.md`, `S-13.md`, `S-14.md`, `S-17.md`, `portal.md` (web pages), `login-limit.md` (sign-in limit); gap-check replies and adjudication (S-1 to S-14, S-17, AG-1 to AG-9, portal, login limit); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
+| `backlog/backlog.md` | Stories S-1 to S-19, evidence trace, INVEST, AC-1 to AC-37, ranking and cut line | 4 |
+| `docs/design/` | Design docs `S-1.md`, `S-3.md`, `S-4.md`, `S-6.md`, `S-7.md`, `S-8.md`, `S-2.md`, `S-5.md`, `S-9.md`, `S-11.md`, `S-10.md`, `S-12.md`, `S-13.md`, `S-14.md`, `S-17.md`, `S-19.md` (workflow monitor and agent health), `portal.md` (web pages), `login-limit.md` (sign-in limit); gap-check replies and adjudication (S-1 to S-14, S-17, AG-1 to AG-9, portal, login limit); `architecture.md` (stage-agent workflow), agent docs `AG-1.md` to `AG-9.md`, and `compliance-sources.md` (official GDPR sources) | 5 |
 | `docs/plans/implementation_plan_v2.md` | Final implementation plan (agent workflow, UK/EU compliance, offices) | final |
 | `docs/plans/S-1-plan.md` | Agent-written build plan for S-1 | 6c |
 | `src/jobsboard/` | Application code; `db/` holds the PostgreSQL models, stores and Alembic migrations; `web/` the portal (routes, templates, stylesheet) | 6d |

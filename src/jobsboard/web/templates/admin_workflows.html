@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Workflow monitor{% endblock %}
+{% block content %}
+<form class="filters" method="get" action="/admin/workflows" aria-label="Filter runs">
+  <div><label for="f-workflow">Workflow</label>
+    <select id="f-workflow" name="workflow"><option value="">All</option>
+      {% for w in workflows %}<option value="{{ w }}"{% if chosen.workflow == w %} selected{% endif %}>{{ w|cap }}</option>{% endfor %}
+    </select></div>
+  <div><label for="f-status">Run status</label>
+    <select id="f-status" name="status"><option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}"{% if chosen.status == s %} selected{% endif %}>{{ s|cap }}</option>{% endfor %}
+    </select></div>
+  <div><label for="f-window">Started in</label>
+    <select id="f-window" name="window">
+      {% for w in windows %}<option value="{{ w }}"{% if chosen.window == w %} selected{% endif %}>{{ {"1h": "Last hour", "24h": "Last 24 hours", "7d": "Last 7 days", "all": "All time"}[w] }}</option>{% endfor %}
+    </select></div>
+  <div><button type="submit">Apply</button></div>
+</form>
+
+<h2>Agent health {% set ov = health_states[health.overall] %}<span class="badge {{ ov[1] }}">{{ ov[0] }}</span></h2>
+<p class="hint">Checked {{ health.checked_at|when }}. Agents are judged on the last hour of attempts, their queue and the services they need.</p>
+<ul class="health deps" aria-label="Services">
+  {% for d in health.dependencies %}{% set label, tone = health_states[d.status] %}
+  <li class="{{ tone }}"><span class="name">{{ {"database": "Database", "scanner": "Virus scanner (ClamAV)", "storage": "File storage", "worker": "Worker and queue", "llm": "LLM provider"}.get(d.name, d.name|cap) }}</span>
+    <span class="badge {{ tone }}">{{ label }}</span><small>{{ d.detail }}</small></li>
+  {% endfor %}
+</ul>
+{% for wf, rows in health.agents|groupby("workflow") %}
+<h3>{{ wf|cap }} workflow</h3>
+<ul class="health" aria-label="{{ wf|cap }} agents">
+  {% for a in rows %}{% set label, tone = health_states[a.status] %}
+  <li class="{{ tone }}"><span class="name">{{ a.step|cap }}</span>
+    <span class="badge {{ tone }}">{{ label }}</span>
+    <small>{{ a.reason }}</small>
+    {% if a.failure_rate is not none %}<small>Failure rate {{ (100 * a.failure_rate)|round|int }}%</small>{% endif %}
+    <small>{% if a.last_success_at %}Last success {{ a.last_success_at|when }}{% else %}No success yet{% endif %}</small>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+
+<h2>Runs by status</h2>
+<div class="tiles" role="list">
+  {% for s, n in view.summary.runs_by_status.items() %}
+  <div class="tile tone-{{ run_tones[s] }}" role="listitem"><b>{{ n }}</b><span>{{ s|cap }}</span></div>
+  {% endfor %}
+  <div class="tile tone-info" role="listitem"><b>{{ view.summary.queued_jobs }}</b><span>Jobs queued</span></div>
+</div>
+
+<h2>Agents</h2>
+{% if view.agents %}
+<div class="scroll"><table class="wide">
+  <thead><tr><th scope="col">Workflow</th><th scope="col">Agent step</th><th scope="col">Attempts</th><th scope="col">Passed</th>
+    <th scope="col">Retried</th><th scope="col">Rejected or refused</th><th scope="col">Needs review</th><th scope="col">Average</th><th scope="col">Slowest</th></tr></thead>
+  <tbody>
+  {% for a in view.agents %}
+  {% set passed = a.ok + a.approved %}
+  <tr><td>{{ a.workflow|cap }}</td><td>{{ a.step|cap }}</td><td>{{ a.attempts }}</td>
+    <td><span class="badge ok">{{ passed }} ({{ (100 * passed / a.attempts)|round|int }}%)</span></td>
+    <td>{% if a.retry %}<span class="badge warn">{{ a.retry }}</span>{% else %}0{% endif %}</td>
+    <td>{% if a.reject + a.refused %}<span class="badge bad">{{ a.reject + a.refused }}</span>{% else %}0{% endif %}</td>
+    <td>{% if a.needs_review %}<span class="badge warn">{{ a.needs_review }}</span>{% else %}0{% endif %}</td>
+    <td>{{ a.avg_ms|ms }}</td><td>{{ a.max_ms|ms }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No agent attempts in this period.</p>
+{% endif %}
+
+<h2>Recent runs <small>(newest first, up to 50)</small></h2>
+{% for r in view.runs %}
+<section class="card">
+  <div class="run-head">
+    <h3>{{ r.workflow|cap }}</h3>
+    <span class="badge {{ run_tones[r.status] }}">{{ r.status|cap }}</span>
+    <small>Started {{ r.started_at|when }}{% if r.duration_ms is not none %} · took {{ r.duration_ms|ms }}{% endif %}</small>
+  </div>
+  <small>Run <span class="mono">{{ r.run_id }}</span> · subject <span class="mono">{{ r.subject_id }}</span></small>
+  {% if r.reason %}<p class="note{% if r.status in ('failed', 'rejected') %} bad{% elif r.status == 'paused' %} warnbox{% endif %}">{{ r.reason }}</p>{% endif %}
+  <ol class="strip" aria-label="Agent steps in order">
+    {% for st in r.steps %}
+    {% set label, tone = states.get(st.state, (st.state|cap, "idle")) %}
+    <li class="{{ tone }}"{% if st.error %} title="{{ st.error }}"{% endif %}>
+      <span class="name">{{ loop.index }}. {{ st.step|cap }}</span>
+      <span class="badge {{ tone }}">{{ label }}</span>
+      {% if st.attempts %}<small>{{ st.attempts }} attempt{{ "s" if st.attempts != 1 }} · {{ st.duration_ms|ms }}</small>{% endif %}
+      {% if st.error and st.state in ("failed", "retrying", "rejected", "needs_review", "refused") %}<span class="err">{{ st.error }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if r.attempts %}
+  <details><summary>All {{ r.attempts|length }} attempts</summary>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Attempt</th><th scope="col">Result</th><th scope="col">Error or reason</th><th scope="col">Started</th><th scope="col">Took</th></tr></thead>
+      <tbody>
+      {% for a in r.attempts %}
+      <tr><td>{{ a.step|cap }}</td><td>{{ a.attempt }}</td><td>{{ a.status|cap }}</td><td>{{ a.error or "" }}</td><td>{{ a.started_at|when }}</td><td>{{ a.duration_ms|ms }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </details>
+  {% endif %}
+</section>
+{% else %}
+<p>No runs match these filters.</p>
+{% endfor %}
+{% endblock %}

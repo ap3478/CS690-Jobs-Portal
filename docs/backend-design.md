@@ -41,7 +41,7 @@ them. Ids are server-set `uuid4().hex` strings of 32 characters unless stated.
 | `email` | text | yes | **unique** | stored lower case (check `ck_users_email_lower`) |
 | `password_hash` | text | yes | | Argon2id; never returned |
 | `display_name` | text | yes | | |
-| `role` | varchar(16) | yes | | `recruiter`, `applicant` or `hiring_manager` (check `ck_users_role`) |
+| `role` | varchar(16) | yes | | `recruiter`, `applicant`, `hiring_manager` or `support_admin` (check `ck_users_role`; `support_admin` added 2026-12-01, migration `0020_support_admin.py`) |
 | `manager_id` | varchar(32) → `users.id` | no | | never the user's own id (check `ck_users_not_own_manager`) |
 | `office_id` | varchar(32) → `offices.id` | yes | | |
 | `created_at` | timestamptz | yes | | server default `now()` |
@@ -118,6 +118,8 @@ page: the portal calls the same functions as the API (portal.md R1).
 | INV-9 | No two accounts share an email (compared lower case). | auth | DB | `users.email` unique and `ck_users_email_lower` (migration `0003_accounts.py`) |
 | INV-10 | A posting's skills are unique after `strip().casefold()`. | S-6 §5, S-3 D1 | DB | unique (`posting_id`, `normalized`) on `posting_skills` (migration `0004_postings.py`) |
 | INV-11 | Only a signed-in recruiter can move a stage or read the pipeline or the ranked list. | S-1 D5, S-3 D4 | Code | `require_role(Role.RECRUITER)` (`auth/web.py:96`) on each endpoint (`api.py:179`, `api.py:203`, `api.py:211`): 401 signed out, 403 other roles |
+| INV-16 | Only a signed-in support admin can read the workflow observability view (E8). It never returns a step's output or input hash, and reading it changes no stored data. | Support admin observability (2026-12-01) | Code | `require_role(Role.SUPPORT_ADMIN)` on `GET /admin/workflow-runs` (`api.py`): 401 signed out, 403 other roles; `orchestrator/observability.py` selects only the columns listed in §3.4 and only reads |
+| INV-17 | Only a signed-in support admin can read agent health (E9). It reads no step output, input hash or file content, and changes no stored data; its one outside call is a ClamAV `PING`. | Agent health (2026-12-01) | Code | `require_role(Role.SUPPORT_ADMIN)` on `GET /admin/health` (`api.py`): 401 signed out, 403 other roles; `orchestrator/health.py` only reads |
 
 Rules on what the ranked list returns. These are not stored, but every response must keep them,
 and they are tested the same way:
@@ -167,6 +169,63 @@ Errors are checked in this order on every row: 401, 403, 422 (request model), 40
 
 Status codes used by these endpoints: 200, 201, 401, 403, 404, 409, 422, 429. `tests/api/` has at
 least one test per AC and per error code.
+
+### 3.4 Support admin observability (added 2026-12-01)
+
+An IT or support admin (role `support_admin`) watches every agent run across the system. This is
+story S-19 (`docs/design/S-19.md`, AC-35 to AC-37), not part of S-1 or S-3: the team approved it on
+2026-12-01 (ledger entry 93). A support admin
+can only read this view; every other endpoint answers 403 for the role, as before.
+
+| # | Method and path | Query | Success | Errors | Rules |
+| --- | --- | --- | --- | --- | --- |
+| E8 | `GET /admin/workflow-runs` (support admin) | all optional: `workflow` (`document`, `posting_change`, `erasure`, `stage_changed` or `notification`); `status` (`running`, `paused`, `done`, `failed`, `rejected` or `cancelled`); `since` (ISO 8601 date-time: runs started at or after it); `limit` (1 to 200, default 50) | 200 `{"summary": {"runs_by_status": {"running", "paused", "done", "failed", "rejected", "cancelled": int}, "queued_jobs": int}, "agents": [{"workflow", "step", "attempts", "ok", "retry", "reject", "needs_review", "approved", "refused": int, "avg_ms", "max_ms": int \| null}], "runs": [{"run_id", "workflow", "subject_id", "status", "current_step", "reason", "started_at", "finished_at", "duration_ms", "steps": [{"step", "state", "attempts", "error", "started_at", "finished_at", "duration_ms"}], "attempts": [{"step", "attempt", "status", "error", "started_at", "finished_at", "duration_ms"}]}]}` | 401 `not_signed_in`; 403 `forbidden`; 422 a bad query value (FastAPI list) | INV-16 |
+
+- `summary` and `agents` count every run that matches `workflow` and `since` (all statuses);
+  `runs` also applies `status` and `limit`, newest first. `queued_jobs` counts the `jobs` rows of
+  those runs. `agents` has one row per workflow step that has at least one attempt, in workflow
+  order; `avg_ms` and `max_ms` are over those attempts.
+- `steps` lists every step of the run's workflow in order, with `state` one of `passed` (last
+  attempt `ok`), `approved` (a reviewer approved it), `retrying` (last attempt `retry` and the run
+  is still running), `failed` (last attempt `retry` and the run has ended), `rejected`,
+  `needs_review`, `refused`, `queued` (the run's current step, not yet attempted) or
+  `not_reached`. `attempts` is that step's number of attempts; the times are the first attempt's
+  start and the last attempt's finish; `duration_ms` is the sum of its attempts' durations.
+- Never returned: a step's `output` and `input_hash` (they can hold or point to personal data),
+  and applicant names. A run is identified by `run_id` and `subject_id` only.
+
+The portal shows E8 at `/admin/workflows` (support admin only), colour-coded by `state`, with the
+state's name always written next to the colour.
+
+#### Agent health (added 2026-12-01)
+
+Approved by X on 2026-12-01 together with its default thresholds (ledger entry 95).
+
+| # | Method and path | Query | Success | Errors | Rules |
+| --- | --- | --- | --- | --- | --- |
+| E9 | `GET /admin/health` (support admin) | none | 200 `{"checked_at", "overall": "healthy" \| "degraded" \| "down", "dependencies": [{"name", "status", "detail"}], "agents": [{"workflow", "step", "status", "reason", "attempts_last_window": int, "failure_rate": float \| null, "last_success_at": str \| null, "oldest_due_seconds": int \| null, "depends_on": [str]}]}` | 401 `not_signed_in`; 403 `forbidden` | INV-17 |
+
+- **Dependencies**, in this order, each `up`, `degraded`, `down` or `not_configured`:
+  `database` (`SELECT 1`); `scanner` (ClamAV `PING`, timeout `HEALTH_PING_TIMEOUT_SECONDS`, 2);
+  `storage` (bytes used against the limit: `degraded` at `STORAGE_WARN_PERCENT`, `down` at 100%);
+  `worker` (`down` when a due, unclaimed job has waited more than `HEALTH_MAX_QUEUE_WAIT_SECONDS`,
+  300; `degraded` when a claimed job's lock has expired); `llm` (`not_configured` while no provider
+  is wired in, Q-13).
+- **Agents**: one row per step of every registered workflow, in workflow order. Over the last
+  `HEALTH_WINDOW_MINUTES` (60), with failures counted as attempts with status `retry`:
+  - `down`: a dependency in `depends_on` is `down`, or the step's last
+    `HEALTH_DOWN_AFTER_FAILURES` (5) attempts in the window all have status `retry`;
+  - `degraded`: `failure_rate` is at least `HEALTH_DEGRADED_FAILURE_RATE` (0.2), or the step's
+    oldest due, unclaimed job has waited more than `HEALTH_MAX_QUEUE_WAIT_SECONDS`;
+  - `idle`: no attempts in the window and no due job;
+  - `healthy`: otherwise.
+  `reason` says which rule decided, in words. `depends_on` is `scanner` and `storage` for
+  `security_scan`, `storage` for `intake` and `extraction`, and empty for the rest.
+- `overall` is the worst of the agents and the dependencies, counting `idle` and
+  `not_configured` as healthy.
+- The thresholds are settings (`settings.py`), read from the environment, with the defaults above.
+
+The portal shows E9 at the top of `/admin/workflows`, colour-coded, with the status written out.
 
 ### 3.3 Spec layer
 

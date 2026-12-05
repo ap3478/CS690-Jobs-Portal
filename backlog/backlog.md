@@ -13,6 +13,7 @@ Named settings stand for values the interviews did not settle. No criterion pick
 | `DATA_REGION` | Region where the database and file storage run | Plan default is one EU region; Q-11 |
 | `LLM_PROVIDERS` (with a `uk_eu_approved` flag each) | Which LLM providers may receive redacted text for UK and EU candidates | Q-13 |
 | `W_REQ`, `W_PREF` | Weights of required and preferred skills in the fit score | A-11 |
+| `HEALTH_WINDOW_MINUTES`, `HEALTH_DOWN_AFTER_FAILURES`, `HEALTH_DEGRADED_FAILURE_RATE`, `HEALTH_MAX_QUEUE_WAIT_SECONDS`, `HEALTH_PING_TIMEOUT_SECONDS` | When S-19 calls an agent down, degraded or idle | Set to 60, 5, 0.2, 300 and 2 by the product owner, A-23 (2026-12-01); no evidence |
 
 ## 4a, 4b. Stories and evidence trace
 
@@ -36,6 +37,7 @@ Named settings stand for values the interviews did not settle. No criterion pick
 | S-16 | As an **internal applicant in the UK or the EU**, I want my identifying and sensitive details removed before any automated processing, and my data kept and handled under my jurisdiction's rules, so that applying internally does not expose my personal data. | E-20 (applicants worry their data stays on file). Rests also on A-8 and A-9; new scope, see `docs/proposal_followup.md`. |
 | S-17 | As an **HR recruiter**, I want every employee and every posting to belong to an office (US headquarters, UK or EU), so that the right privacy notice and data rules apply to each application without anyone choosing them by hand. | **Assumption**, rests on A-8. |
 | S-18 | As an **HR recruiter**, I want to see each processing step of an application (scan, extraction, compliance, scoring) with its status, and to approve or refuse anything held for review, so that no application is silently stuck or dropped. | **Assumption**, a design need of the agent workflow (`docs/design/architecture.md`). Supports E-12 indirectly: a stuck or failed step would otherwise leave an applicant out of the ranked list. |
+| S-19 | As an **IT or support admin**, I want one page that shows every workflow run with each agent step's status, attempts and timing, and whether each agent and the services it needs are healthy, so that I can see a stuck, failing or down agent before recruiters notice missing applications. | **Assumption**, a design need of running the agent workflow, requested by the product owner (ap3478) on 2026-12-01. Supports E-12 indirectly, as S-18 does. Thresholds rest on A-23. |
 
 ## 4c. INVEST check
 
@@ -61,6 +63,7 @@ P = pass. Each fail names the specific problem.
 | S-16 | **Fail:** depends on S-17 for the jurisdiction and on S-8 for the text. | **Fail:** retention values and review rules wait on Q-10 and Q-15. | P | **Fail:** the size of the special-category rules is unknown until fixture resumes are written. | **Fail:** covers notice, redaction, flags, retention and the LLM flag; split the special-category flags out if time runs short (§4e). | P |
 | S-17 | P | P | **Fail:** rests on A-8, not on interview evidence. | P | P | P |
 | S-18 | P | P | **Fail:** no interview supports a step view; its value is that no application is lost. | P | P | P |
+| S-19 | **Fail:** depends on S-18's Conductor tables. | P | **Fail:** no interview supports it; its value is operational. | P | P | P |
 
 ## 4d. Acceptance criteria
 
@@ -100,8 +103,11 @@ P = pass. Each fail names the specific problem.
 | AC-32 | S-18 | an application is held for review at the compliance step | the recruiter approves it | the run continues through scoring, and the application appears in the posting's ranked list |
 | AC-33 | S-18 | an application's document workflow has not finished | the applicant requests erasure | the run is cancelled and no later step writes any data for that application |
 | AC-34 | S-9 | an applicant's application has finished its document workflow | they request erasure and it completes | no database table holds a row for that application (including workflow steps and skills), no stored object remains under `quarantine/` or `clean/`, and the audit log holds one erasure record with no personal data |
+| AC-35 | S-19 | a document run that retried the security scan once and is held for review at extraction | a support admin opens the workflow monitor | the run shows intake and security scan as passed (security scan with 2 attempts and their total time), extraction as needs review, and every later step as not reached, in workflow order |
+| AC-36 | S-19 | the virus scanner does not answer | a support admin opens agent health | the scanner shows as down, the security scan agent shows as down with the reason "Needs scanner, which is down", and the overall status is down |
+| AC-37 | S-19 | a recruiter, hiring manager or applicant is signed in | they ask for the workflow monitor or agent health | they get 403 `forbidden`; and no response to a support admin ever contains a step's output or input hash |
 
-Q entries are not quietly settled. AC-21 to AC-34 pick no retention value (Q-10), transfer basis (Q-11), cross-border file access rule (Q-12), approved LLM provider (Q-13; AC-27 uses the default of none), refused-file audience (Q-14), or review list beyond the two kinds in AC-24 (Q-15). AC-2 and AC-4 apply A-2 and A-3, which are explicit, logged assumptions. AC-16 records Withdrawn separately from Rejected, which E-6 supports; it leaves open who sets it and whether it can be reopened (Q-4). No criterion moves an application out of Offer (Q-3), orders tied scores (Q-6), overrides a flag (Q-5), matches synonyms (Q-9), or picks a stage at which a manager is told (Q-7). AC-10 covers only submission, which INT-04:P12 supports.
+Q entries are not quietly settled. AC-21 to AC-37 pick no retention value (Q-10), transfer basis (Q-11), cross-border file access rule (Q-12), approved LLM provider (Q-13; AC-27 uses the default of none), refused-file audience (Q-14), or review list beyond the two kinds in AC-24 (Q-15). AC-2 and AC-4 apply A-2 and A-3, which are explicit, logged assumptions. AC-16 records Withdrawn separately from Rejected, which E-6 supports; it leaves open who sets it and whether it can be reopened (Q-4). No criterion moves an application out of Offer (Q-3), orders tied scores (Q-6), overrides a flag (Q-5), matches synonyms (Q-9), or picks a stage at which a manager is told (Q-7). AC-10 covers only submission, which INT-04:P12 supports.
 
 ## 4e. Ranking and cut line
 
@@ -128,5 +134,6 @@ Revised 2026-11-15 for the agent workflow redesign (`docs/plans/implementation_p
 | 16 | S-13 | Below the line: needs a feedback process the interviews did not describe. |
 | 17 | S-11 | Below the line: useful (E-15), but S-3's ranked list covers most of the need. |
 | 18 | S-12 | Below the line: rests only on A-7, so it moved below the line ahead of the proposal's Milestone 2 accuracy check (see Deliverable 1). |
+| 19 | S-19 | Added 2026-12-01 after the final build, at the product owner's request (ap3478); built although below the line, because it rests on no open question and reuses S-18's tables. |
 
 Also below the line, inside above-the-line stories: the LLM PII classifier and Presidio in S-16, OCR in the extraction agent (S-14), and the explanation agent (S-12). If time runs short, cut first the special-category flags in S-16 (keep the notice and redaction), then the ClamAV call in S-15 (keep the structural checks).

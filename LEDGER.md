@@ -2078,3 +2078,109 @@ risk:      tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_i
            a second fresh clone. The restart in step 6 restarted the app and worker only, not
            PostgreSQL; a full `make down` / `make up` cycle with the data checked afterwards was
            not screenshotted.
+
+## Entry 93
+artifact:  docs/backend-design.md: new role `support_admin` (§1.2), INV-16 (§2) and §3.4 with
+           endpoint E8 `GET /admin/workflow-runs`, the support admin's read-only view of every
+           workflow run and agent step. Contract change only; no test or code in this commit.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   In the project thread, X (ap3478) asked for an IT/support admin observability pane
+           showing each agent's status, attempts and timing, colour-coded, instead of a
+           recruiter view, and then wrote "Take this as approval for design change". Not saved
+           in prompts/.
+review:    AGENTS.md says a team member changes the contract first. X approved the design change
+           in writing and asked Claude Code to make the edit, so this entry records X as the
+           approver. The agent checked that no existing endpoint changes: the new role gets 403
+           everywhere else through the existing `require_role` checks. Output JSON and input
+           hashes stay out of the response on purpose (personal data, as in views.py).
+checks:    None (documentation only). The test and code follow in the next commits.
+evidence:  X's approval in the project thread, 2026-12-01; implementation_plan.md §3.4.
+risk:      No design doc in docs/design/ and no backlog AC covers this view yet; the team may
+           want to add one. The step states and response shape are the agent's proposal, approved
+           as part of the plan but not reviewed line by line.
+
+## Entry 94
+artifact:  Support admin observability pane, built to entry 93's contract: migration
+           0020_support_admin.py, Role.SUPPORT_ADMIN, SupportAdmin dependency,
+           orchestrator/observability.py, GET /admin/workflow-runs (api.py), the portal page
+           /admin/workflows (routes.py, admin_workflows.html, portal.css), a seeded
+           support.admin@example.com account, docs/openapi.json regenerated, and
+           tests/test_admin_observability.py (25 tests).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X's request in the project thread for an IT/support observability pane, and the
+           plan X approved there. Not saved in prompts/.
+review:    The plan was first drawn for the recruiter page; X redirected it to an admin view
+           before any code was written. Tests were written from §3.4 and committed before the
+           code. The query selects named columns of workflow_steps so `output` and `input_hash`
+           are never read; a test checks a planted output string and hash never reach the JSON
+           or the page. The page drops a filter value the API would refuse instead of failing.
+checks:    python -m pytest -q -rs --cov → 728 passed, 6 skipped (5 OCR, 1 live ClamAV),
+           coverage 93.6%; ruff check src tests → clean. Screenshot of the page with demo runs
+           at 1280 px and 390 px wide (no sideways scroll on the page).
+evidence:  Entry 93; backend-design.md §3.4, INV-16.
+risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's Docker stack;
+           CI is the first run there. Not tested in Docker with the worker writing real runs.
+           Per-agent statistics are computed per request and are not paged, so a very large
+           workflow_steps table would make the page slower.
+
+## Entry 95
+artifact:  docs/backend-design.md: INV-17 and E9 `GET /admin/health`, agent health and
+           dependency checks for the support admin pane, with named default thresholds.
+           Contract change only.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X asked in the project thread for "agent health status" on the support admin pane.
+           Claude Code posted the plan with the default thresholds; X chose "Approve plan and
+           defaults" on the decision card. Not saved in prompts/.
+review:    The thresholds (60-minute window, 5 failures in a row, 20% failure rate, 5-minute
+           queue wait, 2-second ping) are the agent's proposal, approved by X as defaults. Each
+           is a setting, so the team can change it without a code change. LLM health is shown
+           as not configured rather than guessed, because Q-13 is still open.
+checks:    None (documentation only).
+evidence:  X's approval in the project thread, 2026-12-01; entry 93.
+risk:      The thresholds are not drawn from interview evidence or measured load.
+
+## Entry 96
+artifact:  Agent health, built to entry 95's contract: orchestrator/health.py, HealthSettings in
+           settings.py, ClamdScanner.ping(), GET /admin/health (api.py), an "Agent health"
+           section at the top of /admin/workflows (routes.py, admin_workflows.html,
+           portal.css), docs/openapi.json regenerated, and tests/test_admin_health.py (19 tests).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X's request in the project thread for agent health status, and the plan and
+           defaults X approved there. Not saved in prompts/.
+review:    Tests were written from §3.4 and committed before the code. A reject counts as an
+           agent's answer, not a failure; only `retry` attempts count as failures. The tests
+           set the clock far in the future and empty the `jobs` table first, because jobs left
+           behind by earlier tests would otherwise look like a stuck queue.
+checks:    python -m pytest -q -rs --cov → 747 passed, 6 skipped (5 OCR, 1 live ClamAV),
+           coverage 93.7%; ruff check src tests → clean. Screenshot with demo data and no
+           ClamAV or worker running (so both show as down, as they should).
+evidence:  Entry 95; backend-design.md §3.4, INV-17.
+risk:      The ClamAV ping runs on every page load (2-second timeout), so the page waits up to
+           2 s while ClamAV is unreachable. Not tried against a live clamd or a running worker.
+
+## Entry 97
+artifact:  Documentation for S-19 (workflow monitor and agent health): backlog/backlog.md (S-19,
+           INVEST row, AC-35 to AC-37, rank 19, HEALTH_* settings row), new
+           docs/design/S-19.md, new docs/adr/0003-agent-health-computed-on-read.md (proposed),
+           evidence/evidence_log.md A-23, docs/design/architecture.md (§4.4, D6),
+           docs/design/portal.md (support admin page, home, R3, role label),
+           docs/architecture.md (API row, ADR link), docs/backend-design.md (§3.4 names S-19),
+           docs/proposal_followup.md (scope row), README.md (status, accounts, diagram, monitor
+           section, repository map), .env.example (HEALTH_* settings),
+           traceability/traceability.csv (AC-35 to AC-37). Five tests renamed to carry their AC
+           id (test_ac35_..., test_ac36_..., test_ac37_...); no assertion changed.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+prompts:   X (ap3478) in the project thread: "make sure design docs, adr, backlogs, readme, etc
+           are all updated. I will have the team review and approve the PRs". Not saved in
+           prompts/.
+review:    AGENTS.md lists these folders as team-owned. X asked for the update in writing and
+           said the team will review the PR, so every change here is a draft for that review.
+           S-19 is recorded as an Assumption (a design need), like S-18, not as interview
+           evidence. ADR 0003 is marked proposed, not accepted. Names of who decided are given
+           as the GitHub login ap3478, since the thread does not say which team member that is.
+checks:    pytest tests/test_admin_health.py tests/test_admin_observability.py → 44 passed;
+           ruff check . → clean.
+evidence:  Entries 93 to 96.
+risk:      evidence/final/ (green.txt, coverage, contract check, screens) and report/REPORT.md
+           still describe the build before S-19 and were not regenerated; the team decides
+           whether to re-run them. S-19 has not had a gap check.
