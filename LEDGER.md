@@ -2356,3 +2356,28 @@ risk:      OQ-4 is unanswered. The three eval scripts were never built, so the p
            100 uploads byte-identical after a restart" was never measured. AG-1 R4 has no
            automated check.
 
+## Entry 104
+artifact:  contribution/Abraham_Eapen_final_contribution.md and its PDF
+           (contribution/Abraham_Eapen_final_contribution.pdf): Abraham Eapen's final-milestone
+           contribution statement (handout §12), signed 2026-12-05.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent. The PDF was rendered with markdown 3.7
+           and weasyprint 63.1 in a throwaway venv (the same tools as report/render_pdf.py; not
+           in requirements.txt).
+prompts:   Abraham: "Walk me thru writing my contribution statement"; "generate a structure for
+           the contribution statement"; "check my contribution statement references";
+           "Update statement to say Claude Code wrote the notes and I checked them".
+review:    Claude Code wrote the template, and the fact notes in parts 1 to 4 were then written
+           by Claude Code from LEDGER entries 89 to 103, the commits and evidence/final/.
+           Abraham checked them and gave the corrections: LEDGER 101's wording error was his
+           catch and LEDGER 89's '&' bug was the agent's own fix; his checks of PRs #56, #58
+           and #59 are as stated; his talk and report parts are as stated. Claude Code also
+           corrected the reason for contract finding 3. Abraham chose to disclose in the
+           statement that Claude Code wrote the notes and he checked them, rather than rewrite
+           them; handout §12 asks for the statement in his own words, so this may cost marks.
+checks:    Every commit SHA, LEDGER number, file path, line reference and count in the
+           statement checked against the repository; the PDF rendered and read back (3 pages).
+evidence:  Handout §12; LEDGER entries 89 to 103
+risk:      The statement is not in Abraham's own words (disclosed in it). Part 4 names report
+           sections and talk parts that do not exist yet.
+
