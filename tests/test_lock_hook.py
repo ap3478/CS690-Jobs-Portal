@@ -50,6 +50,15 @@ BLOCKED = [
     "git apply fix.diff -- tests//api/test_s1_api.py",
     "FOO=1 sed -i 's/a/b/' tests/api/test_s1_api.py",
     "make test-api && sed -i 's/a/b/' tests/api/test_s1_api.py",
+    # Entry 99: the sed and git -C exceptions must not open a way to write.
+    "sed -ni '1,20p' tests/api/test_s1_api.py",
+    "sed -n 1,20p -i tests/api/test_s1_api.py",
+    "sed -n '1,20w tests/api/x.py' tests/api/test_s1_api.py",
+    "sed -n '1p;s/a/b/w out' tests/api/test_s1_api.py",
+    "sed 1,20p tests/api/test_s1_api.py > tests/api/copy.py",
+    "git -C /repo restore tests/api/test_s1_api.py",
+    "git -c core.x=y checkout HEAD -- tests/test_s3_ranking.py",
+    "git --git-dir /repo/.git --work-tree /repo checkout -- tests/api",
 ]
 
 ALLOWED = [
@@ -66,6 +75,12 @@ ALLOWED = [
     "sed -i 's/a/b/' src/jobsboard/api.py",
     "echo hi > tests/test_other.py",
     "rm -rf tests/apiary_scratch.txt.bak && ls",
+    # Entry 99: read-only commands the reviewer subagent was wrongly refused (Entry 98).
+    "git -C /root/repo log --oneline -- tests/api tests/test_s1_pipeline.py tests/test_s3_ranking.py",
+    "git --git-dir /repo/.git show HEAD:tests/api/test_s3_api.py",
+    "sed -n 1,20p tests/api/test_s3_api.py",
+    "sed -n '5,$p' tests/test_s3_ranking.py",
+    "sed -n 12p tests/api/conftest.py | head -1",
 ]
 
 

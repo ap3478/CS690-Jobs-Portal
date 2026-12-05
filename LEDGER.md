@@ -2219,3 +2219,34 @@ evidence:  Handout 4d; S-3 AC-6, AC-7, AC-8; INV-8, INV-11 to INV-15; closes the
 risk:      The lock check against final-tests-locked could not run: the tag does not exist
            locally or on GitHub (handout 4b requires it). The reviewer did not check commits
            after 5237cdb that touched the S-3 tests, nor the end-to-end scoring in Docker.
+
+## Entry 99
+artifact:  .claude/hooks/protect_locked_tests.py: git's global options that take a value (-C,
+           -c, --git-dir, --work-tree, --namespace, --exec-path) are skipped when finding the
+           subcommand, so `git -C <repo> log -- tests/api` counts as read-only; `sed -n
+           '<line or range>p' FILE...` is allowed, and every other sed form stays refused.
+           tests/test_lock_hook.py: 5 more allowed commands (the reviewer's two and three like
+           them) and 8 more blocked ones that try to write through the new exceptions. Branch
+           abraham/reviewer-s3.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
+           WSL, directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Fix both" for the two false positives the reviewer reported
+           (Entry 98); prompts/abraham_m2_feedback_prompt.md (same series).
+review:    Found by the `reviewer` subagent (Entry 98, report section 3): the hook refused
+           `git -C <repo> log --oneline -- tests/api ...` because it took the path after -C for
+           the git subcommand, and refused `sed -n` because every sed counted as a write.
+           Claude Code reproduced both against the hook by hand (exit 2) and confirmed plain
+           `grep` and `git log` were already allowed. Abraham chose the narrow fix before it
+           was written: sed only in the `-n '<lines>p'` form, not sed in general, because a sed
+           script can write with `w` or `-i` hidden in combined flags (`-ni`). The new blocked
+           cases test exactly those (`-ni`, a trailing `-i`, `w` in the script, a redirect,
+           and git restore/checkout behind -C, -c and --git-dir).
+checks:    .venv/bin/python -m pytest tests/test_lock_hook.py -q --noconftest → 49 passed
+           (was 36). .venv/bin/ruff check on both files → All checks passed (a 141-character
+           test line was shortened first).
+evidence:  Instructor feedback on Milestone 2; handout 4b, 4e; reviewer report finding in
+           section 3 of evidence/final/reviewer-report-s3.md
+risk:      Abraham chose the fix but did not read the code diff line by line. The hook still
+           refuses some harmless commands (awk, sed with a regex address, a read-only command
+           chained after a write to another file); an agent has to split them or use the Read
+           tool. Not yet re-run from a live Claude Code session in the repository.

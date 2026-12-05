@@ -37,6 +37,23 @@ READ_ONLY = {
 GIT_READ_ONLY = {"diff", "log", "show", "status", "blame", "grep", "ls-files", "add", "commit"}
 MAKE_READ_ONLY = {"test", "test-api", "lock-check", "coverage"}
 FIND_WRITES = {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprintf", "-fls"}
+# git's global options that take a separate value, so the value is not taken for the subcommand
+# (`git -C <repo> log ...`, found by the reviewer, Entry 98).
+GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
+# A sed script that only prints a line or a range: 12p, 1,20p, 5,$p.
+SED_PRINT_LINES = re.compile(r"^\s*(\d+|\$)(\s*,\s*(\d+|\$))?\s*p\s*$")
+
+
+def _git_subcommand(args: list[str]) -> str:
+    i = 0
+    while i < len(args):
+        if args[i] in GIT_OPTIONS_WITH_VALUE:
+            i += 2
+        elif args[i].startswith("-"):
+            i += 1
+        else:
+            return args[i]
+    return ""
 
 # ;, &&, ||, |, |&, newlines and a background &, but not the & of a redirect such as 2>&1 or &>.
 SEPARATORS = re.compile(r"\|\||&&|\|&|;|\||\n|(?<![>&<])&(?![>&])")
@@ -68,8 +85,11 @@ def segment_is_read_only(segment: str) -> bool:
     if cmd in {"python", "python3"} or re.match(r"^python3\.\d+$", cmd):
         return words[1:3] == ["-m", "pytest"]
     if cmd == "git":
-        sub = next((w for w in words[1:] if not w.startswith("-")), "")
-        return sub in GIT_READ_ONLY
+        return _git_subcommand(words[1:]) in GIT_READ_ONLY
+    if cmd == "sed":
+        # Only `sed -n '<lines>p' FILE...`, which prints and cannot write (reviewer, Entry 98).
+        return len(words) >= 3 and words[1] == "-n" and bool(SED_PRINT_LINES.match(words[2])) and \
+            not any(w.startswith("-") for w in words[3:])
     if cmd == "make":
         targets = [w for w in words[1:] if not w.startswith("-")]
         return bool(targets) and all(t in MAKE_READ_ONLY for t in targets)
