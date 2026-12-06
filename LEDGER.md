@@ -2505,8 +2505,19 @@ tool:      Claude (claude.ai agent session with a shell, built on Claude Code), 
 prompts:   Ketan: the handout and the repository link; "run the document and compare the coverage
            against the repo"; "sure" to the fixes; "use /Users/mayra/cs690/CS690-Jobs-Portal".
            prompts/final_fixes_ketan_prompt.md
-review:    [TEAM: Ketan, before pushing: what you read, what you changed, what you rejected and
-           why.] Claude's own changes to its first drafts: the mutation script first printed
+review:    Ketan Verma reviewed all five commits (cb9a4b3, 41de579, ea3a748, 2a79088, c7a7611)
+           on 2026-12-05 and 2026-12-06 before pushing and accepted them without changes;
+           nothing was rejected. Ran tests/test_inv_db_constraints.py and
+           tests/test_admin_observability.py on an Intel Mac (macOS, Python 3.13.3,
+           PostgreSQL 18.4 in Docker): 31 passed. Following the README on that Mac found three
+           setup problems, recorded here and not fixed on this branch: make is missing until
+           the Command Line Tools are installed (xcode-select --install); mutmut==3.9.0 does
+           not install on an Intel Mac, because it needs libcst 1.9.0 or later, which has no
+           Intel macOS wheel and failed to build from source (installed instead without
+           mutmut, with argon2-cffi-bindings held at 25.1.0); and port 5433 was already in use
+           by another PostgreSQL, so the db container stayed at Created (tests ran with the
+           port moved to 5434 in an untracked compose.override.yaml).
+           Claude's own changes to its first drafts: the mutation script first printed
            the last 25 lines of mutmut's log on failure, which showed only mutmut's traceback,
            not pytest's error (mutmut does not keep it), so it now checks the database URL up
            front and names the command that shows pytest's error. The SHA lines first labelled
