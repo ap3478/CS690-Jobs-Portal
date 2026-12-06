@@ -13,7 +13,14 @@ from jobsboard.settings import get_settings
 
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    # Every session runs in UTC, so timestamps read back (and the API's ISO strings) do not
+    # depend on the database server's TimeZone setting. The Docker image defaults to UTC; a
+    # PostgreSQL installed on a laptop usually takes the machine's zone.
+    return create_engine(
+        get_settings().database_url,
+        pool_pre_ping=True,
+        connect_args={"options": "-c timezone=UTC"},
+    )
 
 
 @lru_cache(maxsize=1)

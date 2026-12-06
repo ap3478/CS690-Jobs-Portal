@@ -17,3 +17,7 @@ Every prompt referenced from `LEDGER.md` is stored here verbatim, at the path th
 | `push_prompt.md` | Set the repo URL and push to GitHub | 23, 24 |
 | `abraham_m2_feedback_prompt.md` | Milestone 2 feedback: shell-write hook for the locked tests, reviewer lists what it checked; Abraham's final items | 89– |
 | `final_reviewer_s3_prompt.md` | Handout 4d: `reviewer` subagent on S-3 (commit 5237cdb), run by Abraham Eapen | 98 |
+| `final_steps_2_7_prompt.md` | Final milestone steps 2 to 7: backend design, ADRs, agent setup, plan, characterization, test strength, Run it | 79–84, 86, 88 |
+| `final_test_writer_prompt.md` | Handout 4b: `test-writer` subagent writes `tests/api/` | 85 |
+| `final_contract_check_prompt.md` | Handout 5c: `contract-checker` subagent compares the page and the API with the contract | 87 |
+| `final_fixes_ketan_prompt.md` | Final-milestone gap check against the handout; ledger SHAs, mutation script, UTC sessions, INV-8 and INV-10 tests, run by Ketan Verma | 106 |

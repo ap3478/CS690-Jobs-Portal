@@ -450,6 +450,7 @@ risk:      The commit that adds this entry is not named here. The repository bel
 artifact:  First successful push of branch main to https://github.com/ap3478/CS690-Project
            (29 commits, tip 7fea4c8). This entry also names the ledger commit for entry 23,
            7fea4c8.
+           Ledger commit: 12a1419 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-09
 prompts:   Abraham: "I have accepted the invite . please repush to
            https://github.com/ap3478/CS690-Project.git"; prompts/push_prompt.md
@@ -474,6 +475,7 @@ artifact:  Project moved to https://github.com/ap3478/CS690-Jobs-Portal with ful
            settings, INVEST rows, revised §4e ranking), docs/design/architecture.md,
            docs/design/AG-1.md to AG-9.md, docs/design/S-8.md, docs/design/S-9.md,
            traceability/traceability.csv (rows for AC-21 to AC-34), README.md.
+           Commit: 5d245ac (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   X (project thread): "yes but I want to create a separate repo"; "separate repo for the
            entire project"; the offer to draft the proposal follow-up, backlog stories with ACs,
@@ -496,6 +498,7 @@ artifact:  docs/design/compliance-sources.md (new); docs/design/AG-4.md rewritte
            rule table; citations added to docs/design/architecture.md, S-9.md, AG-9.md,
            evidence/evidence_log.md (A-9), docs/proposal_followup.md, and a correction note in
            docs/plans/implementation_plan_v2.md §4.2. Branch docs/agent-redesign, PR #1.
+           Commit: 4d9c365 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   X (project thread): "for GDPR rules use publicly available official documentation"
 review:    Not yet reviewed by a team member. Sources read: EUR-Lex (EU GDPR),
@@ -521,6 +524,7 @@ artifact:  README.md: new status table, end-to-end architecture diagram, documen
            table in docs/design/architecture.md: Conductor (orchestrator), Porter (AG-1),
            Sentinel (AG-2), Scribe (AG-3), Warden (AG-4), Scout (AG-5), Gauge (AG-6),
            Narrator (AG-7), Herald (AG-8), Sweeper (AG-9). Branch docs/agent-redesign, PR #1.
+           Commit: d2147c7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   X (project thread): "update the readme.md, include the end-end architecture,
            workflow and also include what each Agent does and give each agent a name."
@@ -534,6 +538,8 @@ risk:      The README describes the planned final-phase design; it states that i
 ## Entry 28
 artifact:  AGENTS.md: removed the Code conventions line "No network calls, LLM calls, or
            databases in Milestone 1. Use the in-memory store." PR #2, merge commit 3414ae2.
+           Commit: e923f38; ledger commit: a806f70 (SHAs added 2026-12-05 from the commit messages;
+           LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
 prompts:   Aditya: "since we are building for the final phase, remove the 'No LLMs,
            Database, for milestone 1' line from code conventions in Agents.md file."
@@ -552,6 +558,8 @@ artifact:  docs/plans/implementation_plan_v2.md: review fixes. Upload reliabilit
            Q-10 to Q-15 and A-8; §2 goals for S-15 to S-18 and AC-34; §1 "Now" column;
            ERASURE_MAX_MINUTES and MAX_UPLOAD_MB listed as proposed. docs/proposal_followup.md:
            new row for the JPEG narrowing. PR #4, merge commit a87d901.
+           Commit: 3c1d5c4; ledger commit: 5867ae3 (SHAs added 2026-12-05 from the commit messages;
+           LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
 prompts:   Aditya: "review the implementation.md file", then "ignore anything that needs
            team reviews as this is a clone of the original project", then "yes, commit and
@@ -568,6 +576,7 @@ artifact:  requirements.txt: added pydantic 2.14.2, sqlalchemy 2.1.6, alembic 1.
            psycopg[binary] 3.3.6, jinja2 3.1.6, python-multipart 0.0.32, itsdangerous 2.2.0,
            argon2-cffi 25.1.0, pypdf 6.21.4, python-docx 1.2.0, clamd 1.0.2, ruff 0.17.3.
            Existing pins unchanged. Branch deps/phase0-packages (plan v2 Phase 0, step 1).
+           Commit: e6283f9 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
 prompts:   Aditya: "start with step 1, add the packages", then "yes, commit and merge it
            with the ledger entry".
@@ -591,6 +600,7 @@ artifact:  Plan v2 Phase 0, step 2: settings and the PostgreSQL database layer. 
            (ApplicationRepository protocol; private _put renamed save), api.py (one
            transaction per request via a FastAPI dependency), .gitignore (.env), README.md
            (Database setup). Branch phase0/db-layer.
+           Commit: 4839332 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start step 2", then "go ahead with the plan" (after the plan was shown
            and two choices answered: Postgres always for tests; Aditya creates the database),
@@ -620,6 +630,7 @@ artifact:  Plan v2 Phase 0, step 3: the Conductor (S-18 workflow runner). New:
            STEP_BACKOFF_SECONDS = (10, 60), JOB_LOCK_SECONDS = 300), db/stores.py
            (application_exists), migrations/env.py, docs/design/architecture.md (D4, D5,
            R2 wording, §5 cascade note, §4.3, §9). Branch phase0/conductor.
+           Commit: 5241d71 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start step 3"; answered three questions (Conductor passes outputs;
            plain subject id; AC tests written now, skipped); "yes" to the plan; "yes,
@@ -651,6 +662,7 @@ artifact:  Plan v2 Phase 0, step 4: adapters for outside services. New:
            .gitignore (var/), .env.example, README.md, docs/plans/implementation_plan_v2.md
            (local disk only, 2 GiB cap, no cloud), tests/test_s18_workflow.py (AC-31 skip
            reason). Branch phase0/adapters.
+           Commit: 28fb4ab (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start step 4"; "for testing purposes use local disk storage not to
            exceed more than 1gb instead of Cloud storage"; "increase the local storage limit
@@ -673,6 +685,7 @@ artifact:  10 MB per-file upload cap. src/jobsboard/settings.py (MAX_UPLOAD_MB, 
            tests/test_adapters.py (3 new tests). Docs: evidence/evidence_log.md new A-12;
            backlog/backlog.md settings table; docs/plans/implementation_plan_v2.md §6 row
            marked decided; .env.example; README.md. Branch phase0/upload-size-cap.
+           Commit: e2e7cc3 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "before you start step 5, cap the max size of any file that is being
            uploaded to 10mb per file"; "yes, go ahead"; "yes, commit and merge it with the
@@ -697,6 +710,7 @@ artifact:  Docker Compose; the database moves into Docker. New: Dockerfile (pyth
            Deployment), docs/design/S-1.md (D3 superseded: PostgreSQL in Docker),
            docs/plans/implementation_plan_v2.md (stack table, Phase 0 step 2, deploy step).
            Branch phase0/docker.
+           Commit: 1931201 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "do the Docker step first"; "make sure you update any readme or design
            docs to show DB is hosted within Docker and not locally."; "yes, go ahead";
@@ -729,6 +743,7 @@ artifact:  Plan v2 Phase 0, step 5: accounts, roles and sign-in. New: src/jobsbo
            test_conductor.py, test_s18_workflow.py; .env.example; docs/design/S-1.md (new D5),
            docs/design/architecture.md (§4.4, §5), evidence/evidence_log.md (A-8 names Aditya),
            docs/plans/implementation_plan_v2.md, README.md. Branch phase0/auth.
+           Commit: 18dbaf4 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start step 5"; answered three questions (login now and tests sign in;
            HR-created accounts only; Dublin as the EU office); "start step 5" (go-ahead);
@@ -755,6 +770,7 @@ artifact:  Security fixes found by Trivy, and accepted risks. requirements.txt: 
            disabled for migrate and worker. New acceptedrisk.md: the 206 findings (92 CVEs)
            with no fix, why each is accepted, review by 2026-12-15, and the approval.
            Branch deps/security-fixes.
+           Commit: f478b7c (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start with CI but I would also like to include Trivy for all PRs ...";
            "go with option A" (fix in a separate PR first); "before comitting if any
@@ -784,6 +800,7 @@ artifact:  CI with Trivy. New: .github/workflows/ci.yml (jobs lint, test with Po
            scanresults.md (one entry per CI run on main). Changed: README.md (CI and security
            checks), docs/plans/implementation_plan_v2.md (Phase 0 item 1 done).
            Branch phase0/ci.
+           Commit: 2faa2c5 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start with CI but I would also like to include Trivy for all PRs to check
            for vulnerabilities, ensuring no secrets in code, etc"; answered two questions (fail
@@ -810,6 +827,7 @@ artifact:  Design docs S-6 (post a job), S-7 (apply) and S-4 (fit score), each g
            apply). docs/design/S-1.md: OQ-4 answered by A-13. traceability.csv: rows for AC-9,
            AC-11 to AC-13 and AC-31 to AC-33 filled in. ruff.toml: jobsboard is first-party.
            README.md and docs/plans/implementation_plan_v2.md updated. Branch design/s6-s7-s4.
+           Commit: faadfd1 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by three
            fresh Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "move on to the S-6, S-7 and S-4 design docs"; answered three questions
@@ -835,6 +853,7 @@ artifact:  S-6 build, task 1 (AC-11). New: src/jobsboard/postings.py (make_draft
            Changed: src/jobsboard/api.py (POST /postings, GET /postings, GET /postings/{id},
            POST /postings/{id}/close; injectable clock), migrations/env.py, and the AC-11 skip
            marker removed from tests/test_s6_postings.py. Branch build/s6-postings.
+           Commit: f09c4ec (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start building S-6"; "yes, go ahead and remove the AC-11 skip marker";
            "yes" (commit and merge; remove the AC-12 skip marker in task 2).
@@ -855,6 +874,7 @@ artifact:  S-6 build, task 2 (AC-12): AC-12 skip marker removed from tests/test_
            and its now-unused `import pytest` removed (no test or expected value changed).
            docs/design/S-6.md status: built, AC-11 and AC-12 pass.
            docs/plans/implementation_plan_v2.md: S-6 built. Branch build/s6-ac12.
+           Commit: 034121d (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "yes" (remove the AC-12 skip marker in task 2); "yes, commit and merge it
            with the ledger entry".
@@ -879,6 +899,7 @@ artifact:  S-7 build (AC-13). New: src/jobsboard/applications.py (apply in R7 or
            tests/test_s1_pipeline.py (S-7 D4), test_s3_ranking.py (AC-8), test_conductor.py,
            test_db_store.py, test_auth.py; AC-13 skip marker removed; imports those changes left
            unused removed. docs/design/S-7.md status built; plan updated. Branch build/s7-apply.
+           Commit: 64eca36 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "start building S-7"; "yes, go ahead" (code, test-setup changes, AC-13 skip);
            "yes, commit and merge it with the ledger entry".
@@ -904,6 +925,7 @@ artifact:  S-4 build (AC-9): fit score. New: src/jobsboard/scoring.py (score: R1
            checked to sum to 1), migrations/env.py; AC-9 skip marker removed and its now-unused
            pytest import dropped; docs/design/S-4.md status built; plan updated.
            Branch build/s4-fit-score.
+           Commit: e663146 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "yes" (plan S-4); "yes" (build, remove the AC-9 skip marker); "yes, commit
            and merge it with the ledger entry".
@@ -927,6 +949,7 @@ artifact:  Gap checks for S-8, AG-1 (Porter), AG-2 (Sentinel) and AG-3 (Scribe),
            ALERT_EMAIL_TO at 80% daily and when full hourly). docs/design/architecture.md:
            document workflow subject and workflow page. traceability.csv rows filled; plan
            updated. Branch design/s8-ag1-ag3-gapcheck.
+           Commit: 7643d0f (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by four fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim (session restarted
            first so they had the current AGENTS.md).
@@ -959,6 +982,7 @@ artifact:  S-8 build, task 1 (AC-14): resume upload. New: src/jobsboard/document
            tests/agents/test_ag1_intake.py and test_ag3_extraction.py (27 contract tests, written
            before the agent code); tests/test_s8_rules.py (27). docs: S-8 status, plan.
            Branch build/s8-ac14.
+           Commit: f46aabf (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "yes" (plan AC-14 task); "yes, go ahead and remove the AC-14 skip marker";
            "yes, commit and merge it with the ledger entry".
@@ -984,6 +1008,7 @@ artifact:  S-15 build (AC-21 to AC-23): Sentinel completed. New: src/jobsboard/a
            refuses only "unknown" so OLE files reach R3); AC-21 to AC-23 skip markers removed
            (approved); status lines in docs/design/S-8.md, AG-2.md and the plan.
            Branch build/s15-scan-checks.
+           Commit: a38b652 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the AC-21 to AC-23 skip markers";
            "yes, commit and merge it with the ledger entry".
@@ -1009,6 +1034,7 @@ artifact:  Storage alert emails (S-8 R6, A-14); S-8 complete. New: src/jobsboard
            axllent/mailpit:v1.33.0 on 127.0.0.1:8025; ALERT_EMAIL_TO default alerts@example.com;
            SMTP settings; JOBSBOARD_STORAGE_MAX_BYTES pass-through), .env.example, README.md,
            docs/design/S-8.md (built), plan. Branch build/s8-storage-alerts.
+           Commit: c922e8c (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15
 prompts:   Aditya: "do you need the email address for alerts?" (answer: no; Mailpit locally, real
            values only in Aditya's own .env); "yes" (plan); "yes, go ahead"; "yes" (commit and merge).
@@ -1035,6 +1061,7 @@ artifact:  S-17 design doc (new) and gap checks for S-17 and AG-4 (Warden), with
            days), A-16 (transfer basis: Dublin EU SCCs, London UK IDTA, intra-group), A-17 (review
            policy); Q-10, Q-11, Q-15 answered. backlog.md retention setting; traceability rows
            AC-24 to AC-30; plan; README map. Branch design/s17-ag4-gapcheck.
+           Commit: 1fda04e (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15; gap checks by two fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "yes" (plan); "yes, go ahead"; answers: retention 6 months for all regions;
@@ -1064,6 +1091,7 @@ artifact:  S-17 built: offices decide the jurisdiction, and applying needs the p
            basis, A-16). Tests: skips removed on AC-26, AC-28 to AC-30; new tests/test_s17_rules.py
            (75 tests); conftest acknowledged() helper. S-17.md status and plan. Branch
            build/s17-jurisdiction.
+           Commit: e9d0509 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; approved updating two
            expected values; "yes" (commit and merge).
@@ -1092,6 +1120,7 @@ artifact:  AG-4 Warden built: the compliance step (4th in the document workflow)
            tests); conftest new_application gets a notice acknowledgement; test_s17_rules store
            test calls the store directly; test_s8_rules step list. AG-4.md status and plan.
            Branch build/ag4-warden.
+           Commit: 3c290e7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-15 to 2026-11-16.
 prompts:   Aditya: "yes" (plan, including skip removals and the step-list value); "yes" (commit
            and merge).
@@ -1118,6 +1147,7 @@ artifact:  AG-5 (Scout) and AG-6 (Gauge) design revised to match what is built, 
            stores nothing). AG-5/AG-6-gap-check-reply.md (verbatim) and -gap-adjudication.md.
            Skipped tests: tests/agents/test_ag5_skill_extraction.py (14),
            tests/agents/test_ag6_scoring.py (12). README map; plan. Branch design/ag5-ag6-gapcheck.
+           Commit: 7bde87b (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "yes" (plan); "yes, go ahead" (both agents; LLM extractor against the test
@@ -1143,6 +1173,7 @@ artifact:  AG-5 Scout built: the skill_extraction step (5th in the document work
            tests/agents/test_ag5_skill_extraction.py; tests/test_s8_rules.py step list; unused
            import removed from tests/test_s16_compliance.py. AG-5.md status and plan. Branch
            build/ag5-scout.
+           Commit: 5e73ec7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; "yes" (commit and
            merge).
@@ -1165,6 +1196,7 @@ artifact:  AG-6 Gauge built: the scoring step (6th in the document workflow). Ne
            stage). orchestrator/document_workflow.py (step and input builder). Tests: skip removed
            on tests/agents/test_ag6_scoring.py; tests/test_s8_rules.py step list. AG-6.md status
            and plan. No migration. Branch build/ag6-gauge.
+           Commit: e5efb58 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
            merge).
@@ -1208,6 +1240,7 @@ artifact:  S-18 AC-31 and AC-32 enabled. tests/test_s18_workflow.py: Given setup
            the fixtures their setup needs; skips removed on AC-31 and AC-32. No assertion changed.
            architecture.md §9 status and plan. No application code changed. Branch
            build/s18-ac31-ac32.
+           Commit: 44bd576 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan AC-31 and AC-32); "yes, go ahead and remove the skip markers";
            "yes" (commit and merge).
@@ -1232,6 +1265,7 @@ artifact:  S-9 (right to erasure) and AG-9 (Sweeper) design revised to match wha
            test_ag9_erasure.py (8); AC-33 Given setup written in tests/test_s18_workflow.py
            (still skipped). Traceability AC-15, AC-34; README map and AG-9 row; plan. Branch
            design/s9-ag9-gapcheck.
+           Commit: c24b081 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "yes" (plan the erasure design step); "yes, go ahead"; answers: any stage;
@@ -1262,6 +1296,7 @@ artifact:  S-9 right to erasure and AG-9 Sweeper built. New src/jobsboard/erasur
            AC-15, AC-34 (UK, EU, OTHER), AC-33 and tests/agents/test_ag9_erasure.py; new
            tests/test_s9_rules.py (14). S-9.md, AG-9.md, architecture.md §9, plan. Branch
            build/s9-erasure.
+           Commit: 0cfa8f0 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; added
            ERASURE_HASH_KEY to their own .env (name corrected from ERASURE_HASH_Key); "yes"
@@ -1287,6 +1322,7 @@ artifact:  S-11 (compare shortlisted candidates) designed and gap-checked, with 
            migration 0013 for postings.hiring_manager_id). S-11-gap-check-reply.md (verbatim) and
            S-11-gap-adjudication.md. tests/test_s11_compare.py: AC-17 written, skipped.
            Traceability AC-17; README map; plan. Branch design/s11-compare.
+           Commit: c963b7d (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh Claude
            Opus 5.5 subagent with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "start with S-11"; "yes, ask the questions"; answers: assigned manager only;
@@ -1310,6 +1346,7 @@ artifact:  S-11 built: compare shortlisted candidates. New src/jobsboard/compari
            Migration 0013. S-11.md (status; two build-time corrections), S-11-gap-adjudication.md
            (#14 corrected), plan. Tests: skip removed on AC-17 (and its unused import); new
            tests/test_s11_rules.py (14). Branch build/s11-compare.
+           Commit: ed6bf9c (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
            merge).
@@ -1335,6 +1372,7 @@ artifact:  S-5 (applying does not notify my current manager) and AG-8 Herald (no
            tests/test_s5_manager_not_notified.py (AC-10), tests/agents/test_ag8_notification.py
            (7). Traceability AC-10; README map and Herald rows; plan. Branch
            design/s5-ag8-gapcheck.
+           Commit: 09445d8 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "start with S-5"; answers: all four events; the manager never, for anything;
@@ -1363,6 +1401,7 @@ artifact:  S-5 and AG-8 Herald built: in-app notifications; the applicant's mana
            AC-10 and tests/agents/test_ag8_notification.py; tests/agents/test_ag9_erasure.py
            rows_deleted 1 → 3 (approved); new tests/test_s5_rules.py (9). S-5.md, AG-8.md, AG-9.md
            §5 and R1, plan. Branch build/s5-herald.
+           Commit: 3be53f6 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers" (with the 1 → 3
            change); "yes" (commit and merge).
@@ -1384,6 +1423,7 @@ artifact:  Stale status lines fixed (docs only). docs/design/AG-1.md and AG-3.md
            files; AG-4.md: AC-27 passes since Scout (2026-11-16); S-1.md: new status line (built
            2026-11-09 in Milestone 1, commits bb06aba, fe749ff, 6889508; PostgreSQL since plan v2
            step 2; AC-1 to AC-4 pass). Branch docs/status-lines.
+           Commit: 39adebe (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "fix the stale status lines"; "yes, go ahead" (plan); commit and merge as
            planned.
@@ -1402,6 +1442,7 @@ artifact:  S-12 (written fit explanation) and AG-7 Narrator designed and gap-che
            -gap-adjudication.md. Skipped tests: tests/test_s12_explanation.py (AC-18),
            tests/agents/test_ag7_explanation.py (13). Traceability AC-18; README map; plan.
            Branch design/s12-ag7-gapcheck.
+           Commit: 347b7f7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by two fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "start with S-12"; answers: template with optional LLM; 60 words; application
@@ -1427,6 +1468,7 @@ artifact:  S-12 and AG-7 Narrator built: a fit explanation for every scored appl
            expected values (step lists in test_s8_rules.py and test_ag6_scoring.py;
            "explanation": None in two comparison dicts in test_s11_rules.py); new
            tests/test_s12_rules.py (5). S-12.md, AG-7.md, plan. Branch build/s12-narrator.
+           Commit: 1009db2 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers" (with the three
            expected-value changes); "yes" (commit and merge).
@@ -1452,6 +1494,7 @@ artifact:  Q-1 and Q-2 answered; S-2, S-13 and Herald's stage_changed designed a
            tests/test_s2_applicant_status.py (AC-5), tests/test_s13_rejection_notice.py (AC-19),
            three stage_changed tests in tests/agents/test_ag8_notification.py. Traceability AC-5,
            AC-19; README map; plan. Branch design/s2-s13-gapcheck.
+           Commit: 859318e (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by three fresh
            Claude Opus 5.5 subagents with prompts/gap_check_prompt.md verbatim.
 prompts:   Aditya: "set out the options for Q-1"; "yes, ask the questions"; answers: plain-language
@@ -1480,6 +1523,7 @@ artifact:  S-2, S-13 and Herald's stage_changed built. settings.py APPLICANT_STA
            tests/test_s7_rules.py (entry keys); approved example input in tests/test_s5_rules.py
            ("stage_changed" → "not_a_kind"); new tests/test_s13_rules.py (8). S-2.md, S-13.md,
            AG-8.md, README, plan. Branch build/s2-s13.
+           Commit: e55ccaa (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip markers"; approved changing
            the unknown-kind example input mid-build; "yes" (commit and merge).
@@ -1501,6 +1545,7 @@ artifact:  OCR dependency approved; S-14 (text from scanned resumes) designed an
            and PNG), AG-2.md (R5d image checks), AG-3.md (R8 to R11 OCR). Gap-check replies
            (verbatim) and adjudications: S-14, AG-2-images, AG-3-ocr. tests/test_s14_ocr.py
            (AC-20, skipped). Traceability AC-20; README map; plan. Branch design/s14-ocr.
+           Commit: ce6db1f (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap checks by three fresh
            Claude Opus 5.5 subagents, each reading one file with prompts/gap_check_prompt.md
            verbatim and the doc. Accuracy measured with Tesseract 5.5.0 in a throwaway container
@@ -1536,6 +1581,7 @@ artifact:  S-14 built: OCR of scanned resumes. requirements.txt (Pillow 13.0.0, 
            image contract tests in tests/agents/test_ag2_security_scan.py and
            test_ag3_extraction.py. S-14.md (D5 Pillow version, D6), AG-1/2/3.md, S-8.md, README,
            adjudication rows 21 and 22, plan. Branch build/s14-ocr.
+           Commit: 649853f (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "Pin Pillow 13.0.0"
            after the Trivy finding; "yes" (commit and merge).
@@ -1563,6 +1609,7 @@ artifact:  Q-4 answered; S-10 (Withdrawn) designed and gap-checked, with AC-16. 
            S-2.md, S-3.md, AG-8.md and backlog.md. S-10-gap-check-reply.md (verbatim) and
            S-10-gap-adjudication.md. tests/test_s10_withdrawn.py (AC-16, both paths, skipped).
            Traceability AC-16; README map; plan. Branch design/s10-withdrawn.
+           Commit: 1344db3 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh Claude Opus
            5.5 subagent reading one file with prompts/gap_check_prompt.md verbatim and the doc.
 prompts:   Aditya: "yes" (ask the Q-4 questions); answers: both may withdraw; never reopen; any open
@@ -1584,6 +1631,7 @@ artifact:  S-10 built: Withdrawn recorded separately from Rejected. pipeline.py 
            moved above its first use); migration 0018 (stage CHECK; refusing downgrade). Tests: skip
            removed on AC-16; new tests/test_s10_rules.py (17). S-10.md, S-1.md, plan. Branch
            build/s10-withdrawn.
+           Commit: a749a3b (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "yes" (plan); "yes, go ahead and remove the skip marker"; "yes" (commit and
            merge).
@@ -1605,6 +1653,7 @@ artifact:  S-18 review endpoints and the one-command demo. api.py: POST /workflo
            New demo.sh and scripts/demo.sh, scripts/demo.py (starts the system in Docker, seeds,
            runs a narrated walkthrough against the live API, leaves it running); README "See it in
            action". Branch build/s18-review-endpoint.
+           Commit: 93af4df (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16.
 prompts:   Aditya: "before submission I would like to run this and see it in action myself. Can you
            create a single command to do that?"; "yes, go ahead. So this system doesnt have a front
@@ -1627,6 +1676,7 @@ artifact:  Portal design (web pages for all three roles). New docs/design/portal
            portal-gap-check-reply.md (verbatim, 78 questions) and portal-gap-adjudication.md. New
            tests/test_portal.py (12 tests, skipped until the build). architecture.md, README and
            plan: "Jinja2 + HTMX" → plain Jinja2 forms (D1). Branch design/portal.
+           Commit: 59575d7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-16; gap check by a fresh
            subagent (Claude Opus 5.5) given only the gap-check prompt and the doc.
 prompts:   Aditya: "do the review-approval endpoint. Once done, built the frontend"; AskUserQuestion
@@ -1651,6 +1701,7 @@ artifact:  Portal built (docs/design/portal.md). New src/jobsboard/web/: routes.
            removed on tests/test_portal.py (UI-1 to UI-12); new tests/test_portal_rules.py (36).
            demo.sh prints the portal address and accounts; README, architecture.md, portal.md
            (built). Branch build/portal.
+           Commit: 9fb8df2 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
 prompts:   Aditya: "yes" (build plan, including removing the UI tests' skip); "whats next";
            "yes" (commit and merge).
@@ -1675,6 +1726,7 @@ artifact:  Sign-in attempt limit (A-22). New docs/design/login-limit.md, gap che
            Root conftest.py: autouse fixture empties login_attempts around each test. New
            tests/test_login_limit.py (14; skip removed). portal.md and architecture.md updated.
            Branch build/login-limit.
+           Commit: 68b37d1 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17; gap check by a fresh
            subagent (Claude Opus 5.5).
 prompts:   Aditya: "whats still open that needs to be fixed"; "I will set login limit to 3 and ok
@@ -1700,6 +1752,7 @@ artifact:  Logging for the app and the worker, and the test warning. New
            pytest.ini filters Starlette's "Using httpx with starlette.testclient is deprecated"
            warning until a dependency upgrade is approved. .env.example and README document
            LOG_LEVEL. Branch build/logging.
+           Commit: 1a282de (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
 prompts:   Aditya: "yes" (plan: logging and the warning filter, LEDGER 75).
 review:    Aditya approved the plan. Merged after CI (personal clone).
@@ -1719,6 +1772,7 @@ artifact:  Correction to entry 75. compose.yaml passes LOG_LEVEL to the app and 
            image does not include .env). README "Run with Docker" now documents LOG_LEVEL: entry 75
            said it did, but that README edit had failed its own check and was not applied. Branch
            fix/log-level-docs.
+           Commit: 5bad993 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17.
 prompts:   None new: found by Claude Code after merging entry 75 and fixed under the same approval
            ("yes", the logging plan); reported to Aditya.
@@ -1741,6 +1795,7 @@ artifact:  Portal fixes from a browser review. Headless Chromium (Playwright, in
            and pipeline spacing, mid-word breaks in tables; (5) workflow column "Error" renamed
            "Error or reason". Two regression tests in tests/test_portal_rules.py. Branch
            fix/portal-review.
+           Commit: a968565 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-18.
 prompts:   Aditya: "yes" (browser check); "2" (headless instead of Claude in Chrome, which was not
            connected); "yes" (fix plan).
@@ -1760,6 +1815,7 @@ artifact:  Records pass before submission. traceability/traceability.csv: 18 row
            portal.md, login-limit.md, src/jobsboard/web/, demo.sh and scripts/.
            implementation_plan_v2.md: one status line for PRs #47 to #53. report/REPORT.md left
            unchanged: it is the Milestone 1 report (built from e02c5ea). Branch docs/records-pass.
+           Commit: 9605122 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-18.
 prompts:   Aditya: "yes" (records pass); "yes" (the listed changes).
 review:    Aditya approved the list of changes. Merged after CI (personal clone).
@@ -1774,6 +1830,7 @@ artifact:  Agent setup for the final milestone (handout 4a): CLAUDE.md (imports 
            tag deletion), .claude/agents/test-writer.md, reviewer.md, contract-checker.md
            (read-only tools), AGENTS.md commands table, backend-design path and the
            contract-changes-first rule. Commit a48a8b1. Branch claude/project-thread-g47w5p.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   Steps 2 to 7 of the final-milestone plan; prompts/final_steps_2_7_prompt.md.
 review:    Claude Code's own check: removed an "ask" block it first wrote (asks on LEDGER.md,
@@ -1793,6 +1850,7 @@ artifact:  docs/backend-design.md (tables for S-1 and S-3, INV-1 to INV-15 with 
            (scripts/export_openapi.py), docs/architecture.md with docs/architecture-diagram.png
            and .svg, docs/adr/0001 (PostgreSQL for data and the job queue) and 0002 (stage
            rule in backend code). Commits e3d5362, a98869f.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, step 3.
 review:    Claude Code's own check: every file:line in the INV table was read back from the code
@@ -1811,6 +1869,7 @@ artifact:  tests/characterization/test_data_module.py: 31 tests pinning SqlAppli
            api.pipeline, api.ranked, api.change_stage, allowed_next/move_stage, rank_applicants
            and the page's _options helper (normal, empty and bad input), committed before any
            change to them. Commit 085954b.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, step 5.
 review:    Claude Code's own check: expected values were recorded from the code, as
@@ -1828,6 +1887,7 @@ artifact:  Test strength (handout 6a to 6c): .coveragerc (fail_under 80) and the
            every random request over HTTP); setup.cfg [mutmut] on pipeline.py and ranking.py;
            scripts/mutation.sh; tests/test_mutation_survivors.py; requirements.txt adds
            coverage, pytest-cov, hypothesis, mutmut. Commit 98c8013; results in c11fffd.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, step 6.
 review:    Claude Code's own check: the property test was shown to catch a bug by temporarily
@@ -1850,6 +1910,7 @@ risk:      mutmut's survivor set changed between identical runs (one mutant flip
 artifact:  evidence/final/screens/: three screenshots of S-1 and S-3 through the portal taken
            after stopping and starting the app and worker, with a README on how they were made.
            Commit ac4c344.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28; headless Chromium via
            Playwright (sandbox only).
 prompts:   prompts/final_steps_2_7_prompt.md, step 5.
@@ -1869,6 +1930,7 @@ artifact:  README "Run it" (prerequisites with versions, one command each) and "
            (both stories with a restart); Makefile; scripts/make_env.py, scripts/wait_for.py;
            docs/plans/backend-plan.md (How and tasks 1 to 10 with AC/INV IDs and their commits).
            Commit 8a7f18d.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, steps 4 and 7.
 review:    Claude Code's own check: replaced `docker compose up --wait` with an explicit wait on
@@ -1885,6 +1947,7 @@ risk:      make up, make test and make restart have never been run (no Docker he
 artifact:  tests/api/ (conftest.py, test_s1_api.py, test_s3_api.py, test_error_codes.py,
            __init__.py): 23 tests, one per AC (AC-1 to AC-4, AC-6 to AC-8) and per contract
            error code (401, 403, 404, 409, 422, 429). Commit a8d385e.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28, subagent test-writer
            (.claude/agents/test-writer.md); reviewed in the main session.
 prompts:   prompts/final_test_writer_prompt.md.
@@ -1907,6 +1970,7 @@ artifact:  evidence/final/api-red.txt (tests/api run at 537d708, before the S-1 
            errors; at 219ef0c, before GET /postings/{id}/ranked: 7 failed, 16 passed); deny rule
            for tests/api/** in .claude/settings.json; tag final-tests-locked. Commits 05afd14,
            71c9936 (tagged).
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, step 4 ("run the new API tests against the commit
            before each endpoint was added, and record that honestly").
@@ -1923,6 +1987,7 @@ risk:      The red runs are on old commits, not on a build that followed these t
 ## Entry 87
 artifact:  evidence/final/contract-check.md: 11 findings comparing the page and the backend
            with docs/backend-design.md §3 and docs/openapi.json. Commit c559593.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28, subagent
            contract-checker (.claude/agents/contract-checker.md, read-only).
 prompts:   prompts/final_contract_check_prompt.md.
@@ -1940,6 +2005,7 @@ artifact:  evidence/final/green.txt (703 passed, 6 skipped, coverage 93.6%, lock
            mutation-backend.txt, characterization-after.txt (no differences: the page already
            calls the API functions, so there was no swap), fresh-clone.md (template for a
            non-author and Claude Code's pre-check). Commit c11fffd.
+           Ledger commit: 1e30e72 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-11-28.
 prompts:   prompts/final_steps_2_7_prompt.md, steps 4 to 7.
 review:    Claude Code's own check: the first full run had 1 failure,
@@ -2051,6 +2117,7 @@ artifact:  evidence/final/fresh-clone.md (the required check, done by Abraham Ea
            s1-applicant-us-after-restart, s1-applicant-uk-after-restart) and README.md (his run
            first; the three sandbox screens kept and marked as superseded). Branch
            abraham/final-items. (Entry 90 is 6b2ab34, Entry 91 is 8d4f98b.)
+           Commit: d75eb52 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-04, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent. Claude Code wrote the two demo resume
            DOCX files, gave the steps, read the recording and the screenshots, and wrote both
@@ -2083,6 +2150,7 @@ risk:      tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_i
 artifact:  docs/backend-design.md: new role `support_admin` (§1.2), INV-16 (§2) and §3.4 with
            endpoint E8 `GET /admin/workflow-runs`, the support admin's read-only view of every
            workflow run and agent step. Contract change only; no test or code in this commit.
+           Commit: 0e34d0c (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
 prompts:   In the project thread, X (ap3478) asked for an IT/support admin observability pane
            showing each agent's status, attempts and timing, colour-coded, instead of a
@@ -2106,6 +2174,7 @@ artifact:  Support admin observability pane, built to entry 93's contract: migra
            /admin/workflows (routes.py, admin_workflows.html, portal.css), a seeded
            support.admin@example.com account, docs/openapi.json regenerated, and
            tests/test_admin_observability.py (25 tests).
+           Commits: b623167, 9c23a43 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
 prompts:   X's request in the project thread for an IT/support observability pane, and the
            plan X approved there. Not saved in prompts/.
@@ -2127,6 +2196,7 @@ risk:      Run on Python 3.13 and PostgreSQL 16 in a sandbox, not the project's 
 artifact:  docs/backend-design.md: INV-17 and E9 `GET /admin/health`, agent health and
            dependency checks for the support admin pane, with named default thresholds.
            Contract change only.
+           Commit: 5928fb9 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
 prompts:   X asked in the project thread for "agent health status" on the support admin pane.
            Claude Code posted the plan with the default thresholds; X chose "Approve plan and
@@ -2144,6 +2214,7 @@ artifact:  Agent health, built to entry 95's contract: orchestrator/health.py, H
            settings.py, ClamdScanner.ping(), GET /admin/health (api.py), an "Agent health"
            section at the top of /admin/workflows (routes.py, admin_workflows.html,
            portal.css), docs/openapi.json regenerated, and tests/test_admin_health.py (19 tests).
+           Commits: 2069b88, 1cdffa9 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
 prompts:   X's request in the project thread for agent health status, and the plan and
            defaults X approved there. Not saved in prompts/.
@@ -2169,6 +2240,7 @@ artifact:  Documentation for S-19 (workflow monitor and agent health): backlog/b
            section, repository map), .env.example (HEALTH_* settings),
            traceability/traceability.csv (AC-35 to AC-37). Five tests renamed to carry their AC
            id (test_ac35_..., test_ac36_..., test_ac37_...); no assertion changed.
+           Commit: b6d02f7 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
 prompts:   X (ap3478) in the project thread: "make sure design docs, adr, backlogs, readme, etc
            are all updated. I will have the team review and approve the PRs". Not saved in
@@ -2190,6 +2262,7 @@ artifact:  evidence/final/reviewer-report-s3.md (handout 4d: the `reviewer` suba
            the finished S-3 backend task, commit 5237cdb, and the same code at 9050e22, saved
            unedited), prompts/final_reviewer_s3_prompt.md, evidence/final/
            agent-refuses-locked-test-edit.png. Branch abraham/reviewer-s3.
+           Commit: e60c7e4 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, `reviewer` subagent
            (.claude/agents/reviewer.md), run by Abraham Eapen in a Claude Code session opened in
            the repository root. The prompt was drafted by Claude Code in a second session
@@ -2228,6 +2301,7 @@ artifact:  .claude/hooks/protect_locked_tests.py: git's global options that take
            tests/test_lock_hook.py: 5 more allowed commands (the reviewer's two and three like
            them) and 8 more blocked ones that try to write through the new exceptions. Branch
            abraham/reviewer-s3.
+           Commit: 9b55b3a (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent.
 prompts:   Abraham chose "Fix both" for the two false positives the reviewer reported
@@ -2293,6 +2367,7 @@ artifact:  docs/final/contract-check-answers.md: the answer to each of the 11 co
            findings (handout 5c), fixed with commit 892f10f or rejected with a one-line reason,
            written as a section for FINAL.md, which does not exist yet. Branch
            abraham/contract-check.
+           Commit: 3af7449 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent.
 prompts:   Same session as Entry 100.
@@ -2313,6 +2388,7 @@ artifact:  docs/design/S-3.md: D2 now says fit score is the primary sort key wit
            tests/api/test_s3_api.py, and says the API AC-8 test is the one that checks R6
            through the S-1 pipeline. Answers reviewer findings 2, 3 (the S-3.md part) and 4
            (evidence/final/reviewer-report-s3.md). Branch abraham/s3-doc-fix.
+           Commit: 3a2fdf5 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent.
 prompts:   Abraham: "Walk me thru fixing S-3.md D2"; he chose the wording for D2 ("primary sort
@@ -2339,6 +2415,7 @@ artifact:  Review of Abraham's design docs, which entry 25 asked for: docs/desig
            (findings 1 to 10). The record is docs/final/design-review-abraham.md. S-9 has a new
            open question, OQ-4 (notification runs survive erasure). Branch
            abraham/design-review.
+           Commit: fa43cc1 (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent.
 prompts:   Abraham: "Walk me thru reviewing my design docs"; prompts/abraham_m2_feedback_prompt.md
@@ -2389,6 +2466,7 @@ artifact:  FINAL.md (new, draft) and report/FINAL_REPORT.md (new, draft source f
            mutation score and survivor table, traceability matrix, review-catch candidates; and
            report sections 1 to 9. Team decisions and own-words parts are [TEAM: ...]
            placeholders. Branch abraham/final-drafts.
+           Commit: f467c2e (SHAs added 2026-12-05 from the commit messages; LEDGER 106).
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, VS Code extension in
            WSL, directed by Abraham Eapen. No subagent.
 prompts:   Abraham: "Draft the factual parts of FINAL.md and Final Report. Leave placeholders for
@@ -2411,3 +2489,93 @@ risk:      Not reviewed by the team. The tag final-tests-locked that LEDGER 86 n
            required (handout §9 and §11b list it). The test
            counts in report §7 must be re-run at v1.0.
 
+
+## Entry 106
+artifact:  Gap check of the repository against the final-milestone handout, and the fixes that
+           followed, on branch ketan/final-fixes: src/jobsboard/db/engine.py (every database
+           session in UTC), scripts/mutation.sh and .gitignore (make mutation loads .env and
+           fails when no mutant was tested), tests/test_inv_db_constraints.py (6 tests for
+           INV-8 and INV-10) with their rows in FINAL.md's invariant table, a closing
+           "Commit:"/"Ledger commit:" line with SHAs in 76 earlier entries, entries 107 and 108
+           (added late), prompts/final_fixes_ketan_prompt.md, and prompts/README.md rows for it
+           and for three prompt files the index lacked (entries 79 to 88).
+           Commits: cb9a4b3, 41de579, ea3a748.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-05, directed by Ketan Verma. No subagent.
+prompts:   Ketan: the handout and the repository link; "run the document and compare the coverage
+           against the repo"; "sure" to the fixes; "use /Users/mayra/cs690/CS690-Jobs-Portal".
+           prompts/final_fixes_ketan_prompt.md
+review:    Ketan Verma reviewed all five commits (cb9a4b3, 41de579, ea3a748, 2a79088, c7a7611)
+           on 2026-12-05 and 2026-12-06 before pushing and accepted them without changes;
+           nothing was rejected. Ran tests/test_inv_db_constraints.py and
+           tests/test_admin_observability.py on an Intel Mac (macOS, Python 3.13.3,
+           PostgreSQL 18.4 in Docker): 31 passed. Following the README on that Mac found three
+           setup problems, recorded here and not fixed on this branch: make is missing until
+           the Command Line Tools are installed (xcode-select --install); mutmut==3.9.0 does
+           not install on an Intel Mac, because it needs libcst 1.9.0 or later, which has no
+           Intel macOS wheel and failed to build from source (installed instead without
+           mutmut, with argon2-cffi-bindings held at 25.1.0); and port 5433 was already in use
+           by another PostgreSQL, so the db container stayed at Created (tests ran with the
+           port moved to 5434 in an untracked compose.override.yaml).
+           Claude's own changes to its first drafts: the mutation script first printed
+           the last 25 lines of mutmut's log on failure, which showed only mutmut's traceback,
+           not pytest's error (mutmut does not keep it), so it now checks the database URL up
+           front and names the command that shows pytest's error. The SHA lines first labelled
+           1e30e72 as the commit of entries 79 to 88; it only adds their ledger text, so those
+           entries now say "Ledger commit". The audit's finding that entries 79 and 80 should
+           name a subagent was wrong (79 creates the subagent files; 80 cites entry 87's run)
+           and was dropped.
+checks:    Full suite at 350bb91 on PostgreSQL 16 with TimeZone America/New_York: 800 passed,
+           1 failed (test_admin_observability.py::test_ac35_...), 1 skipped (no clamd). After
+           cb9a4b3 that file passes on the same database. scripts/mutation.sh in a fresh clone
+           of this branch, nothing exported: without .env it exits 1 with the message; with it,
+           107 / 107 killed, as in evidence/final/mutation-backend.txt. Each INV-8 and INV-10
+           test fails with its constraint dropped from the test database (ck_scores_fit_score: 2
+           failed; scores_pkey: 3 errors; posting_skills_posting_id_normalized_key: 1 failed) and
+           passes with it restored. ruff check: all passed. Every AI-assisted commit up to
+           350bb91 is now named by SHA in an entry (script over git log and LEDGER.md).
+           evidence/final/green.txt is regenerated in the next commit.
+evidence:  Handout §2c, §6c, §7, §8; INV-8, INV-10; AC-35
+risk:      INV-10 is only partly enforced by the database: the unique constraint is on the
+           normalized column, and nothing in PostgreSQL checks that normalized equals
+           skill.strip().casefold(), so a direct insert of skill "JAVA" with normalized "JAVA"
+           next to "java" is accepted. The 76 SHA lines are mapped from commit messages, not
+           read back from each commit's diff; the seven S-19 commits, which name no entry, were
+           matched to entries 93 to 97 by their content. The fixes ran on PostgreSQL 16 in
+           a sandbox, not on 18.4 in Docker. The CI failure on 350bb91 is not fixed here
+           (entry 108).
+
+## Entry 107
+artifact:  .github/CODEOWNERS (new): reviews on main are requested from the team; then Ketan
+           added. Commits 3c023f6, b8876c4, merged in PR #58 (3e65ec7) by Abraham Eapen.
+           Added late (2026-12-05, LEDGER 106): no entry covered these commits.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
+           https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailers).
+prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
+           it, add a one-line summary of the prompt.]
+review:    [TEAM: who reviewed PR #58 and what they checked.]
+checks:    git show 3c023f6 b8876c4: one file, .github/CODEOWNERS, 6 lines then 3.
+evidence:  Handout §8 (every AI-assisted commit named by SHA)
+risk:      Whether the ruleset on main actually requires a code-owner review is a GitHub
+           setting and is not visible in the repository; not checked.
+
+## Entry 108
+artifact:  .github/workflows/ci.yml: the record job checks out main with the deploy key in
+           secret SCANRESULTS_DEPLOY_KEY so its push of scanresults.md can pass the review
+           rule on main. Commit 8c0ac76, merged in PR #59 (9050e22) by Abraham Eapen.
+           Added late (2026-12-05, LEDGER 106): no entry covered this commit.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
+           https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailer).
+prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
+           it, add a one-line summary of the prompt.]
+review:    [TEAM: who reviewed PR #59 and what they checked.]
+checks:    The last scanresults.md entry is CI run 89 for f84fffc (commit 8ead609, 2026-12-04);
+           none of the six merges since (PRs #56, #58 to #62) recorded one, and the CI run on
+           350bb91 shows a failed check (Ketan's screenshot, 2026-12-05). In the sandbox,
+           ruff check passes and the test suite passes on a UTC database, so lint and test are
+           not the likely failure.
+evidence:  Handout §8; scanresults.md
+risk:      Which CI job fails on 350bb91 is not confirmed: the Actions log was not readable
+           from the session. Likely the record job's push (secret missing, deploy key without
+           write access, or deploy keys not a bypass actor on the ruleset); the security job
+           could also fail on a newly published fixable HIGH or CRITICAL finding.
