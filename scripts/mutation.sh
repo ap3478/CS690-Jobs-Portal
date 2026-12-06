@@ -6,12 +6,33 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 MUTMUT="${MUTMUT:-.venv/bin/mutmut}"
 OUT="${OUT:-evidence/final/mutation-backend.txt}"
+LOG="${LOG:-mutants-run.log}"
+# mutmut runs the tests inside a copy of the project (mutants/) that has no .env, so the root
+# conftest.py cannot find JOBSBOARD_TEST_DATABASE_URL there. Export .env's settings instead.
+if [[ -f .env ]]; then
+  set -a; source .env; set +a
+fi
+if [[ -z "${JOBSBOARD_TEST_DATABASE_URL:-}" ]]; then
+  echo "mutation.sh: JOBSBOARD_TEST_DATABASE_URL is not set. Run make install (it creates .env)," >&2
+  echo "then start the database with docker compose up -d db." >&2
+  exit 1
+fi
 rm -rf mutants
-"$MUTMUT" run >/dev/null 2>&1 || true
+# mutmut's exit code is not a pass/fail signal here (it is non-zero when mutants survive), so
+# keep its output and check below that mutants were actually tested.
+"$MUTMUT" run >"$LOG" 2>&1 || true
 RESULTS="$("$MUTMUT" results --all true 2>/dev/null)"
 killed=$(grep -c ': killed$' <<<"$RESULTS" || true)
 total=$(grep -cE ': (killed|survived|timeout|suspicious|no tests|segfault|skipped)$' <<<"$RESULTS" || true)
 tested=$(grep -cE ': (killed|survived|timeout|suspicious|segfault)$' <<<"$RESULTS" || true)
+if [[ "$tested" -eq 0 ]]; then
+  echo "mutation.sh: mutmut tested no mutants, so $OUT was not written." >&2
+  echo "mutmut usually hides pytest's own error. Run the tests it uses to see it:" >&2
+  echo "  PYTHONPATH=src .venv/bin/python -m pytest -x -q tests/test_s1_pipeline.py tests/test_s3_ranking.py" >&2
+  echo "End of $LOG:" >&2
+  tail -n 3 "$LOG" >&2
+  exit 1
+fi
 {
   echo "mutmut $("$MUTMUT" --version 2>/dev/null | awk '{print $NF}') on src/jobsboard/pipeline.py and src/jobsboard/ranking.py"
   echo "commit: $(git rev-parse --short HEAD)   date: $(date -u +%Y-%m-%dT%H:%MZ)"
