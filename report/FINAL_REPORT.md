@@ -212,12 +212,13 @@ reviewed by Ketan Verma and merged by Abraham Eapen.
 | Property | `tests/property/test_stage_moves_property.py` (INV-3, INV-5) | 1 | pass; shown to catch an Applied → Interview bug |
 | Portal and other unit tests | `tests/` | 237 | pass |
 | Entry points | `tests/test_entry_points.py`: the worker process, the HR admin command, the logging set-up | 31 | pass; each of nine deliberate bugs in these files makes one fail |
-| **Whole suite** | `make test` | **839** | **838 passed, 1 skipped** (the live ClamAV check, with no clamd running) |
-| Coverage | `.coveragerc`, gate 80% | | backend 96.5%, portal 95.6%; `worker.py`, `users.py` and `logging_setup.py` went from 0%, 0% and 43.8% to 100% (LEDGER 110) |
+| **Whole suite** | `make test` at `fc4e83f`, PostgreSQL 18.4 in Docker (`evidence/final/green.txt`) | **839** | **833 passed, 6 skipped, 0 failed**: five OCR tests skip where Tesseract is not installed, and the live ClamAV check skips with no clamd running. With Tesseract installed: 838 passed, 1 skipped |
+| Coverage | `.coveragerc`, gate 80% | | backend 96.55%, portal 95.6% (`green.txt`); `worker.py`, `users.py` and `logging_setup.py` went from 0%, 0% and 43.8% to 100% (LEDGER 110) |
 | Mutation | mutmut on `pipeline.py`, `ranking.py` | 107 mutants | 92.5% (99/107) first run; 100% (107/107) after survivor tests; reproduced from a fresh clone on 2026-12-05 |
 
-[TEAM: re-run `make test` and regenerate `evidence/final/green.txt` at `v1.0`; the last committed run
-is at `2a79088`: 807 passed, 1 skipped.]
+`evidence/final/green.txt` was re-run by Ketan Verma at `fc4e83f` on an Intel Mac (2026-12-07): both
+coverage gates pass and the locked tests are unchanged since `71c9936`. [TEAM: re-run it if `main`
+changes again before `v1.0`.]
 
 **What the mutation score showed.** The first run's eight survivors were mostly error messages
 replaced by `None`; one earlier survivor (`applied_at or` changed to `and`) exposed a real gap, a

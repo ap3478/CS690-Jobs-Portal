@@ -2638,6 +2638,10 @@ review:    Ketan Verma reviewed tests/test_entry_points.py and the report update
            text) and was redone, and then failed a test like the other eight; and the commit
            was rebased onto Ketan's two review commits (8f4c2f7, d714406) so the branch stays
            in a straight line.
+           Ketan Verma then re-ran the full suite himself at fc4e83f, after this entry was
+           merged (PR #64), on his Intel Mac with PostgreSQL 18.4 in Docker: 833 passed,
+           6 skipped (5 OCR tests without Tesseract, 1 live ClamAV check), coverage 96.55%,
+           locks unchanged (evidence/final/green.txt).
 checks:    tests/test_entry_points.py: 31 passed; coverage of the three files 100% (was 0%, 0% and
            43.8%). Nine deliberate bugs, one at a time, each made a test fail: the worker sleeping
            after a job, the deadline check every loop, --once skipping its job, no repeat-password
@@ -2651,3 +2655,23 @@ risk:      Coverage now says these lines run, not that the worker behaves under 
            The runpy test re-imports the two modules in-process (a RuntimeWarning is silenced).
            evidence/final/coverage-backend.txt and green.txt still show the older numbers until
            they are re-run at v1.0.
+
+## Entry 111
+artifact:  report/FINAL_REPORT.md §7: the whole-suite row, the coverage row and the note under the
+           table now quote Ketan Verma's run at fc4e83f (evidence/final/green.txt, which Ketan
+           committed in 618f09b); LEDGER entry 110's review gains one sentence recording
+           that re-run.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
+prompts:   Ketan: "yes please", to updating the report's numbers to his run and adding his re-run
+           to entry 110. prompts/final_report_update_ketan_prompt.md (same session)
+review:    Ketan Verma approved the plan for these edits ("yes please") before Claude wrote
+           them, then read the three report lines and the sentence in entry 110 and approved
+           them without changes; no issues found, nothing rejected.
+checks:    The numbers come from evidence/final/green.txt as Ketan's run wrote it: 833 passed,
+           6 skipped, coverage 96.55%, both exit codes 0, empty lock diff; green.txt itself was
+           produced by the tools and not edited.
+evidence:  Handout §7, §10 (final report)
+risk:      Report §7's counts by kind still come from the sandbox collection on 2026-12-06; they
+           add up to the same 839 tests but were not recounted on Ketan's Mac. If main changes
+           before v1.0, green.txt and these lines go stale again.
