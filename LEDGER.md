@@ -2616,3 +2616,34 @@ risk:      The report is still a draft: about 40 [TEAM] markers, sections 10 and
            sandbox on PostgreSQL 16, not the Docker 18.4 setup; green.txt must be re-run at v1.0.
            The page count depends on the renderer's fonts; the team should check the PDF it
            commits.
+
+## Entry 110
+artifact:  tests/test_entry_points.py (new, 31 tests) for the three files no test ran:
+           src/jobsboard/worker.py (worker_id, run_once, PeriodicChecks, main with --once and the
+           loop), src/jobsboard/users.py (add, set-password, move-office, the password prompt,
+           argument errors) and src/jobsboard/logging_setup.py (one handler, idempotent, LOG_LEVEL,
+           format). Each calls the real function; only the job queue, time.sleep, the password
+           prompt and the start-up's Tesseract and context are replaced. The admin-command tests
+           write to the test database. report/FINAL_REPORT.md §7 updated with the new counts.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
+prompts:   Ketan: "can you try to fix the gaps for worker.py 0% (70 lines) … users.py 0% (46 lines)
+           … logging_setup.py 43.8%". prompts/final_report_update_ketan_prompt.md
+review:    [TEAM: Ketan, before pushing: what you read, changed or rejected in the tests, and why.]
+           Claude's own changes to its first draft: the two `if __name__ == "__main__"` lines were
+           still uncovered (98.6% and 97.8%), so a test now runs each module as `python -m` with
+           --help; one mutation check first failed to apply (wrong indentation in the search
+           text) and was redone.
+checks:    tests/test_entry_points.py: 31 passed; coverage of the three files 100% (was 0%, 0% and
+           43.8%). Nine deliberate bugs, one at a time, each made a test fail: the worker sleeping
+           after a job, the deadline check every loop, --once skipping its job, no repeat-password
+           check, a wrong exit code, move-office doing nothing, a second log handler, LOG_LEVEL
+           ignored, logs to stdout; the files restored after each. Whole suite on PostgreSQL 16
+           with TimeZone America/New_York: 838 passed, 1 skipped (no clamd); total coverage 96.50%
+           (was 93.78%), portal 95.6%. ruff check passed.
+evidence:  Handout §6 (test strength); AC-29 (move-office)
+risk:      Coverage now says these lines run, not that the worker behaves under a real queue: the
+           loop test replaces claim_job and execute_job, and the runner's own tests cover those.
+           The runpy test re-imports the two modules in-process (a RuntimeWarning is silenced).
+           evidence/final/coverage-backend.txt and green.txt still show the older numbers until
+           they are re-run at v1.0.

@@ -211,8 +211,9 @@ reviewed by Ketan Verma and merged by Abraham Eapen.
 | Characterization | `tests/characterization/` | 31 | same before and after (`characterization-after.txt`) |
 | Property | `tests/property/test_stage_moves_property.py` (INV-3, INV-5) | 1 | pass; shown to catch an Applied → Interview bug |
 | Portal and other unit tests | `tests/` | 237 | pass |
-| **Whole suite** | `make test`, at `9b4c883` | **808** | **807 passed, 1 skipped** (the live ClamAV check, with no clamd running) |
-| Coverage | `.coveragerc`, gate 80% | | backend 93.8%, portal 95.6% (`coverage-backend.txt`, `coverage-frontend.txt`) |
+| Entry points | `tests/test_entry_points.py`: the worker process, the HR admin command, the logging set-up | 31 | pass; each of nine deliberate bugs in these files makes one fail |
+| **Whole suite** | `make test` | **839** | **838 passed, 1 skipped** (the live ClamAV check, with no clamd running) |
+| Coverage | `.coveragerc`, gate 80% | | backend 96.5%, portal 95.6%; `worker.py`, `users.py` and `logging_setup.py` went from 0%, 0% and 43.8% to 100% (LEDGER 110) |
 | Mutation | mutmut on `pipeline.py`, `ranking.py` | 107 mutants | 92.5% (99/107) first run; 100% (107/107) after survivor tests; reproduced from a fresh clone on 2026-12-05 |
 
 [TEAM: re-run `make test` and regenerate `evidence/final/green.txt` at `v1.0`; the last committed run
