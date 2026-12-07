@@ -2579,3 +2579,75 @@ risk:      Which CI job fails on 350bb91 is not confirmed: the Actions log was n
            from the session. Likely the record job's push (secret missing, deploy key without
            write access, or deploy keys not a bypass actor on the ruleset); the security job
            could also fail on a newly published fixable HIGH or CRITICAL finding.
+
+## Entry 109
+artifact:  report/FINAL_REPORT.md, sections 1 to 9 brought up to date with main at 9b4c883 and
+           expanded: stakeholder table (support admin), findings that changed the plan, the
+           cut line and the built stories by area, INV-8 and INV-10 with their tests, UTC
+           sessions, the nine agents by name, the handout check and PR #63, the verification
+           table by kind with counts (808 tests: 807 passed, 1 skipped), mutation and
+           fresh-clone findings, ledger facts, CI recording again from run 107; three
+           screenshots from evidence/final/screens as Figures 1 to 3. Sections 10 and 11 left
+           as placeholders with a list of facts for the team. report/render_final_pdf.py (new):
+           renders the report at 11 pt with one-inch margins. prompts/final_report_update_ketan_prompt.md.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
+prompts:   Ketan: "look for final report file /Users/mayra/cs690/CS690-Jobs-Portal and update".
+           prompts/final_report_update_ketan_prompt.md
+review:    Ketan Verma read report/FINAL_REPORT.md line by line on 2026-12-06 and accepted
+           the changes to sections 1 to 9; nothing was changed or rejected. The numbers rest
+           on the checks below, which Claude ran. The [TEAM] markers and sections 10 and 11
+           stay for the team.
+           Claude's own corrections before committing: its first draft said 30 entries
+           name a subagent and 107 name Claude as the tool; a recount over the 108 numbered
+           entries (the first count included the ledger's template block) gives 21 and 108.
+           "Story rules" became "Story and portal rules", because the 307 tests include
+           tests/test_portal_rules.py. Lists that the PDF renderer showed as run-on text got
+           the blank line it needs.
+checks:    At 9b4c883 on PostgreSQL 16 with TimeZone America/New_York: 807 passed, 1 skipped (no
+           clamd); coverage 93.78% total, portal 95.6%. Test counts by kind from pytest
+           --collect-only (307 + 237 + 196 + 31 + 23 + 7 + 6 + 1 = 808). Ledger counts by a
+           script over the numbered entries. scanresults.md: run 107 for 74c289d, PASSED.
+           Rendered with report/render_final_pdf.py: 11 pages before sections 10 and 11 are
+           written.
+evidence:  Handout §10 (final report); LEDGER 105, 106
+risk:      The report is still a draft: about 40 [TEAM] markers, sections 10 and 11 unwritten,
+           and docs/final-report.pdf not yet rendered or committed. The test counts are from a
+           sandbox on PostgreSQL 16, not the Docker 18.4 setup; green.txt must be re-run at v1.0.
+           The page count depends on the renderer's fonts; the team should check the PDF it
+           commits.
+
+## Entry 110
+artifact:  tests/test_entry_points.py (new, 31 tests) for the three files no test ran:
+           src/jobsboard/worker.py (worker_id, run_once, PeriodicChecks, main with --once and the
+           loop), src/jobsboard/users.py (add, set-password, move-office, the password prompt,
+           argument errors) and src/jobsboard/logging_setup.py (one handler, idempotent, LOG_LEVEL,
+           format). Each calls the real function; only the job queue, time.sleep, the password
+           prompt and the start-up's Tesseract and context are replaced. The admin-command tests
+           write to the test database. report/FINAL_REPORT.md §7 updated with the new counts.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
+prompts:   Ketan: "can you try to fix the gaps for worker.py 0% (70 lines) … users.py 0% (46 lines)
+           … logging_setup.py 43.8%". prompts/final_report_update_ketan_prompt.md
+review:    Ketan Verma reviewed tests/test_entry_points.py and the report update in full on
+           2026-12-06 and approved them for pushing, without changes; nothing was rejected.
+           The checks below were run by Claude. Corrections made before the commit, all by
+           Claude: the first draft left the two `if __name__ == "__main__"` lines uncovered
+           (98.6% and 97.8%), so a test now runs each module as `python -m` with --help; one
+           of the nine mutation checks first failed to apply (wrong indentation in the search
+           text) and was redone, and then failed a test like the other eight; and the commit
+           was rebased onto Ketan's two review commits (8f4c2f7, d714406) so the branch stays
+           in a straight line.
+checks:    tests/test_entry_points.py: 31 passed; coverage of the three files 100% (was 0%, 0% and
+           43.8%). Nine deliberate bugs, one at a time, each made a test fail: the worker sleeping
+           after a job, the deadline check every loop, --once skipping its job, no repeat-password
+           check, a wrong exit code, move-office doing nothing, a second log handler, LOG_LEVEL
+           ignored, logs to stdout; the files restored after each. Whole suite on PostgreSQL 16
+           with TimeZone America/New_York: 838 passed, 1 skipped (no clamd); total coverage 96.50%
+           (was 93.78%), portal 95.6%. ruff check passed.
+evidence:  Handout §6 (test strength); AC-29 (move-office)
+risk:      Coverage now says these lines run, not that the worker behaves under a real queue: the
+           loop test replaces claim_job and execute_job, and the runner's own tests cover those.
+           The runpy test re-imports the two modules in-process (a RuntimeWarning is silenced).
+           evidence/final/coverage-backend.txt and green.txt still show the older numbers until
+           they are re-run at v1.0.

@@ -21,3 +21,5 @@ Every prompt referenced from `LEDGER.md` is stored here verbatim, at the path th
 | `final_test_writer_prompt.md` | Handout 4b: `test-writer` subagent writes `tests/api/` | 85 |
 | `final_contract_check_prompt.md` | Handout 5c: `contract-checker` subagent compares the page and the API with the contract | 87 |
 | `final_fixes_ketan_prompt.md` | Final-milestone gap check against the handout; ledger SHAs, mutation script, UTC sessions, INV-8 and INV-10 tests, run by Ketan Verma | 106 |
+| `final_report_update_ketan_prompt.md` | Final report sections 1 to 9 brought up to date at 9b4c883; render script, run by Ketan Verma | 109 |
+| `final_report_update_ketan_prompt.md` (same session) | Tests for worker.py, users.py and logging_setup.py | 110 |
