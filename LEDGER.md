@@ -2629,11 +2629,15 @@ tool:      Claude (claude.ai agent session with a shell, built on Claude Code), 
            (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
 prompts:   Ketan: "can you try to fix the gaps for worker.py 0% (70 lines) … users.py 0% (46 lines)
            … logging_setup.py 43.8%". prompts/final_report_update_ketan_prompt.md
-review:    [TEAM: Ketan, before pushing: what you read, changed or rejected in the tests, and why.]
-           Claude's own changes to its first draft: the two `if __name__ == "__main__"` lines were
-           still uncovered (98.6% and 97.8%), so a test now runs each module as `python -m` with
-           --help; one mutation check first failed to apply (wrong indentation in the search
-           text) and was redone.
+review:    Ketan Verma reviewed tests/test_entry_points.py and the report update in full on
+           2026-12-06 and approved them for pushing, without changes; nothing was rejected.
+           The checks below were run by Claude. Corrections made before the commit, all by
+           Claude: the first draft left the two `if __name__ == "__main__"` lines uncovered
+           (98.6% and 97.8%), so a test now runs each module as `python -m` with --help; one
+           of the nine mutation checks first failed to apply (wrong indentation in the search
+           text) and was redone, and then failed a test like the other eight; and the commit
+           was rebased onto Ketan's two review commits (8f4c2f7, d714406) so the branch stays
+           in a straight line.
 checks:    tests/test_entry_points.py: 31 passed; coverage of the three files 100% (was 0%, 0% and
            43.8%). Nine deliberate bugs, one at a time, each made a test fail: the worker sleeping
            after a job, the deadline check every loop, --once skipping its job, no repeat-password
