@@ -1,28 +1,26 @@
 # evidence/final/green.txt — every test, with the coverage gate, then the lock check
-# commit 2a79088, 2026-12-06T04:21Z, Python 3.13.18, PostgreSQL 16 with TimeZone America/New_York (sandbox; no clamd, so 1 test skips with its reason)
+# commit fc4e83f, 2026-12-07T03:09Z, run by Ketan Verma on an Intel Mac, Python 3.13.3, PostgreSQL 18.4 in Docker
 $ python -m pytest -q -rs --cov --cov-report=term:skip-covered
 ........................................................................ [  8%]
 ........................................................................ [ 17%]
-........................................................................ [ 26%]
-...............................................................s........ [ 35%]
-........................................................................ [ 44%]
-........................................................................ [ 53%]
-........................................................................ [ 62%]
-.............................
-OCR accuracy with tesseract 5.3.4: clean 79/79 = 100%, typical 78/79 = 99%
-........................................... [ 71%]
-........................................................................ [ 80%]
-........................................................................ [ 89%]
-........................................................................ [ 98%]
-................                                                         [100%]
+........................................................................ [ 25%]
+...............................................................s........ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................................ [ 60%]
+...........................................................ss...sss..... [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+...............................................                          [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.13/site-packages/fastapi/telemetry/_api.py:10
-  /home/claude/repo/.venv/lib/python3.13/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+  /Users/mayra/cs690/CS690-Jobs-Portal/.venv/lib/python3.13/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ================================ tests coverage ================================
-_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+_______________ coverage: platform darwin, python 3.13.3-final-0 _______________
 
 Name                                       Stmts   Miss  Cover
 --------------------------------------------------------------
@@ -30,7 +28,7 @@ src/jobsboard/adapters/storage.py            135      3  97.8%
 src/jobsboard/agents/compliance.py            70      1  98.6%
 src/jobsboard/agents/erasure.py               78      2  97.4%
 src/jobsboard/agents/explanation.py           64      4  93.8%
-src/jobsboard/agents/extraction.py           215     24  88.8%
+src/jobsboard/agents/extraction.py           215     22  89.8%
 src/jobsboard/agents/file_checks.py          182     13  92.9%
 src/jobsboard/agents/intake.py                96      6  93.8%
 src/jobsboard/agents/notification.py          41      2  95.1%
@@ -39,7 +37,7 @@ src/jobsboard/agents/security_scan.py         83     10  88.0%
 src/jobsboard/agents/skill_extraction.py     121      3  97.5%
 src/jobsboard/api.py                         371      5  98.7%
 src/jobsboard/applications.py                 88      2  97.7%
-src/jobsboard/auth/admin.py                   61      6  90.2%
+src/jobsboard/auth/admin.py                   61      4  93.4%
 src/jobsboard/auth/service.py                 70      1  98.6%
 src/jobsboard/compliance/detect.py            74      1  98.6%
 src/jobsboard/compliance/notice.py            37      1  97.3%
@@ -47,25 +45,27 @@ src/jobsboard/db/documents.py                 86      1  98.8%
 src/jobsboard/db/postings.py                  98      1  99.0%
 src/jobsboard/erasure.py                     124      6  95.2%
 src/jobsboard/explanation.py                  60      9  85.0%
-src/jobsboard/logging_setup.py                16      9  43.8%
 src/jobsboard/orchestrator/health.py          89      4  95.5%
 src/jobsboard/orchestrator/runner.py         202      7  96.5%
 src/jobsboard/orchestrator/views.py           19      1  94.7%
 src/jobsboard/orchestrator/workflows.py       63      8  87.3%
 src/jobsboard/seed.py                         35     11  68.6%
 src/jobsboard/settings.py                    104      4  96.2%
-src/jobsboard/users.py                        46     46   0.0%
 src/jobsboard/web/routes.py                  551     25  95.5%
 src/jobsboard/web/security.py                 43      1  97.7%
-src/jobsboard/worker.py                       70     70   0.0%
 --------------------------------------------------------------
-TOTAL                                       4660    290  93.8%
+TOTAL                                       4660    161  96.5%
 
-38 files skipped due to complete coverage.
-Required test coverage of 80.0% reached. Total coverage: 93.78%
+41 files skipped due to complete coverage.
+Required test coverage of 80.0% reached. Total coverage: 96.55%
 =========================== short test summary info ============================
 SKIPPED [1] tests/test_adapters.py:214: live ClamAV check: no clamd listening
-807 passed, 1 skipped, 1 warning in 246.88s (0:04:06)
+SKIPPED [1] tests/test_s14_ocr.py:39: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_ocr_accuracy.py:58: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:94: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:101: OCR: tesseract is not installed
+SKIPPED [1] tests/test_s14_rules.py:109: OCR: tesseract is not installed
+833 passed, 6 skipped, 1 warning in 740.77s (0:12:20)
 exit code: 0
 
 $ python -m coverage report --include='src/jobsboard/web/*' --fail-under=80
@@ -79,5 +79,4 @@ TOTAL                             596     26  95.6%
 exit code: 0
 
 $ git diff --stat 71c9936 HEAD -- tests/api tests/test_s1_pipeline.py tests/test_s3_ranking.py
-# (71c9936 is the commit LEDGER 86 names for the tag final-tests-locked, which is not on origin yet)
 (no output above this line: the locks held)
