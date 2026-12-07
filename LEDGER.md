@@ -2579,3 +2579,37 @@ risk:      Which CI job fails on 350bb91 is not confirmed: the Actions log was n
            from the session. Likely the record job's push (secret missing, deploy key without
            write access, or deploy keys not a bypass actor on the ruleset); the security job
            could also fail on a newly published fixable HIGH or CRITICAL finding.
+
+## Entry 109
+artifact:  report/FINAL_REPORT.md, sections 1 to 9 brought up to date with main at 9b4c883 and
+           expanded: stakeholder table (support admin), findings that changed the plan, the
+           cut line and the built stories by area, INV-8 and INV-10 with their tests, UTC
+           sessions, the nine agents by name, the handout check and PR #63, the verification
+           table by kind with counts (808 tests: 807 passed, 1 skipped), mutation and
+           fresh-clone findings, ledger facts, CI recording again from run 107; three
+           screenshots from evidence/final/screens as Figures 1 to 3. Sections 10 and 11 left
+           as placeholders with a list of facts for the team. report/render_final_pdf.py (new):
+           renders the report at 11 pt with one-inch margins. prompts/final_report_update_ketan_prompt.md.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-06, directed by Ketan Verma. No subagent.
+prompts:   Ketan: "look for final report file /Users/mayra/cs690/CS690-Jobs-Portal and update".
+           prompts/final_report_update_ketan_prompt.md
+review:    [TEAM: Ketan, before pushing: what you read, changed or rejected in the report, and
+           why.] Claude's own corrections before committing: its first draft said 30 entries
+           name a subagent and 107 name Claude as the tool; a recount over the 108 numbered
+           entries (the first count included the ledger's template block) gives 21 and 108.
+           "Story rules" became "Story and portal rules", because the 307 tests include
+           tests/test_portal_rules.py. Lists that the PDF renderer showed as run-on text got
+           the blank line it needs.
+checks:    At 9b4c883 on PostgreSQL 16 with TimeZone America/New_York: 807 passed, 1 skipped (no
+           clamd); coverage 93.78% total, portal 95.6%. Test counts by kind from pytest
+           --collect-only (307 + 237 + 196 + 31 + 23 + 7 + 6 + 1 = 808). Ledger counts by a
+           script over the numbered entries. scanresults.md: run 107 for 74c289d, PASSED.
+           Rendered with report/render_final_pdf.py: 11 pages before sections 10 and 11 are
+           written.
+evidence:  Handout §10 (final report); LEDGER 105, 106
+risk:      The report is still a draft: about 40 [TEAM] markers, sections 10 and 11 unwritten,
+           and docs/final-report.pdf not yet rendered or committed. The test counts are from a
+           sandbox on PostgreSQL 16, not the Docker 18.4 setup; green.txt must be re-run at v1.0.
+           The page count depends on the renderer's fonts; the team should check the PDF it
+           commits.
