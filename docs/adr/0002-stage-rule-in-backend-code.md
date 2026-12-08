@@ -27,8 +27,8 @@ raises `InvalidTransition`, the API and the portal turn that into 409, the store
 for the move, and PostgreSQL's `ck_applications_stage` check keeps the stage one of the six names
 (INV-1). Decided in Milestone 1: the S-1 design doc puts the rule in `jobsboard.pipeline` (D2, D4), and
 Abraham Eapen approved the S-1 plan built on it (LEDGER entry 9, commit `537d708`). It was kept in
-the final phase when the store moved to PostgreSQL. **Team: confirm who made the call before
-v1.0.** Claude Code drafted the options table.
+the final phase when the store moved to PostgreSQL. The team made the call
+in Milestone 1 (confirmed 2026-12-08). Claude Code drafted the options table.
 
 ## Consequences
 

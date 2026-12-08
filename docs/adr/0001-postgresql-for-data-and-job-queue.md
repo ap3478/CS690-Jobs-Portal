@@ -29,9 +29,9 @@ Option B: PostgreSQL 18 in Docker holds all application data and is also the job
 worker. The app and the worker are containers in the same Compose file; the database is not
 installed on the host. PostgreSQL was named in the team's project proposal, and plan v2
 (`docs/plans/implementation_plan_v2.md` §3, "Database": "It also serves as the job queue")
-confirmed it and added the queue. **Team: write here who made the call and on which date before
-v1.0; this draft does not guess.** Claude Code drafted the options and their trade-offs; the
-choice was the team's.
+confirmed it and added the queue. Aditya Pothuri made
+the call on 2026-11-15, in plan v2 (recorded here by Abraham Eapen on 2026-12-08). Claude Code
+drafted the options and their trade-offs; the choice was the team's.
 
 ## Consequences
 

@@ -2754,3 +2754,49 @@ checks:    Facts checked against LEDGER 75 and 76, AGENTS.md rule 1, git show 9a
 evidence:  LEDGER entries 75, 76; PRs #66, #68
 risk:      LEDGER 76 says Claude Code found the logging problem itself, so as a "review catch" by
            the team it is weaker than the others; the team may choose not to use it.
+
+## Entry 116
+artifact:  FINAL.md completed against handout §9: header note; deliverables rows (tags, report,
+           backup recording); §3a decisions on the flaky login test and reviewer findings 1 and 5;
+           §3b "Does not work" for S-1 and S-3; §5 the reason for the order of work, the two API-test
+           review changes (both a8d385e) and the plan change; §6 a decision on each
+           characterization finding and the contract-check answers pasted in; §7 what the
+           mutation score says and the end-to-end commit (9fb8df2) for every AC; §8 the three
+           chosen review catches; §9 backup recording (none). docs/plans/backend-plan.md "Changes
+           to this plan" row 1. ADR 0001, 0002 and 0003: who decided, and 0003 accepted. README
+           "Run it": make on macOS, and "Known setup issues" (Intel Mac mutmut, port 5433, the WSL2
+           flaky test). report/FINAL_REPORT.md sections 1 to 9 and 11: every [TEAM] marker except
+           section 10 resolved, ledger counts updated, the three catches copied from FINAL.md, and
+           the contributions table from FINAL.md §2. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent. The report was rendered to a scratch PDF with
+           report/render_final_pdf.py (markdown 3.7, weasyprint 63.1 in a throwaway venv) to count
+           pages: 12 before these edits, section 10 still empty.
+prompts:   Abraham: "lets complete out the FINAL.md and report/FINAL_REPORT.md. prompt me for any
+           questions or validation." Not saved in prompts/.
+review:    Abraham Eapen made every decision through questions Claude Code asked: flaky test kept
+           as a known risk; reviewer finding 1 acknowledged, 5 rejected; the one API-test review
+           change split into its two parts (removing the __getattr__, and the plugin lookup with
+           __init__.py added), saying both came from one review; plan change = the S-3 tie-break
+           (A-18); characterization findings 1 to 3 bugs kept as known risks, 4 intended; scope
+           limits (no moves out of Offer; rule-based fallback; unscored listed last); catches 85
+           (talk), 102, 11/13; no backup video; ADR 0001 decided by Aditya on 2026-11-15, ADR 0002
+           by the team in Milestone 1, ADR 0003 accepted; framing, talk findings and non-goals
+           confirmed; README note for the Mac issues. He read and approved all the prose Claude
+           Code drafted (order of work, mutation meaning, "otherwise" cells, report §6 work split,
+           report §8). Claude Code changed on its own: report §6 said every pull request had a
+           code-owner approval, which the ledger contradicts (that rule began 2026-12-05); a first
+           draft cited E-12 as the reason for the tie-break, replaced by A-18 and plan v2's Q-6
+           note; ADR 0002 was first written as Abraham's call before he was asked, then corrected
+           to the team.
+checks:    No code or test changed: git diff --stat fc4e83f HEAD -- src tests requirements.txt
+           Makefile compose.yaml .coveragerc setup.cfg pytest.ini → no output, so
+           evidence/final/green.txt still holds. Ledger counts recounted: 115 entries before this
+           one, 19 name a subagent in the tool field (the draft's 21 used another count). Facts
+           checked against LEDGER 11, 75, 76, 81, 85, 86, 102, 106, pipeline.py:44-51, the ADRs,
+           the evidence log (A-18, Q-6, Q-13) and docs/final/contract-check-answers.md.
+evidence:  Handout §1, 2c, 4b, 4c, 5a, 5c, 6c, 6d, 7, 8, 9, 10, 11b
+risk:      Report section 10 (postmortem, risk table, next features) is still empty and must be in
+           the team's words before the PDF is rendered. Tags final-tests-locked and v1.0 and the
+           release do not exist on GitHub yet. The README port-5433 steps were not tried on a
+           machine with the port in use. Aditya and Ketan have not yet seen these decisions.
