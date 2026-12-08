@@ -6,7 +6,7 @@
 > Owners: [TEAM: name who reviews each section — Aditya Pothuri, Ketan Verma, Abraham Eapen].
 
 Team: Aditya Pothuri (`ap3478`), Ketan Verma (`kverma19863020`), Abraham Eapen (`AbrahamEapen`).
-Repository: https://github.com/ap3478/CS690-Jobs-Portal (private; grader access: [TEAM: confirm]).
+Repository: https://github.com/ap3478/CS690-Jobs-Portal.
 
 ## 1. Deliverables
 
@@ -31,12 +31,12 @@ Repository: https://github.com/ap3478/CS690-Jobs-Portal (private; grader access:
 
 | Part | Led by | Reviewed by |
 | --- | --- | --- |
-| Backend design | [TEAM] | [TEAM] |
-| Backend build | [TEAM] | [TEAM] |
-| Connecting the page | [TEAM] | [TEAM] |
-| Test-strength work | [TEAM] | [TEAM] |
-| Report | [TEAM] | [TEAM] |
-| Presentation | [TEAM] | [TEAM] |
+| Backend design | Aditya Pothuri | Abraham Eapen and Ketan Verma |
+| Backend build | Aditya Pothuri | Abraham Eapen and Ketan Verma |
+| Connecting the page | Abraham Eapen| Ketan Verma|
+| Test-strength work | Ketan Verma | Abraham Eapen |
+| Report | Abraham Eapen | Ketan Verma and Aditya Pothuri |
+| Presentation | Ketan Verma | Abraham Eapen and Aditya Pothuri |
 
 Everyone worked with the agent (Claude Code, Claude Opus 5.5).
 
@@ -177,6 +177,11 @@ Survivors from run 1, all killed by `tests/test_mutation_survivors.py` in `98c80
 | E-11 to E-14 | S-3 | AC-8 | `…::test_ac8_flagged_applicant_kept_and_stage_unchanged` | `…::test_ac8_flagged_b_kept_and_stage_still_applied` | [TEAM] |
 
 ## 8. Three review catches
+
+## 8a 
+Logging plan: the agent marked your approved plan done when the README update for the log level setting had failed and the setting never reached the Docker containers. It then pushed a fix without showing you a new plan first, which the rules require (LEDGER 75 to 76)
+
+
 
 [TEAM: pick three from the whole project; one is shown in the talk. Candidates from the ledger:]
 
