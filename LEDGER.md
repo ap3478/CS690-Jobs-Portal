@@ -2551,9 +2551,11 @@ artifact:  .github/CODEOWNERS (new): reviews on main are requested from the team
            Added late (2026-12-05, LEDGER 106): no entry covered these commits.
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
            https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailers).
-prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
-           it, add a one-line summary of the prompt.]
-review:    [TEAM: who reviewed PR #58 and what they checked.]
+prompts:   Not saved in prompts/; the session link above is the only record. The session was
+           run by Aditya Pothuri (filled in 2026-12-08 at Abraham Eapen's word, LEDGER 120); the
+           prompt's wording was not recorded.
+review:    Aditya Pothuri completed PR #58; Abraham Eapen merged it on 2026-12-04. What was
+           checked before the merge was not recorded (filled in 2026-12-08, LEDGER 120).
 checks:    git show 3c023f6 b8876c4: one file, .github/CODEOWNERS, 6 lines then 3.
 evidence:  Handout §8 (every AI-assisted commit named by SHA)
 risk:      Whether the ruleset on main actually requires a code-owner review is a GitHub
@@ -2566,9 +2568,11 @@ artifact:  .github/workflows/ci.yml: the record job checks out main with the dep
            Added late (2026-12-05, LEDGER 106): no entry covered this commit.
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
            https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailer).
-prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
-           it, add a one-line summary of the prompt.]
-review:    [TEAM: who reviewed PR #59 and what they checked.]
+prompts:   Not saved in prompts/; the session link above is the only record. The session was
+           run by Aditya Pothuri (filled in 2026-12-08 at Abraham Eapen's word, LEDGER 120); the
+           prompt's wording was not recorded.
+review:    Aditya Pothuri completed PR #59; Abraham Eapen merged it on 2026-12-04. What was
+           checked before the merge was not recorded (filled in 2026-12-08, LEDGER 120).
 checks:    The last scanresults.md entry is CI run 89 for f84fffc (commit 8ead609, 2026-12-04);
            none of the six merges since (PRs #56, #58 to #62) recorded one, and the CI run on
            350bb91 shows a failed check (Ketan's screenshot, 2026-12-05). In the sandbox,
@@ -2872,3 +2876,21 @@ checks:    Rendered with report/render_final_pdf.py to a scratch PDF: 16 pages; 
 evidence:  Handout §10 (12 to 15 pages; appendices not counted)
 risk:      The body ends at the bottom of page 15, so any later addition pushes it over again;
            re-render and count before committing docs/final-report.pdf.
+
+## Entry 120
+artifact:  LEDGER entries 107 and 108: the [TEAM] markers in their prompts and review fields
+           filled in. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Aditya completed PRs #58 and #59. fill his name in placeholder". Not saved in
+           prompts/.
+review:    Abraham Eapen stated that Aditya Pothuri completed PRs #58 and #59. The merger (Abraham
+           Eapen, 2026-12-04) comes from the merge commits 3e65ec7 and 9050e22. Claude Code did not
+           invent a prompt summary or a review checklist: both entries now say those were not
+           recorded.
+checks:    git log --merges: 3e65ec7 (PR #58) and 9050e22 (PR #59), both by Abraham Eapen on
+           2026-12-04. grep '\[TEAM' LEDGER.md: only quotations of markers remain
+           (in entries 105, 109, 114 to 117 and this one), no open marker.
+evidence:  Handout §8 (review field: what you read, changed, rejected)
+risk:      Entries 107 and 108 still have no record of what was reviewed before the merges;
+           Aditya could add a line if he remembers.
