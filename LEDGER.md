@@ -2855,3 +2855,20 @@ evidence:  Handout §10 (postmortem), AI policy
 risk:      The report is about half a page over 15 pages. 10.4 and 10.5 were picked from options
            Claude Code wrote; a grader may not count them as fully the team's own words. Aditya
            and Ketan have not read section 10.
+
+## Entry 119
+artifact:  report/FINAL_REPORT.md: §3's "Other stories built" table and Figure 3 (Sam's own
+           application page, an S-2 and S-13 screen) moved to a new Appendix A (Figure 3 renamed
+           Figure A1); §3 points to it. FINAL.md deliverables row: entries 1 to 119. Branch
+           abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Appendix: other stories + Fig. 3" when asked how to bring the report
+           within 15 pages. Not saved in prompts/.
+review:    Abraham chose the option; Claude Code moved the text without changing it.
+checks:    Rendered with report/render_final_pdf.py to a scratch PDF: 16 pages; the body (sections
+           1 to 11) ends on page 15, and the references and Appendix A start on page 16, which the
+           handout does not count.
+evidence:  Handout §10 (12 to 15 pages; appendices not counted)
+risk:      The body ends at the bottom of page 15, so any later addition pushes it over again;
+           re-render and count before committing docs/final-report.pdf.

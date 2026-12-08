@@ -21,7 +21,7 @@ Repository: https://github.com/ap3478/CS690-Jobs-Portal.
 | 5 Connect the page | `tests/characterization/test_data_module.py`, `evidence/final/characterization-after.txt`, `evidence/final/contract-check.md`, README "Try the story", `evidence/final/screens/` |
 | 6 Test strength | `.coveragerc` (`fail_under = 80`) and the CI portal gate; `tests/property/test_stage_moves_property.py`; `setup.cfg` `[mutmut]`, `scripts/mutation.sh`; `evidence/final/coverage-backend.txt`, `coverage-frontend.txt`, `mutation-backend.txt` (and `mutation-backend-run1.txt`) |
 | 7 Fresh clone | README "Run it", `requirements.txt` (exact pins), `.env.example`, `Makefile`, `evidence/final/fresh-clone.md`, tag `v1.0` and its GitHub release |
-| 8 Ledger | `LEDGER.md` (entries 1 to 118), `prompts/` |
+| 8 Ledger | `LEDGER.md` (entries 1 to 119), `prompts/` |
 | 10 Report | `docs/final-report.pdf` (source `report/FINAL_REPORT.md`, rendered by `report/render_final_pdf.py`) |
 | 11 Slides | `docs/final-slides.pdf` (PR #66, LEDGER 113) |
 | 11b Backup demo recording | None: the team did not record a backup video (§9) |

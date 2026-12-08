@@ -81,20 +81,8 @@ Alex (Java, kdb+, SQL) and Sam (Java, SQL), for a posting that requires Java and
 *Figure 2. S-1 pipeline after `make restart`: Alex in Screened, Sam in Rejected with no Move form;
 the drop-down offers only the allowed next stage (AC-1, AC-3).*
 
-![Figure 3. Sam's own application page after the restart.](../evidence/final/screens/s1-applicant-uk-after-restart.png)
-
-*Figure 3. Sam's own page after the restart: "Not progressing", the stage reached, and a named
-contact for feedback (S-2, S-13).*
-
-**Other stories built** (design docs in `docs/design/`):
-
-| Area | Stories |
-| --- | --- |
-| Postings and applying | S-6 post a job; S-7 apply with the employee account; S-8 PDF and DOCX upload |
-| Visibility | S-2 applicant sees the stage; S-10 Withdrawn kept apart from Rejected; S-13 rejection notice with the stage reached |
-| Fit | S-4 0–100 fit score with matched and missing skills; S-11 side-by-side comparison; S-12 written explanation |
-| Privacy and safety | S-5 manager never told on apply; S-9 applicant-requested erasure; S-15 malware and active-content scan; S-16 UK/EU redaction before automated processing; S-17 offices and jurisdictions |
-| Operations | S-14 OCR for scanned resumes; S-18 per-application step view; S-19 support-admin workflow monitor |
+Appendix A has a third screen (the applicant's own page after the restart) and the other stories
+built.
 
 **Non-goals:** moves out of Offer other than Withdrawn; recruiter-initiated erasure; backups; a
 hosted LLM (no API key is configured, Q-13, so LLM steps use their rule-based fallback); single
@@ -416,3 +404,20 @@ Everyone worked with the agent. Each member's signed contribution statement is i
 
 CS 690 Final Project Milestone Instructions (handout). GDPR and ICO sources:
 `docs/design/compliance-sources.md`. Evidence log: `evidence/evidence_log.md`. Interviews: `docs/interviews/`. Architecture decisions: `docs/adr/`. Backend design and API contract: `docs/backend-design.md`.
+
+## Appendix A. Other stories built
+
+Design docs are in `docs/design/`.
+
+| Area | Stories |
+| --- | --- |
+| Postings and applying | S-6 post a job; S-7 apply with the employee account; S-8 PDF and DOCX upload |
+| Visibility | S-2 applicant sees the stage; S-10 Withdrawn kept apart from Rejected; S-13 rejection notice with the stage reached |
+| Fit | S-4 0–100 fit score with matched and missing skills; S-11 side-by-side comparison; S-12 written explanation |
+| Privacy and safety | S-5 manager never told on apply; S-9 applicant-requested erasure; S-15 malware and active-content scan; S-16 UK/EU redaction before automated processing; S-17 offices and jurisdictions |
+| Operations | S-14 OCR for scanned resumes; S-18 per-application step view; S-19 support-admin workflow monitor |
+
+![Figure A1. Sam's own application page after the restart.](../evidence/final/screens/s1-applicant-uk-after-restart.png)
+
+*Figure A1. Sam's own page after the restart: "Not progressing", the stage reached, and a named
+contact for feedback (S-2, S-13).*
