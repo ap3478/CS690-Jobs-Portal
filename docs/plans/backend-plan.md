@@ -8,8 +8,8 @@ by Claude Code, after the build, from plan v2, the design docs and the git histo
 plan the build followed, restated in the shape the handout asks for (a How section and numbered
 tasks naming AC and INV IDs from `docs/backend-design.md`), with each task's real commit. The
 handout's "If your team already has a backend... do every step below that it does not already
-meet" is the basis for doing it this way. **Team: say in FINAL.md that the ordering differs and
-why, and record your own change to this plan below.**
+meet" is the basis for doing it this way. FINAL.md §5 says the ordering differs and
+why, and the team's change to this plan is recorded below.
 
 ## How
 

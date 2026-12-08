@@ -2910,3 +2910,19 @@ checks:    16 pages (pypdf); no "[TEAM" in the extracted text.
 evidence:  Handout §10; LEDGER 116 to 119
 risk:      The PDF is a copy: any later edit to report/FINAL_REPORT.md needs a re-render and a
            page count. Aditya and Ketan have not reviewed the report.
+
+## Entry 122
+artifact:  docs/plans/backend-plan.md "Read this first": the instruction "Team: say in FINAL.md
+           that the ordering differs and why, and record your own change to this plan below"
+           replaced by a pointer, since both are done (FINAL.md §5; "Changes to this plan" row 1,
+           LEDGER 116). FINAL.md deliverables row: entries 1 to 122. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "fix the backend-plan line and push the branch". Not saved in prompts/.
+review:    Abraham asked for the fix after Claude Code reported it as the last open team marker
+           outside the ledger's quotations. One sentence changed; no plan content changed.
+checks:    git grep for "[TEAM", "TODO (team)" and "**Team:" outside LEDGER.md and prompts/ → no
+           open marker.
+evidence:  Handout 4c
+risk:      None of substance in this edit; the plan itself was still written after the build
+           (its first paragraph says so).
