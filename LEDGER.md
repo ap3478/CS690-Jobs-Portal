@@ -2927,3 +2927,22 @@ evidence:  Handout 4c
 risk:      The pointer is only as good as FINAL.md §5: if that section is edited before v1.0,
            this line must still match it. The plan was still written after the build (its first
            paragraph says so).
+
+## Entry 123
+artifact:  Tag final-tests-locked on 71c9936 ("Lock tests/api: deny rule in .claude/settings.json",
+           2026-11-28), created and pushed to origin on 2026-12-08 (handout 4b). LEDGER 86 names
+           this commit as tagged, but no tag was on origin or in Abraham's clone until now.
+           FINAL.md deliverables row: entries 1 to 123. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "create the final-tests-locked and v1.0 tags"; then chose "Push it now" for
+           final-tests-locked and "Wait until merged" for v1.0. Not saved in prompts/.
+review:    Abraham decided both. v1.0 was not created: it must be the final commit on main, and
+           this branch (report PDF, finished FINAL.md) and the slides are not merged yet.
+checks:    git merge-base --is-ancestor 71c9936 origin/main → yes. git diff --stat
+           final-tests-locked HEAD -- tests/api tests/acceptance tests/test_s1_pipeline.py
+           tests/test_s3_ranking.py → no output (the locks held). git ls-remote --tags origin
+           shows final-tests-locked.
+evidence:  Handout 4b, 4f
+risk:      The tag is a lightweight tag made on 2026-12-08, twelve days after the lock commit; its
+           date cannot show it was made at lock time. The lock check must run again before v1.0.
