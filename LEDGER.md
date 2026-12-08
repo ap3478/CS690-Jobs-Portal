@@ -2822,3 +2822,36 @@ checks:    Each cited source checked: S-9 OQ-4 (docs/design/S-9.md line 61), Q-3
 evidence:  Handout §10 (postmortem), AI policy
 risk:      The questions under each heading may steer what the team writes; the team should
            answer from its own experience and drop any question that does not apply.
+
+## Entry 118
+artifact:  report/FINAL_REPORT.md section 10 (postmortem) filled: 10.1 and 10.2 from Abraham
+           Eapen's draft; 10.3 from his draft with five corrections; 10.4 risk table (ten rows)
+           and 10.5 (four features in priority order) from his choices. FINAL.md deliverables
+           row: entries 1 to 118. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "prompt me for the postmortem section by section and I will provide points";
+           his pasted draft of 10.1, 10.2 and notes for 10.4 and 10.5 ("review and update in
+           file"); his pasted 10.3 ("Review 10.3 Response"); "update with fixes and then move to
+           10.4"; "prompt me to finish". Not saved in prompts/.
+review:    Handout AI policy: the postmortem is the team's own words, AI may polish wording only
+           and must say so. 10.1 and 10.2 are Abraham's text, put into lists. Claude Code checked
+           every fact in them against the repository; all held except 10.2's "silently stopped",
+           which LEDGER 108 contradicts (the record job's push was blocked by the new review rule
+           and CI showed a failed check). In 10.3 Claude Code pointed out five problems and
+           Abraham asked for them to be fixed: the SHA of the commit that holds a ledger entry
+           does not exist when the entry is written (point 3); the CI cause and "scheduled jobs"
+           (point 6); the zero-mutant check already exists, 41de579 (point 4); the test-writer's
+           real workaround was not covered (point 5); CODEOWNERS already existed and the early
+           merges had no second approval (point 2). 10.4 and 10.5: Abraham chose every rating,
+           action, feature, the order and the reason for #1 from options Claude Code offered,
+           which Claude Code then put into sentences; Claude Code wrote the options, so their
+           wording is partly Claude's. The note at the head of section 10 says all of this.
+checks:    Commits and dates in 10.1 and 10.2 checked (a8d385e, 41de579, cb9a4b3, 74c289d,
+           fe749ff, 6889508, 892f10f; the scan record gap 2026-12-04 to 2026-12-06). Rendered with
+           report/render_final_pdf.py to a scratch PDF: 16 pages, the body ending about halfway
+           down page 16, so about half a page over the handout's 15.
+evidence:  Handout §10 (postmortem), AI policy
+risk:      The report is about half a page over 15 pages. 10.4 and 10.5 were picked from options
+           Claude Code wrote; a grader may not count them as fully the team's own words. Aditya
+           and Ketan have not read section 10.

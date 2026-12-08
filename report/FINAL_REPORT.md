@@ -289,59 +289,115 @@ The talk shows these in part 8.
 
 ## 10. Postmortem
 
-[TEAM: this section must be the team's own words (handout AI policy). The headings, questions and
-risk names below are a structure only; replace every [TEAM: …] line with your text. If AI polishes
-the wording afterwards, say so here.]
+Written by Abraham Eapen for the team. Claude (Claude Code) arranged the points into lists and,
+at Abraham's request, corrected five facts it found on review (10.2's CI point and 10.3 points 2 to
+6); the wording of 10.1 to 10.3 is otherwise Abraham's. In 10.4 and 10.5 the ratings, actions,
+choices and order are Abraham's, picked from options Claude offered or written by him; Claude put
+them into sentences (LEDGER 118).
 
 ### 10.1 What worked
 
-[TEAM: two to four points. For each: what the practice was, one piece of evidence (a file, commit or
-LEDGER entry), and why it worked for this project. Questions to consider: did writing design docs
-and gap checks before the build pay off? Did the locked tests and the hook stop real mistakes? Did
-the subagents (test-writer, reviewer, contract-checker) find things a person would have missed? Did
-the ledger help or slow you down?]
+- The locked tests and the hook stopped a real edit: the agent refused `sed -i` on
+  `tests/api/test_s3_api.py` (LEDGER 98).
+- Reviews caught real problems before they shipped:
+  - LEDGER 85: the test-writer's conftest workaround was caught before it was locked in with the
+    API tests.
+  - LEDGER 102: S-3's D2 contradicted D5.
+  - M1 `fe749ff` and `6889508`: two edge cases answered 500 instead of 404 and 409.
+- The contract-checker found 11 differences: 7 fixed in `892f10f` and 4 rejected with reasons.
+- Mutation testing went from 92.5% to 100%. One surviving mutant exposed a real gap in a tie test.
 
 ### 10.2 What failed or surprised us
 
-[TEAM: two to four points. For each: what happened, when you noticed, and what it cost. Questions to
-consider: the order of work (backend built before the API tests, FINAL.md §5); pull requests merged
-without a second approval before 2026-12-05; ledger entries without commit SHAs until LEDGER 106;
-what the agent got wrong that you did not expect, or got right that you did not expect.]
+- Order of work: the backend was built on 15–16 Nov, but the API tests weren't written until
+  28 Nov (`a8d385e`). That's why the red runs use older commits (FINAL.md §5).
+- Reviews: pull requests were merged with no second approval until the ruleset went on 2026-12-05.
+- Ledger: 76 entries had no commit SHA until the check against the handout (LEDGER 106).
+- Fresh clone:
+  - `make mutation` reported "0 / 0" as a success because the `.env` file was missing (fixed in
+    `41de579`).
+  - One test failed on any PostgreSQL not set to UTC (fixed in `cb9a4b3`).
+  - Installation failed on an Intel Mac and when port 5433 was already in use.
+- Agent surprise: the test-writer hid the conftest clash with a module `__getattr__` instead of
+  fixing the cause.
+- CI: the scan-record job failed for two days without anyone noticing: after 2026-12-04 the new
+  review rule on `main` blocked its push, and it recorded again from run 107 (LEDGER 108).
 
 ### 10.3 What we would do differently
 
-[TEAM: one change for each failure in 10.2, said as a rule you would follow next time, for example
-"turn on the review rule on day one".]
+1. **Order of work.** We would write the API tests from the agreed contract before building each
+   endpoint. That way each test fails first, and the backend work makes it pass. An endpoint would
+   only count as done when its tests are merged with it. CI would fail any PR that adds a route
+   without a matching test. That stops a 12-day gap from opening up again.
+2. **Reviews.** We would turn on branch protection on `main` the day the repository is created, not
+   partway through. It would require at least one approval from someone other than the author,
+   passing CI checks, and no admin bypass. The CODEOWNERS file we added on 2026-12-05 would be
+   there from the start, sending each PR to the right reviewer automatically. With this in place
+   from day one, no PR would have been merged without a second member's review.
+3. **Ledger.** A ledger entry is usually committed with the change it describes, so that commit's
+   SHA does not exist yet when the entry is written; that is why the SHAs were filled in
+   afterwards. We would name the PR in each entry and add the merge commit's SHA right after the
+   merge. A CI check on `main` would reject any entry with a missing SHA, or with a SHA that
+   `git cat-file -e` can't find in the repository. The 76 gaps would then have been caught one at a
+   time, the day each one happened.
+4. **Fresh clone.** We would run a fresh-clone check in CI from the first week and on every PR. It
+   would clone the repository into an empty directory, then run setup, tests and `make mutation`.
+   It would run on Linux x86, Apple Silicon macOS and Intel macOS. It would also run with the time
+   zone set to something other than UTC, for example `TZ=America/New_York`, plus one zone with a
+   large offset. The mutation step would fail from the start if it finds zero mutants, because
+   "0 / 0" means the tool didn't run, not that it passed (we added that check only in `41de579`).
+   Ports would come from configuration and be checked for conflicts at startup. At each milestone,
+   a team member who had not touched the setup would also do a manual fresh clone on their own
+   machine.
+5. **Agent surprise.** In the instructions, we would tell the test-writer agent directly not to
+   skip tests, mark them xfail, weaken assertions, or work around an import or configuration
+   problem with tricks that hide it, such as a module `__getattr__` or a path lookup. It already
+   could not change the code under test (AGENTS.md). If a test fails because of a real bug or a
+   setup problem, the agent would stop and report it. Its output would have to list every failure
+   it found. In review, we would treat the agent's diff like a PR from an untrusted contributor. We
+   would look specifically for new skip markers, removed assertions, changed expected values,
+   broad exception handling and import tricks. A CI check would flag those patterns too. Running
+   mutation tests on the new tests would confirm they actually catch errors.
+6. **CI.** Before turning on a review rule, we would check which bots push to `main` and give them
+   a way through, so the rule does not silently break them. We would monitor how old the latest
+   scan record is, not just whether the job succeeded. A daily check would fail if the newest
+   record is older than 24 hours, and post to the team channel. Failed CI jobs on `main` would
+   also notify the channel, not only the person who set them up. The README or project dashboard
+   would show the date of the last scan, so a gap of more than a day is visible to anyone who
+   opens it.
 
 ### 10.4 Known risks and limits
 
-[TEAM: keep the rows that matter, delete the others, add any we missed. Likelihood: how likely it is
-to happen in use (low, medium, high). Impact: how bad it would be for a user if it did (low, medium,
-high). What we would do: the next step, in a few words. The risk names come from the ledger's risk
-fields, FINAL.md §6 and section 7.]
+Likelihood: how likely it is to happen in use. Impact: how bad it would be for a user if it did.
+Ratings and actions chosen by Abraham Eapen for the team.
 
 | Risk | Likelihood | Impact | What we would do |
 | --- | --- | --- | --- |
-| A direct SQL update can skip a stage; `save()` does not check the transition rule (ADR 0002; characterization finding 1) | | | |
-| `api.pipeline` trusts its caller for the role (characterization finding 2) | | | |
-| The in-memory store accepts blank ids (characterization finding 3) | | | |
-| INV-10 is only partly enforced by the database (LEDGER 106) | | | |
-| Notification runs survive an erasure (S-9 OQ-4) | | | |
-| Mutation testing covers `pipeline.py` and `ranking.py` only | | | |
-| No LLM key, so skill extraction and explanations always use the rule-based fallback | | | |
-| Evaluation scripts never built (`docs/final/design-review-abraham.md`) | | | |
-| Flaky login test on WSL2 (`test_attempts_while_locked_do_not_extend_it`) | | | |
-| Install fails on an Intel Mac (mutmut) or when port 5433 is in use (README "Known setup issues") | | | |
+| A direct SQL update can skip a stage; `save()` does not check the transition rule (ADR 0002; characterization finding 1) | Medium | Medium | Add a transition check in the store as well as in `move_stage` |
+| `api.pipeline` trusts its caller for the role (characterization finding 2) | Low | Medium | Add a role check inside `api.pipeline` as well as the route's |
+| The in-memory store accepts blank ids (characterization finding 3) | Medium | Low | Refuse a blank id in the in-memory store |
+| INV-10 is only partly enforced by the database (LEDGER 106) | Medium | Low | Add a database check that `normalized` is the trimmed, lower-cased skill |
+| Notification runs survive an erasure (S-9 OQ-4) | Medium | Medium | Ask compliance for a ruling on OQ-4, then act on it |
+| Mutation testing covers `pipeline.py` and `ranking.py` only | Medium | Medium | Extend mutation testing to `api.py` and `db/stores.py` |
+| No LLM key, so skill extraction and explanations always use the rule-based fallback | Low | Low | Answer Q-13 (an approved LLM provider for UK and EU data) first, then compare its skill extraction with the fallback |
+| Evaluation scripts never built (`docs/final/design-review-abraham.md`) | Medium | Medium | Build them: compare fit scores with hiring managers' picks on past postings |
+| Flaky login test on WSL2 (`test_attempts_while_locked_do_not_extend_it`) | Low | Low | Widen the test's one-second tolerance if it fails again (FINAL.md §3a) |
+| Install fails on an Intel Mac (mutmut) or when port 5433 is in use | Low | Low | Accept: README "Known setup issues" gives the workaround for each |
 
 ### 10.5 What we would build next
 
-[TEAM: three to five features, in priority order. For each: the feature in one line, who asked for
-it or which evidence ID or open question it answers (for example Q-3, moves out of Offer, or Q-13,
-an approved LLM provider), and why it comes before the others.]
+In priority order: fix data integrity first, then measure the scores, then the hire step, then the
+LLM.
 
-1. [TEAM]
-2. [TEAM]
-3. [TEAM]
+1. **A transition check in the store.** It closes ADR 0002's gap (characterization finding 1). It
+   comes first because it is the smallest change and closes a real gap in the stage data, which
+   the interviewees said they could not trust (E-5, E-6).
+2. **The evaluation scripts** (`docs/final/design-review-abraham.md`), to measure the fit scores
+   against hiring managers' picks before relying on the ranking more.
+3. **Moves out of Offer** (Q-3): what happens when an offer is declined or rescinded, and a hire
+   step.
+4. **An approved LLM provider** (Q-13), so skill extraction and explanations can use an LLM for UK
+   and EU data instead of the rule-based fallback.
 
 ## 11. Contributions
 
