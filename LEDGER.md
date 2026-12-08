@@ -2675,3 +2675,30 @@ evidence:  Handout §7, §10 (final report)
 risk:      Report §7's counts by kind still come from the sandbox collection on 2026-12-06; they
            add up to the same 839 tests but were not recounted on Ketan's Mac. If main changes
            before v1.0, green.txt and these lines go stale again.
+
+## Entry 112
+artifact:  contribution/Aditya_Pothuri_final_contribution.md and its PDF
+           (contribution/Aditya_Pothuri_final_contribution.pdf): Aditya Pothuri's final-milestone
+           contribution statement (handout §12), signed 2026-12-08.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, a Claude Code session in
+           the team's project, directed by Aditya Pothuri (ap3478). No subagent. The PDF was
+           rendered with markdown 3.7 and weasyprint 63.1 in a throwaway venv (the same tools as
+           report/render_pdf.py; not in requirements.txt).
+prompts:   Aditya: "create my contribution statement similar to [Abraham's] based on everything I
+           have done, reviewed and approved"; "include the design decisions related to database,
+           observability platform, etc"; "For 4: Talk, Workflow, orchestration, what each agent
+           does"; "slightly change the format so its not an exact of Abraham's document"; "remove
+           the report section ... and sign it digitally for me as Aditya Pothuri and todays date";
+           "push these as PR to the repo". Not saved in prompts/.
+review:    Claude Code wrote every note from the commits, the PRs and reviews on GitHub (PRs #1 to
+           #66), LEDGER entries 25 to 105, the ADRs and the ruleset on main. Aditya chose the talk
+           topics, asked for the report part to be removed, and asked for the statement to be
+           signed in his name. Claude Code added an "Open points" note (PRs #1 to #55 merged without
+           a second member's approval; adjudications still marked not yet reviewed) because the
+           ledger records it; Aditya kept it. An example of the agent inventing ADR reviewers
+           (e3d5362, fixed in a98869f) was offered but not added, as Aditya did not ask for it.
+checks:    Every commit SHA, PR number, LEDGER number and count in the statement checked against
+           the repository and the GitHub API; the PDF rendered and read back (4 pages).
+evidence:  Handout §12; LEDGER entries 25 to 105; docs/adr/0001, 0003
+risk:      The statement is not in Aditya's own words (disclosed in it). It was signed at Aditya's
+           request by Claude Code, not typed by him.
