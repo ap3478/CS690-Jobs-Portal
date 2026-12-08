@@ -289,29 +289,59 @@ The talk shows these in part 8.
 
 ## 10. Postmortem
 
-**[TEAM: your own words only. The handout does not allow AI to write this section.]**
+[TEAM: this section must be the team's own words (handout AI policy). The headings, questions and
+risk names below are a structure only; replace every [TEAM: …] line with your text. If AI polishes
+the wording afterwards, say so here.]
 
-- What worked:
-- What failed or surprised us:
-- What we would do differently:
+### 10.1 What worked
 
-Known risks and limits [TEAM: write the table yourselves]. Facts you may draw on, from the ledger's
-risk fields and this milestone's checks:
+[TEAM: two to four points. For each: what the practice was, one piece of evidence (a file, commit or
+LEDGER entry), and why it worked for this project. Questions to consider: did writing design docs
+and gap checks before the build pay off? Did the locked tests and the hook stop real mistakes? Did
+the subagents (test-writer, reviewer, contract-checker) find things a person would have missed? Did
+the ledger help or slow you down?]
 
-- the flaky login test (fresh-clone check);
-- notification runs surviving erasure (S-9 OQ-4);
-- mutation testing covers two modules only;
-- no LLM key, so the LLM steps always use their fallback;
-- evaluation scripts that were never built (`docs/final/design-review-abraham.md`);
-- INV-10 is only partly enforced by the database (LEDGER 106);
-- a direct SQL update can skip a stage (ADR 0002, characterization finding 1);
-- install problems on Intel Macs and with port 5433 already in use (section 7).
+### 10.2 What failed or surprised us
+
+[TEAM: two to four points. For each: what happened, when you noticed, and what it cost. Questions to
+consider: the order of work (backend built before the API tests, FINAL.md §5); pull requests merged
+without a second approval before 2026-12-05; ledger entries without commit SHAs until LEDGER 106;
+what the agent got wrong that you did not expect, or got right that you did not expect.]
+
+### 10.3 What we would do differently
+
+[TEAM: one change for each failure in 10.2, said as a rule you would follow next time, for example
+"turn on the review rule on day one".]
+
+### 10.4 Known risks and limits
+
+[TEAM: keep the rows that matter, delete the others, add any we missed. Likelihood: how likely it is
+to happen in use (low, medium, high). Impact: how bad it would be for a user if it did (low, medium,
+high). What we would do: the next step, in a few words. The risk names come from the ledger's risk
+fields, FINAL.md §6 and section 7.]
 
 | Risk | Likelihood | Impact | What we would do |
 | --- | --- | --- | --- |
-| | | | |
+| A direct SQL update can skip a stage; `save()` does not check the transition rule (ADR 0002; characterization finding 1) | | | |
+| `api.pipeline` trusts its caller for the role (characterization finding 2) | | | |
+| The in-memory store accepts blank ids (characterization finding 3) | | | |
+| INV-10 is only partly enforced by the database (LEDGER 106) | | | |
+| Notification runs survive an erasure (S-9 OQ-4) | | | |
+| Mutation testing covers `pipeline.py` and `ranking.py` only | | | |
+| No LLM key, so skill extraction and explanations always use the rule-based fallback | | | |
+| Evaluation scripts never built (`docs/final/design-review-abraham.md`) | | | |
+| Flaky login test on WSL2 (`test_attempts_while_locked_do_not_extend_it`) | | | |
+| Install fails on an Intel Mac (mutmut) or when port 5433 is in use (README "Known setup issues") | | | |
 
-Next features (three to five): [TEAM]
+### 10.5 What we would build next
+
+[TEAM: three to five features, in priority order. For each: the feature in one line, who asked for
+it or which evidence ID or open question it answers (for example Q-3, moves out of Offer, or Q-13,
+an approved LLM provider), and why it comes before the others.]
+
+1. [TEAM]
+2. [TEAM]
+3. [TEAM]
 
 ## 11. Contributions
 

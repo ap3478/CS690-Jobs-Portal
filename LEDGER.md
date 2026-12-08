@@ -2800,3 +2800,25 @@ risk:      Report section 10 (postmortem, risk table, next features) is still em
            the team's words before the PDF is rendered. Tags final-tests-locked and v1.0 and the
            release do not exist on GitHub yet. The README port-5433 steps were not tried on a
            machine with the port in use. Aditya and Ketan have not yet seen these decisions.
+
+## Entry 117
+artifact:  report/FINAL_REPORT.md section 10: a structure for the postmortem, with no content.
+           Headings 10.1 to 10.5 (what worked; what failed or surprised us; what we would do
+           differently; known risks and limits; what we would build next), a [TEAM: …] question
+           prompt under each, and a risk table with ten risk names from the record and empty
+           likelihood, impact and action columns. FINAL.md deliverables row: entries 1 to 117.
+           Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "generate a structure for the postmortem section". Not saved in prompts/.
+review:    Claude Code wrote only headings, questions and risk names; no judgments, likelihoods,
+           impacts or features, because the handout requires the postmortem to be the team's own
+           words. The risk names come from the ledger's risk fields, FINAL.md §6 and the report's
+           section 7, the list the earlier draft already held, plus characterization findings 2
+           and 3, which the team called bugs (LEDGER 116). Abraham to read it before the team
+           fills it.
+checks:    Each cited source checked: S-9 OQ-4 (docs/design/S-9.md line 61), Q-3 and Q-13
+           (evidence/evidence_log.md), LEDGER 106, docs/final/design-review-abraham.md.
+evidence:  Handout §10 (postmortem), AI policy
+risk:      The questions under each heading may steer what the team writes; the team should
+           answer from its own experience and drop any question that does not apply.
