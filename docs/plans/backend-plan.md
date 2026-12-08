@@ -8,8 +8,8 @@ by Claude Code, after the build, from plan v2, the design docs and the git histo
 plan the build followed, restated in the shape the handout asks for (a How section and numbered
 tasks naming AC and INV IDs from `docs/backend-design.md`), with each task's real commit. The
 handout's "If your team already has a backend... do every step below that it does not already
-meet" is the basis for doing it this way. **Team: say in FINAL.md that the ordering differs and
-why, and record your own change to this plan below.**
+meet" is the basis for doing it this way. FINAL.md §5 says the ordering differs and
+why, and the team's change to this plan is recorded below.
 
 ## How
 
@@ -65,4 +65,4 @@ Show me a plan and wait. Stop when [check] passes."
 
 | # | Change | Why | Who | Date |
 | --- | --- | --- | --- | --- |
-| 1 | TODO (team): the change you made to the plan and why. Plan v2 has candidates, e.g. the S-3 tie-break added by A-18 (D5) or the Withdrawn stage added by S-10, but the handout asks for your own correction. | | | |
+| 1 | Equal fit scores are ordered by `applied_at`, earliest first, then by `application_id` (S-3 D5, INV-13; task 7) | Plan v2 left Q-6 open, so the order of equal scores, and so the top five, could change between two views of the same data | Aditya Pothuri (A-18) | 2026-11-16 |

@@ -21,7 +21,7 @@ Prerequisites (versions this was checked with):
 | --- | --- | --- |
 | Python | 3.11 or later (developed on 3.12) | `python3 --version` |
 | Docker with Compose v2 | Docker Engine 24 or later / Docker Desktop 4.x, Compose 2.20 or later | `docker compose version` |
-| GNU make | 3.81 or later (macOS has it; on Ubuntu, including WSL, it may be missing: `sudo apt install -y make`; on Windows use WSL or Git Bash) | `make --version` |
+| GNU make | 3.81 or later (on macOS it comes with the Command Line Tools: `xcode-select --install`; on Ubuntu, including WSL, it may be missing: `sudo apt install -y make`; on Windows use WSL or Git Bash) | `make --version` |
 | git | any recent | `git --version` |
 
 Get the code (the repository is private; your GitHub account needs access, and the SSH form needs
@@ -47,6 +47,18 @@ coverage reports, `make mutation` runs mutation testing, and `make lock-check` c
 tests. Every target is a plain command in the `Makefile`; without make, run those commands by
 hand. Dependencies are pinned with exact versions in `requirements.txt`; every setting is listed
 in `.env.example`, and `.env` is never committed.
+
+Known setup issues (found in the fresh-clone checks; LEDGER 92, 106):
+
+- **Intel Mac:** `mutmut==3.9.0` needs `libcst` 1.9.0 or later, which has no Intel macOS build and
+  fails to build from source there, so `make install` stops. The fresh-clone check on an Intel
+  Mac installed without `mutmut` (and with `argon2-cffi-bindings` held at 25.1.0); `make mutation`
+  then cannot run.
+- **Port 5433 already in use** (another PostgreSQL): the `db` container stays at "Created". Publish
+  it on another port in an untracked `compose.override.yaml` (for example `127.0.0.1:5434:5432`)
+  and change `5433` to that port in both database URLs in `.env`.
+- **WSL2:** `tests/test_login_limit.py::test_attempts_while_locked_do_not_extend_it` failed once
+  (`assert 902 <= 901`) and passed on every re-run; run the tests again if it fails.
 
 ## Try the story
 

@@ -2551,9 +2551,11 @@ artifact:  .github/CODEOWNERS (new): reviews on main are requested from the team
            Added late (2026-12-05, LEDGER 106): no entry covered these commits.
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
            https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailers).
-prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
-           it, add a one-line summary of the prompt.]
-review:    [TEAM: who reviewed PR #58 and what they checked.]
+prompts:   Not saved in prompts/; the session link above is the only record. The session was
+           run by Aditya Pothuri (filled in 2026-12-08 at Abraham Eapen's word, LEDGER 120); the
+           prompt's wording was not recorded.
+review:    Aditya Pothuri completed PR #58; Abraham Eapen merged it on 2026-12-04. What was
+           checked before the merge was not recorded (filled in 2026-12-08, LEDGER 120).
 checks:    git show 3c023f6 b8876c4: one file, .github/CODEOWNERS, 6 lines then 3.
 evidence:  Handout §8 (every AI-assisted commit named by SHA)
 risk:      Whether the ruleset on main actually requires a code-owner review is a GitHub
@@ -2566,9 +2568,11 @@ artifact:  .github/workflows/ci.yml: the record job checks out main with the dep
            Added late (2026-12-05, LEDGER 106): no entry covered this commit.
 tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-05, session
            https://claude.ai/code/session_01MLQkQhEqngB7ciCbEMYnSs (from the commit trailer).
-prompts:   Not saved in prompts/; the session link above is the only record. [TEAM: whoever ran
-           it, add a one-line summary of the prompt.]
-review:    [TEAM: who reviewed PR #59 and what they checked.]
+prompts:   Not saved in prompts/; the session link above is the only record. The session was
+           run by Aditya Pothuri (filled in 2026-12-08 at Abraham Eapen's word, LEDGER 120); the
+           prompt's wording was not recorded.
+review:    Aditya Pothuri completed PR #59; Abraham Eapen merged it on 2026-12-04. What was
+           checked before the merge was not recorded (filled in 2026-12-08, LEDGER 120).
 checks:    The last scanresults.md entry is CI run 89 for f84fffc (commit 8ead609, 2026-12-04);
            none of the six merges since (PRs #56, #58 to #62) recorded one, and the CI run on
            350bb91 shows a failed check (Ketan's screenshot, 2026-12-05). In the sandbox,
@@ -2702,3 +2706,243 @@ checks:    Every commit SHA, PR number, LEDGER number and count in the statement
 evidence:  Handout §12; LEDGER entries 25 to 105; docs/adr/0001, 0003
 risk:      The statement is not in Aditya's own words (disclosed in it). It was signed at Aditya's
            request by Claude Code, not typed by him.
+
+## Entry 113
+artifact:  docs/final-slides.pdf (handout §11), a PDF export of Ketan Verma's deck
+           CS690_Jobs_Portal_Overview.pptx. Branch abraham/final-slides, commit 9a590d8, merged as
+           PR #66. Recorded after the merge: the commit had no ledger entry (LEDGER 115).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-07, directed by Abraham Eapen.
+           No subagent.
+prompts:   Abraham asked for the slides PDF to be added to the repository. Not saved in prompts/.
+review:    Abraham Eapen opened the PR and merged it; the deck's content is Ketan's (Presentation:
+           led by Ketan Verma, FINAL.md §2).
+checks:    None recorded at the time beyond the commit; recorded now from git show 9a590d8 (one
+           file, docs/final-slides.pdf).
+evidence:  Handout §11; PR #66
+risk:      If the deck changes, the PDF must be exported again.
+
+## Entry 114
+artifact:  FINAL.md: §2 team roles table filled (who led and reviewed each part); the repository
+           line no longer says "private; grader access: [TEAM: confirm]"; a review catch "8a"
+           (the logging plan, LEDGER 75 to 76) added under §8. Branch docs/final-md-team-edits,
+           commit d83a279, merged as PR #68. Recorded after the merge: the commit had no ledger
+           entry (LEDGER 115).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5) (Co-Authored-By line in d83a279),
+           2026-12-08, directed by Aditya Pothuri.
+prompts:   Not recorded in the commit or in prompts/.
+review:    Aditya Pothuri chose the roles and the catch (commit message: "Aditya's edits");
+           Abraham Eapen merged PR #68.
+checks:    Recorded now from git show d83a279: FINAL.md only, 12 insertions, 7 deletions; the
+           INV-8 and INV-10 rows unchanged.
+evidence:  Handout §12 (roles); LEDGER entries 75, 76
+risk:      The roles table is the team's statement of who did what; each member should confirm
+           their own rows before submission.
+
+## Entry 115
+artifact:  FINAL.md fixes after PR #68. §8: the "## 8a" heading and paragraph moved into the
+           candidates table as a row for entries 75 and 76 (in entry order), worded in the third
+           person ("Aditya's approved plan" for "your approved plan") with the commits 1a282de and
+           5bad993 and the rule it names (AGENTS.md rule 1); "How" taken from LEDGER 76 (found by
+           Claude Code after the merge and reported to Aditya); "What would have happened
+           otherwise" left [TEAM]. §1: Slides row now names PR #66 and LEDGER 113 instead of
+           "[TEAM: not yet made]"; Ledger row says entries 1 to 115. LEDGER entries 113 and 114
+           record PRs #66 and #68, which had none. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, directed by Abraham Eapen.
+           No subagent.
+prompts:   Abraham: "yes, fix those on a branch with a ledger entry", after Claude Code listed
+           the missing ledger entry, the 8a wording and place, and the stale slides row.
+review:    Abraham Eapen asked for these fixes; the other [TEAM] markers (Owners line, tags,
+           §3 open decisions, scenario status, catch outcomes) are left for the team.
+checks:    Facts checked against LEDGER 75 and 76, AGENTS.md rule 1, git show 9a590d8 and
+           d83a279. No code or test changed.
+evidence:  LEDGER entries 75, 76; PRs #66, #68
+risk:      LEDGER 76 says Claude Code found the logging problem itself, so as a "review catch" by
+           the team it is weaker than the others; the team may choose not to use it.
+
+## Entry 116
+artifact:  FINAL.md completed against handout §9: header note; deliverables rows (tags, report,
+           backup recording); §3a decisions on the flaky login test and reviewer findings 1 and 5;
+           §3b "Does not work" for S-1 and S-3; §5 the reason for the order of work, the two API-test
+           review changes (both a8d385e) and the plan change; §6 a decision on each
+           characterization finding and the contract-check answers pasted in; §7 what the
+           mutation score says and the end-to-end commit (9fb8df2) for every AC; §8 the three
+           chosen review catches; §9 backup recording (none). docs/plans/backend-plan.md "Changes
+           to this plan" row 1. ADR 0001, 0002 and 0003: who decided, and 0003 accepted. README
+           "Run it": make on macOS, and "Known setup issues" (Intel Mac mutmut, port 5433, the WSL2
+           flaky test). report/FINAL_REPORT.md sections 1 to 9 and 11: every [TEAM] marker except
+           section 10 resolved, ledger counts updated, the three catches copied from FINAL.md, and
+           the contributions table from FINAL.md §2. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent. The report was rendered to a scratch PDF with
+           report/render_final_pdf.py (markdown 3.7, weasyprint 63.1 in a throwaway venv) to count
+           pages: 12 before these edits, section 10 still empty.
+prompts:   Abraham: "lets complete out the FINAL.md and report/FINAL_REPORT.md. prompt me for any
+           questions or validation." Not saved in prompts/.
+review:    Abraham Eapen made every decision through questions Claude Code asked: flaky test kept
+           as a known risk; reviewer finding 1 acknowledged, 5 rejected; the one API-test review
+           change split into its two parts (removing the __getattr__, and the plugin lookup with
+           __init__.py added), saying both came from one review; plan change = the S-3 tie-break
+           (A-18); characterization findings 1 to 3 bugs kept as known risks, 4 intended; scope
+           limits (no moves out of Offer; rule-based fallback; unscored listed last); catches 85
+           (talk), 102, 11/13; no backup video; ADR 0001 decided by Aditya on 2026-11-15, ADR 0002
+           by the team in Milestone 1, ADR 0003 accepted; framing, talk findings and non-goals
+           confirmed; README note for the Mac issues. He read and approved all the prose Claude
+           Code drafted (order of work, mutation meaning, "otherwise" cells, report §6 work split,
+           report §8). Claude Code changed on its own: report §6 said every pull request had a
+           code-owner approval, which the ledger contradicts (that rule began 2026-12-05); a first
+           draft cited E-12 as the reason for the tie-break, replaced by A-18 and plan v2's Q-6
+           note; ADR 0002 was first written as Abraham's call before he was asked, then corrected
+           to the team.
+checks:    No code or test changed: git diff --stat fc4e83f HEAD -- src tests requirements.txt
+           Makefile compose.yaml .coveragerc setup.cfg pytest.ini → no output, so
+           evidence/final/green.txt still holds. Ledger counts recounted: 115 entries before this
+           one, 19 name a subagent in the tool field (the draft's 21 used another count). Facts
+           checked against LEDGER 11, 75, 76, 81, 85, 86, 102, 106, pipeline.py:44-51, the ADRs,
+           the evidence log (A-18, Q-6, Q-13) and docs/final/contract-check-answers.md.
+evidence:  Handout §1, 2c, 4b, 4c, 5a, 5c, 6c, 6d, 7, 8, 9, 10, 11b
+risk:      Report section 10 (postmortem, risk table, next features) is still empty and must be in
+           the team's words before the PDF is rendered. Tags final-tests-locked and v1.0 and the
+           release do not exist on GitHub yet. The README port-5433 steps were not tried on a
+           machine with the port in use. Aditya and Ketan have not yet seen these decisions.
+
+## Entry 117
+artifact:  report/FINAL_REPORT.md section 10: a structure for the postmortem, with no content.
+           Headings 10.1 to 10.5 (what worked; what failed or surprised us; what we would do
+           differently; known risks and limits; what we would build next), a [TEAM: …] question
+           prompt under each, and a risk table with ten risk names from the record and empty
+           likelihood, impact and action columns. FINAL.md deliverables row: entries 1 to 117.
+           Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "generate a structure for the postmortem section". Not saved in prompts/.
+review:    Claude Code wrote only headings, questions and risk names; no judgments, likelihoods,
+           impacts or features, because the handout requires the postmortem to be the team's own
+           words. The risk names come from the ledger's risk fields, FINAL.md §6 and the report's
+           section 7, the list the earlier draft already held, plus characterization findings 2
+           and 3, which the team called bugs (LEDGER 116). Abraham to read it before the team
+           fills it.
+checks:    Each cited source checked: S-9 OQ-4 (docs/design/S-9.md line 61), Q-3 and Q-13
+           (evidence/evidence_log.md), LEDGER 106, docs/final/design-review-abraham.md.
+evidence:  Handout §10 (postmortem), AI policy
+risk:      The questions under each heading may steer what the team writes; the team should
+           answer from its own experience and drop any question that does not apply.
+
+## Entry 118
+artifact:  report/FINAL_REPORT.md section 10 (postmortem) filled: 10.1 and 10.2 from Abraham
+           Eapen's draft; 10.3 from his draft with five corrections; 10.4 risk table (ten rows)
+           and 10.5 (four features in priority order) from his choices. FINAL.md deliverables
+           row: entries 1 to 118. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "prompt me for the postmortem section by section and I will provide points";
+           his pasted draft of 10.1, 10.2 and notes for 10.4 and 10.5 ("review and update in
+           file"); his pasted 10.3 ("Review 10.3 Response"); "update with fixes and then move to
+           10.4"; "prompt me to finish". Not saved in prompts/.
+review:    Handout AI policy: the postmortem is the team's own words, AI may polish wording only
+           and must say so. 10.1 and 10.2 are Abraham's text, put into lists. Claude Code checked
+           every fact in them against the repository; all held except 10.2's "silently stopped",
+           which LEDGER 108 contradicts (the record job's push was blocked by the new review rule
+           and CI showed a failed check). In 10.3 Claude Code pointed out five problems and
+           Abraham asked for them to be fixed: the SHA of the commit that holds a ledger entry
+           does not exist when the entry is written (point 3); the CI cause and "scheduled jobs"
+           (point 6); the zero-mutant check already exists, 41de579 (point 4); the test-writer's
+           real workaround was not covered (point 5); CODEOWNERS already existed and the early
+           merges had no second approval (point 2). 10.4 and 10.5: Abraham chose every rating,
+           action, feature, the order and the reason for #1 from options Claude Code offered,
+           which Claude Code then put into sentences; Claude Code wrote the options, so their
+           wording is partly Claude's. The note at the head of section 10 says all of this.
+checks:    Commits and dates in 10.1 and 10.2 checked (a8d385e, 41de579, cb9a4b3, 74c289d,
+           fe749ff, 6889508, 892f10f; the scan record gap 2026-12-04 to 2026-12-06). Rendered with
+           report/render_final_pdf.py to a scratch PDF: 16 pages, the body ending about halfway
+           down page 16, so about half a page over the handout's 15.
+evidence:  Handout §10 (postmortem), AI policy
+risk:      The report is about half a page over 15 pages. 10.4 and 10.5 were picked from options
+           Claude Code wrote; a grader may not count them as fully the team's own words. Aditya
+           and Ketan have not read section 10.
+
+## Entry 119
+artifact:  report/FINAL_REPORT.md: §3's "Other stories built" table and Figure 3 (Sam's own
+           application page, an S-2 and S-13 screen) moved to a new Appendix A (Figure 3 renamed
+           Figure A1); §3 points to it. FINAL.md deliverables row: entries 1 to 119. Branch
+           abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham chose "Appendix: other stories + Fig. 3" when asked how to bring the report
+           within 15 pages. Not saved in prompts/.
+review:    Abraham chose the option; Claude Code moved the text without changing it.
+checks:    Rendered with report/render_final_pdf.py to a scratch PDF: 16 pages; the body (sections
+           1 to 11) ends on page 15, and the references and Appendix A start on page 16, which the
+           handout does not count.
+evidence:  Handout §10 (12 to 15 pages; appendices not counted)
+risk:      The body ends at the bottom of page 15, so any later addition pushes it over again;
+           re-render and count before committing docs/final-report.pdf.
+
+## Entry 120
+artifact:  LEDGER entries 107 and 108: the [TEAM] markers in their prompts and review fields
+           filled in. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "Aditya completed PRs #58 and #59. fill his name in placeholder". Not saved in
+           prompts/.
+review:    Abraham Eapen stated that Aditya Pothuri completed PRs #58 and #59. The merger (Abraham
+           Eapen, 2026-12-04) comes from the merge commits 3e65ec7 and 9050e22. Claude Code did not
+           invent a prompt summary or a review checklist: both entries now say those were not
+           recorded.
+checks:    git log --merges: 3e65ec7 (PR #58) and 9050e22 (PR #59), both by Abraham Eapen on
+           2026-12-04. grep '\[TEAM' LEDGER.md: only quotations of markers remain
+           (in entries 105, 109, 114 to 117 and this one), no open marker.
+evidence:  Handout §8 (review field: what you read, changed, rejected)
+risk:      Entries 107 and 108 still have no record of what was reviewed before the merges;
+           Aditya could add a line if he remembers.
+
+## Entry 121
+artifact:  docs/final-report.pdf (handout §10), rendered from report/FINAL_REPORT.md at 584645d.
+           FINAL.md deliverables row: entries 1 to 121. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent. Rendered with report/render_final_pdf.py
+           (markdown 3.7, weasyprint 63.1 in a throwaway venv, not in requirements.txt).
+prompts:   Abraham: "Render docs/final-report.pdf". Not saved in prompts/.
+review:    Claude Code looked at every page as an image: the three figures and the architecture
+           diagram render; sections 1 to 11 end on page 15; references and Appendix A are on
+           page 16. One cosmetic flaw left: the "Three review catches" line ends page 10 and its
+           table starts page 11. Abraham has not yet read the PDF.
+checks:    16 pages (pypdf); no "[TEAM" in the extracted text.
+evidence:  Handout §10; LEDGER 116 to 119
+risk:      The PDF is a copy: any later edit to report/FINAL_REPORT.md needs a re-render and a
+           page count. Aditya and Ketan have not reviewed the report.
+
+## Entry 122
+artifact:  docs/plans/backend-plan.md "Read this first": the instruction "Team: say in FINAL.md
+           that the ordering differs and why, and record your own change to this plan below"
+           replaced by a pointer, since both are done (FINAL.md §5; "Changes to this plan" row 1,
+           LEDGER 116). FINAL.md deliverables row: entries 1 to 122. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "fix the backend-plan line and push the branch". Not saved in prompts/.
+review:    Abraham asked for the fix after Claude Code reported it as the last open team marker
+           outside the ledger's quotations. One sentence changed; no plan content changed.
+checks:    git grep for "[TEAM", "TODO (team)" and "**Team:" outside LEDGER.md and prompts/ → no
+           open marker.
+evidence:  Handout 4c
+risk:      The pointer is only as good as FINAL.md §5: if that section is edited before v1.0,
+           this line must still match it. The plan was still written after the build (its first
+           paragraph says so).
+
+## Entry 123
+artifact:  Tag final-tests-locked on 71c9936 ("Lock tests/api: deny rule in .claude/settings.json",
+           2026-11-28), created and pushed to origin on 2026-12-08 (handout 4b). LEDGER 86 names
+           this commit as tagged, but no tag was on origin or in Abraham's clone until now.
+           FINAL.md deliverables row: entries 1 to 123. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent.
+prompts:   Abraham: "create the final-tests-locked and v1.0 tags"; then chose "Push it now" for
+           final-tests-locked and "Wait until merged" for v1.0. Not saved in prompts/.
+review:    Abraham decided both. v1.0 was not created: it must be the final commit on main, and
+           this branch (report PDF, finished FINAL.md) and the slides are not merged yet.
+checks:    git merge-base --is-ancestor 71c9936 origin/main → yes. git diff --stat
+           final-tests-locked HEAD -- tests/api tests/acceptance tests/test_s1_pipeline.py
+           tests/test_s3_ranking.py → no output (the locks held). git ls-remote --tags origin
+           shows final-tests-locked.
+evidence:  Handout 4b, 4f
+risk:      The tag is a lightweight tag made on 2026-12-08, twelve days after the lock commit; its
+           date cannot show it was made at lock time. The lock check must run again before v1.0.
