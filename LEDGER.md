@@ -2924,5 +2924,6 @@ review:    Abraham asked for the fix after Claude Code reported it as the last o
 checks:    git grep for "[TEAM", "TODO (team)" and "**Team:" outside LEDGER.md and prompts/ → no
            open marker.
 evidence:  Handout 4c
-risk:      None of substance in this edit; the plan itself was still written after the build
-           (its first paragraph says so).
+risk:      The pointer is only as good as FINAL.md §5: if that section is edited before v1.0,
+           this line must still match it. The plan was still written after the build (its first
+           paragraph says so).
