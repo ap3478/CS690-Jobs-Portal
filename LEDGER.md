@@ -2894,3 +2894,19 @@ checks:    git log --merges: 3e65ec7 (PR #58) and 9050e22 (PR #59), both by Abra
 evidence:  Handout §8 (review field: what you read, changed, rejected)
 risk:      Entries 107 and 108 still have no record of what was reviewed before the merges;
            Aditya could add a line if he remembers.
+
+## Entry 121
+artifact:  docs/final-report.pdf (handout §10), rendered from report/FINAL_REPORT.md at 584645d.
+           FINAL.md deliverables row: entries 1 to 121. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, VS Code extension in WSL,
+           directed by Abraham Eapen. No subagent. Rendered with report/render_final_pdf.py
+           (markdown 3.7, weasyprint 63.1 in a throwaway venv, not in requirements.txt).
+prompts:   Abraham: "Render docs/final-report.pdf". Not saved in prompts/.
+review:    Claude Code looked at every page as an image: the three figures and the architecture
+           diagram render; sections 1 to 11 end on page 15; references and Appendix A are on
+           page 16. One cosmetic flaw left: the "Three review catches" line ends page 10 and its
+           table starts page 11. Abraham has not yet read the PDF.
+checks:    16 pages (pypdf); no "[TEAM" in the extracted text.
+evidence:  Handout §10; LEDGER 116 to 119
+risk:      The PDF is a copy: any later edit to report/FINAL_REPORT.md needs a re-render and a
+           page count. Aditya and Ketan have not reviewed the report.
