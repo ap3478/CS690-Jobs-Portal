@@ -2702,3 +2702,55 @@ checks:    Every commit SHA, PR number, LEDGER number and count in the statement
 evidence:  Handout §12; LEDGER entries 25 to 105; docs/adr/0001, 0003
 risk:      The statement is not in Aditya's own words (disclosed in it). It was signed at Aditya's
            request by Claude Code, not typed by him.
+
+## Entry 113
+artifact:  docs/final-slides.pdf (handout §11), a PDF export of Ketan Verma's deck
+           CS690_Jobs_Portal_Overview.pptx. Branch abraham/final-slides, commit 9a590d8, merged as
+           PR #66. Recorded after the merge: the commit had no ledger entry (LEDGER 115).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-07, directed by Abraham Eapen.
+           No subagent.
+prompts:   Abraham asked for the slides PDF to be added to the repository. Not saved in prompts/.
+review:    Abraham Eapen opened the PR and merged it; the deck's content is Ketan's (Presentation:
+           led by Ketan Verma, FINAL.md §2).
+checks:    None recorded at the time beyond the commit; recorded now from git show 9a590d8 (one
+           file, docs/final-slides.pdf).
+evidence:  Handout §11; PR #66
+risk:      If the deck changes, the PDF must be exported again.
+
+## Entry 114
+artifact:  FINAL.md: §2 team roles table filled (who led and reviewed each part); the repository
+           line no longer says "private; grader access: [TEAM: confirm]"; a review catch "8a"
+           (the logging plan, LEDGER 75 to 76) added under §8. Branch docs/final-md-team-edits,
+           commit d83a279, merged as PR #68. Recorded after the merge: the commit had no ledger
+           entry (LEDGER 115).
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5) (Co-Authored-By line in d83a279),
+           2026-12-08, directed by Aditya Pothuri.
+prompts:   Not recorded in the commit or in prompts/.
+review:    Aditya Pothuri chose the roles and the catch (commit message: "Aditya's edits");
+           Abraham Eapen merged PR #68.
+checks:    Recorded now from git show d83a279: FINAL.md only, 12 insertions, 7 deletions; the
+           INV-8 and INV-10 rows unchanged.
+evidence:  Handout §12 (roles); LEDGER entries 75, 76
+risk:      The roles table is the team's statement of who did what; each member should confirm
+           their own rows before submission.
+
+## Entry 115
+artifact:  FINAL.md fixes after PR #68. §8: the "## 8a" heading and paragraph moved into the
+           candidates table as a row for entries 75 and 76 (in entry order), worded in the third
+           person ("Aditya's approved plan" for "your approved plan") with the commits 1a282de and
+           5bad993 and the rule it names (AGENTS.md rule 1); "How" taken from LEDGER 76 (found by
+           Claude Code after the merge and reported to Aditya); "What would have happened
+           otherwise" left [TEAM]. §1: Slides row now names PR #66 and LEDGER 113 instead of
+           "[TEAM: not yet made]"; Ledger row says entries 1 to 115. LEDGER entries 113 and 114
+           record PRs #66 and #68, which had none. Branch abraham/final-md-fixes.
+tool:      Claude Code, Claude Opus 5.5 (claude-opus-5-5), 2026-12-08, directed by Abraham Eapen.
+           No subagent.
+prompts:   Abraham: "yes, fix those on a branch with a ledger entry", after Claude Code listed
+           the missing ledger entry, the 8a wording and place, and the stale slides row.
+review:    Abraham Eapen asked for these fixes; the other [TEAM] markers (Owners line, tags,
+           §3 open decisions, scenario status, catch outcomes) are left for the team.
+checks:    Facts checked against LEDGER 75 and 76, AGENTS.md rule 1, git show 9a590d8 and
+           d83a279. No code or test changed.
+evidence:  LEDGER entries 75, 76; PRs #66, #68
+risk:      LEDGER 76 says Claude Code found the logging problem itself, so as a "review catch" by
+           the team it is weaker than the others; the team may choose not to use it.

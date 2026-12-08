@@ -23,9 +23,9 @@ Repository: https://github.com/ap3478/CS690-Jobs-Portal.
 | 5 Connect the page | `tests/characterization/test_data_module.py`, `evidence/final/characterization-after.txt`, `evidence/final/contract-check.md`, README "Try the story", `evidence/final/screens/` |
 | 6 Test strength | `.coveragerc` (`fail_under = 80`) and the CI portal gate; `tests/property/test_stage_moves_property.py`; `setup.cfg` `[mutmut]`, `scripts/mutation.sh`; `evidence/final/coverage-backend.txt`, `coverage-frontend.txt`, `mutation-backend.txt` (and `mutation-backend-run1.txt`) |
 | 7 Fresh clone | README "Run it", `requirements.txt` (exact pins), `.env.example`, `Makefile`, `evidence/final/fresh-clone.md`, tag `v1.0` and its release [TEAM: not yet made] |
-| 8 Ledger | `LEDGER.md` (entries 1 to 105), `prompts/` |
+| 8 Ledger | `LEDGER.md` (entries 1 to 115), `prompts/` |
 | 10 Report | `docs/final-report.pdf` [TEAM: draft source in `report/FINAL_REPORT.md`] |
-| 11 Slides | `docs/final-slides.pdf` [TEAM: not yet made] |
+| 11 Slides | `docs/final-slides.pdf` (PR #66, LEDGER 113) |
 
 ## 2. Team roles
 
@@ -178,16 +178,12 @@ Survivors from run 1, all killed by `tests/test_mutation_survivors.py` in `98c80
 
 ## 8. Three review catches
 
-## 8a 
-Logging plan: the agent marked your approved plan done when the README update for the log level setting had failed and the setting never reached the Docker containers. It then pushed a fix without showing you a new plan first, which the rules require (LEDGER 75 to 76)
-
-
-
 [TEAM: pick three from the whole project; one is shown in the talk. Candidates from the ledger:]
 
 | Entry | What the AI produced | What was caught | How | What would have happened otherwise |
 | --- | --- | --- | --- | --- |
 | 11, 13 (M1) | S-1 endpoints | Unknown ids and same-stage moves answered 500, not the design's 404 and 409 | Edge-case check after task 1 | [TEAM] |
+| 75, 76 | Logging plan (`1a282de`) | The agent marked Aditya's approved plan done, but the README update for `LOG_LEVEL` had failed and the setting never reached the Docker containers; the fix (`5bad993`) was pushed without a new plan, which AGENTS.md rule 1 requires | Found by Claude Code after merging entry 75 and reported to Aditya (LEDGER 76) | [TEAM] |
 | 85 | test-writer's `tests/api/conftest.py` | It shadowed the root conftest and hid that with a module `__getattr__` | Main-session review of the subagent's tests | [TEAM] |
 | 98, 99 | The lock hook (`f868c20`) | It blocked read-only `git -C … log` and `sed -n`; the reviewer reported the block instead of working around it | Reviewer run in a separate session | [TEAM] |
 | 102 | S-3.md D2 (after `5237cdb` added D5) | D2 said fit score is the only sort key, contradicting D5 and INV-13 | Reviewer finding 2 | [TEAM] |
