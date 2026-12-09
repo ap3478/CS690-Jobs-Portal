@@ -2946,3 +2946,25 @@ checks:    git merge-base --is-ancestor 71c9936 origin/main → yes. git diff --
 evidence:  Handout 4b, 4f
 risk:      The tag is a lightweight tag made on 2026-12-08, twelve days after the lock commit; its
            date cannot show it was made at lock time. The lock check must run again before v1.0.
+
+## Entry 124
+artifact:  contribution/Ketan_Verma_final_contribution.md and its PDF
+           (contribution/Ketan_Verma_final_contribution.pdf): Ketan Verma's final-milestone
+           contribution statement (handout §12), signed 2026-12-09. Branch ketan/final-contribution.
+tool:      Claude (claude.ai agent session with a shell, built on Claude Code), Claude Opus 5.5
+           (claude-opus-5-5), 2026-12-09, directed by Ketan Verma. No subagent. The PDF was
+           rendered with markdown 3.7 and weasyprint 63.1 (as for LEDGER 112; not in
+           requirements.txt).
+prompts:   Ketan: "does the repo contains my statement from ketan verma as well"; "can you please
+           create one"; "do i need to upload both"; "can you please push this"; and "Yes, sign it"
+           when asked whether to sign it as /s/ Ketan Verma with today's date. Not saved in prompts/.
+review:    Claude wrote every note from the repository: commits and PRs #63 to #66, LEDGER
+           entries 25 and 106 to 113, FINAL.md §2, and Ketan's Milestone 1 statement. Ketan
+           confirmed the statement is accurate and asked for it to be signed in his name.
+           The interview is labelled INT-03 as in docs/interviews and participation.md; Ketan's
+           Milestone 1 statement labels the same interview INT-01.
+checks:    Every commit SHA, PR number, LEDGER number and count in the statement checked against
+           git log and LEDGER.md at origin/main; the PDF rendered and read back (3 pages).
+evidence:  Handout §12; LEDGER entries 25, 106 to 113
+risk:      The statement is not in Ketan's own words (disclosed in it). It was signed at Ketan's
+           request by Claude, not typed by him.
